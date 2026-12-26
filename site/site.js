@@ -1,0 +1,173 @@
+'use strict';
+(()=>{
+  const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+  const en=document.documentElement.lang==='en', t=(zh,english)=>en?english:zh;
+  // 保留浏览器原生的同题链接和下载。手动换语言时记住选择，并尽量留在同一节。
+  const lang=$('#languageSwitch'),info=$('#info');
+  const updateLink=()=>{
+    const url=new URL(lang.href);
+    url.hash=location.hash && $('.reader') && document.getElementById(location.hash.slice(1))?location.hash:'';
+    lang.href=url.href;
+  };
+  updateLink();
+  addEventListener('hashchange',updateLink);
+  // 只暂存分类和章节位置，不记录搜索内容。跨页切换使用真实语言链接，保留浏览器后退。
+  const switchKey='emberai:guide-language';
+  const topLine=()=>$('header').getBoundingClientRect().bottom+30;
+  lang.addEventListener('click',event=>{
+    if(event.button||event.metaKey||event.altKey||event.ctrlKey||event.shiftKey||event.defaultPrevented)return;
+    const locale=en?'zh':'en';
+    try{localStorage.setItem('emberai:language',locale)}catch{}
+    const current=all('article .chapter').findLast(el=>el.getBoundingClientRect().top<=topLine()+1);
+    const state={page:document.body.dataset.guide,locale,at:Date.now(),group:$('[data-group][aria-pressed=true]')?.dataset.group};
+    if(current){
+      const rect=current.getBoundingClientRect();
+      state.section=current.id;
+      state.fraction=Math.max(0,Math.min(1,(topLine()-rect.top)/Math.max(1,rect.height)));
+    }
+    try{sessionStorage.setItem(switchKey,JSON.stringify(state))}catch{}
+  });
+  function resumeLanguage(){
+    let state;
+    try{
+      const stored=sessionStorage.getItem(switchKey);
+      if(!stored)return;
+      sessionStorage.removeItem(switchKey);
+      state=JSON.parse(stored);
+    }catch{return}
+    if(!state||state.page!==document.body.dataset.guide||state.locale!==(en?'en':'zh')||Date.now()-state.at>15000)return;
+    const group=all('[data-group]').find(b=>b.dataset.group===state.group);
+    if(group)group.click();
+    const target=state.section&&document.getElementById(state.section);
+    if(target?.matches('article .chapter')&&Number.isFinite(state.fraction)){
+      const restore=()=>{
+        const r=target.getBoundingClientRect();
+        scrollBy({top:r.top+r.height*state.fraction-topLine(),behavior:'instant'});
+      };
+      restore();
+      if(location.hash)window.addEventListener('load',restore,{once:true});
+    }
+    document.dispatchEvent(new Event('ember-language'));
+  }
+  document.addEventListener('DOMContentLoaded',resumeLanguage,{once:true});
+  for(const button of [$('#explain'),$('#footInfo')])button.onclick=()=>info.showModal();
+  $('#info [data-close]').onclick=()=>info.close();
+  info.addEventListener('click',event=>{
+    if(event.target===info){
+      const r=info.getBoundingClientRect(),{clientX:x,clientY:y}=event;
+      if(x<r.left||x>r.right||y<r.top||y>r.bottom)info.close();
+    }
+  });
+  $('#toTop').onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+
+  const box=$('#search');
+  if(box){
+    const {topics,issues}=JSON.parse($('#catalog').textContent);
+    const main={reconnect:'reconnect','invalid-transport':'transport','payment-not-approved':'payment','card-declined':'payment','payment-auth':'payment','duplicate-charge':'paid',subscription:'paid','paid-pending':'paid'};
+    const hits=$('#hits');
+    function find(){
+      const raw=box.value.trim(),q=raw.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+      hits.replaceChildren();
+      $('#results').hidden=!raw;
+      $('#clearHelp').hidden=!raw;
+      $('#helpShortcut').hidden=!!raw;
+      $('.directory').hidden=!!raw;
+      if(!raw)return;
+      const matches=GuideSearch.match(issues,raw);
+      const results=[];
+      const add=k=>{if(k&&topics[k]&&!results.includes(topics[k]))results.push(topics[k]);};
+      if(/各国|比价|价格|多少钱|月费|含税|税率|未税|pric|monthlycost|howmuch|vat|税费|taxrate|cny|usd|php|inr|philippines|japan|india|菲律宾|印度|日本/.test(q))add('prices');
+      if(/怎么订阅|怎么买|购买渠道|怎么开通|webvs|vsapp|howtosubscribe|billingplatform|支付方式|订阅渠道|appl[e]?vs|googleplayvs/.test(q))add('plans');
+      const id=matches[0]?.id;
+      if(id)add(main[id]);
+      const anchor={'duplicate-charge':'#twice','payment-auth':'#case-4','card-declined':'#case-3'}[id];
+      if(anchor&&topics[main[id]]){
+        const i=results.indexOf(topics[main[id]]);
+        if(i>=0)results[i]=[results[i][0]+anchor,results[i][1]];
+      }
+      if(/webvs|appstore|googleplay|iphone|android|苹果|安卓|官网|subscription|开通/.test(q))add('plans');
+      for(const item of matches){
+        const index=GuideSearch.suggest(item,raw);
+        results.push([item.url+(index?'/'+(index+1):''),item.title]);
+      }
+      $('#found').textContent=results.length?t('最相关的结果','Top matches'):t('没有匹配项，请缩短关键词或查看下方分类。','No match. Try fewer words or browse the topics below.');
+      $('.directory').hidden=!!results.length;
+      for(const [url,label] of results.slice(0,6)){
+        const a=document.createElement('a'),detail=document.createElement('small');
+        a.href=url;
+        a.textContent=label;
+        detail.textContent=url.includes('#help')?t('工具','Tool'):t('指南','Guide');
+        a.append(detail);
+        hits.append(a);
+      }
+    }
+    box.addEventListener('input',find);
+    $('#clearHelp').onclick=()=>{box.value='';find();box.focus()};
+    $('.catalogRail').hidden=false;
+    const groups=all('[data-group]');
+    function showCategory(button){
+      const id=button.dataset.group;
+      for(const item of groups)item.setAttribute('aria-pressed',String(item===button));
+      $('#categoryTitle').textContent=button.querySelector('.wide').textContent;
+      for(const item of all('[data-section]'))item.hidden=id!=='all'&&item.dataset.section!==id;
+      if(box.value){box.value='';find()}
+    }
+    for(const button of groups)button.onclick=()=>showCategory(button);
+    document.addEventListener('keydown',e=>{
+      if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||info.open)return;
+      if(e.key==='/'&&e.target!==box){e.preventDefault();box.focus();}
+      if(e.target!==box)return;
+      if(e.key==='Enter'){e.preventDefault();hits.querySelector('a')?.click();}
+      if(e.key==='Escape'){box.value='';find();}
+    });
+    addEventListener('pageshow',find);
+  }
+  for(const btn of all('.copy')){
+    btn.hidden=false;
+    btn.addEventListener('click',async()=>{
+      const code=btn.closest('.copyBox').querySelector('code');
+      try{
+        await navigator.clipboard.writeText(code.textContent);
+        btn.textContent=t('已复制','Copied');
+      }catch{
+        const range=document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        btn.textContent=t('已选中，请手动复制','Selected — copy manually');
+      }
+      setTimeout(()=>btn.textContent=t('复制','Copy'),2600);
+    });
+  }
+  const calc=$('.calc');
+  if(calc){
+    const a=$('#gross'),r=$('#tax-rate');
+    function update(){
+      const n=a.valueAsNumber/(1+r.valueAsNumber/100);
+      $('#net-value').textContent=a.validity.valid&&r.validity.valid&&Number.isFinite(n)?n.toLocaleString(en?'en-US':'zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+    }
+    calc.hidden=false;
+    calc.addEventListener('input',update);
+    addEventListener('pageshow',update);
+  }
+  const filter=$('#only-explicit');
+  if(filter){
+    $('.exact').hidden=false;
+    const filterPrices=()=>all('#web-prices [data-kind="estimate"]').forEach(row=>row.hidden=filter.checked);
+    filter.addEventListener('change',()=>{filterPrices();$('.prices').open=true;});
+    addEventListener('pageshow',filterPrices);
+  }
+  const anchors=all('.toc a');
+  if(anchors.length){
+    const chapters=anchors.map(a=>$(a.hash));
+    function mark(){
+      const threshold=$('header').getBoundingClientRect().bottom+44;
+      const nearest=Math.max(0,chapters.findLastIndex(ch=>ch.getBoundingClientRect().top<=threshold));
+      anchors.forEach((a,i)=>i===nearest?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+    }
+    mark();
+    addEventListener('scroll',mark,{passive:true});
+    addEventListener('resize',mark);
+    addEventListener('pageshow',mark);
+  }
+})();

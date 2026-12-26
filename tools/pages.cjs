@@ -1,0 +1,281 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const R=require('./render.cjs');
+const G=require('./guides.cjs');
+const Search=require('./guide-search.cjs');
+const {validateSnapshot}=require('./sources.cjs');
+const {topics,review,refEnglish}=require('../site/topics.cjs');
+const {articles}=require('../site/articles.cjs');
+const {listings}=require('../site/listings.cjs');
+const root=path.resolve(__dirname,'..');
+const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\n');
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const defaultSite='https://ember-echo-hub.github.io/emberai-help-and-pricing/';
+const keys=Object.keys(topics);
+const languages={zh:'zh-Hans',en:'en'};
+const slug=(locale,id)=>locale?locale+'/'+(id?topics[id].path+'/':''):'';
+const routes=[['',''],...Object.keys(languages).flatMap(locale=>['',...keys].map(id=>[locale,id]))];
+function siteURL(str){
+  if(!str||!/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9._~-]+)*\/?$/i.test(str)||/\/\.\.?(\/|$)/.test(str))
+    throw Error('需要 HTTPS 站点根地址，可含项目子路径');
+  const u=new URL(str);
+  if(!u.pathname.endsWith('/'))u.pathname+='/';
+  return u.href;
+}
+const ext=(url,label)=>'<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' <span aria-hidden="true">↗</span></a>';
+function readInputs(){
+  const html=read('index.html'),guides=JSON.parse(read('guides.json')),snap=R.readSnapshot(html);
+  if(snap!==null)validateSnapshot(snap);
+  if(R.embed(html,snap)!==html||G.embed(html,guides)!==html||read('PRICES.md')!==R.renderPrices(snap)||read('GUIDES.md')!==G.manual(guides))
+    throw Error('工具、价格或手册未同步，停止构建');
+  const lib=Search.bilingual(guides.issues,guides.english);
+  const logo=html.match(/id="siteIcon"[^>]*?href="data:image\/svg\+xml;base64,([^"]+)"/);
+  if(!logo)throw Error('缺少 EmberAI 标志');
+  return {html,guides,snap,lib,logo:Buffer.from(logo[1],'base64')};
+}
+// 首页和离线工具保留全部资源。指南只复用它们的外观、图标和操作，不加载地图和报价逻辑。
+function guideAppearance(html){
+  function take(re,label){
+    const m=re.exec(html);
+    if(!m)throw Error('找不到工具的'+label);
+    return m[1];
+  }
+  const skin=take(/<style id="skin">([\s\S]+?)<\/style>/,'样式');
+  const core=skin.replaceAll('[data-tool=help]','[data-tool=guides]');
+  const automatic=take(/:root\[data-theme=dark\]\{([^}]+)\}/,'深色主题');
+  const appearance=take(/\/\/ BEGIN shared appearance\n([\s\S]+?)\/\/ END shared appearance/,'主题切换');
+  const css=core+'\n@media(prefers-color-scheme:dark){:root:not([data-theme]){'+automatic+'}}\n'+read('site/site.css');
+  const theme="'use strict';\n(()=>{\n  const $=id=>document.getElementById(id), all=sel=>[...document.querySelectorAll(sel)];\n"+appearance+"\n})();\n";
+  const pitch=take(/<div class="pitch">[\s\S]*?<span data-en="([^"]+">[^<]+)<\/span>/,'比价提示').split('">');
+  return {
+    css,theme,pitch,
+    favicon:take(/(<meta name="theme-color"[^>]*>\s*<link id="siteIcon"[^>]*>)/,'双主题图标'),
+    sprite:take(/(<svg [^>]*class="sprite"[^>]*>[\s\S]+?<\/svg>)/,'图标集'),
+    logo:take(/<a class="brand"[^>]+>(<svg[^>]*>[\s\S]+?<\/svg>)/,'站标'),
+    globe:take(/<button[^>]+id="languageSwitch"[^>]*>\s*(<svg[^>]*>[\s\S]+?<\/svg>)/,'语言图标')
+  };
+}
+const glyph=(name,style='')=>'<svg class="ico'+(style?' '+style:'')+'" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+// 从同一份交互工具生成首页。目录和专题在构建时写入，禁用脚本也可以阅读。
+function renderHome({html,local,snap},metadata){
+  const file=local?'index.html':'';
+  const shelf=Object.entries(languages).map(([lang,tag])=>{
+    const en=lang==='en',prefix='./'+lang+'/';
+    const links=keys.map(key=>'<a href="./'+slug(lang,key)+file+'">'+escape(topics[key].short[Number(en)])+'<span aria-hidden="true">›</span></a>').join('');
+    return '<section class="guideShelf" lang="'+tag+'"><div><h2>'+(en?'Popular guides':'常用指南')+'</h2>'+
+      '<a href="./tool/index.html" download="EmberAI.html">'+(en?'Offline HTML':'下载离线版')+'</a>'+
+      '<a href="'+prefix+file+'">'+(en?'All guides':'全部指南')+' →</a></div><div>'+links+'</div></section>';
+  }).join('');
+  const fallback='<noscript><style>header,footer,main>.page{display:none!important}.guideShelf{display:block!important}.plainIntro{padding-block:32px 8px}.plainIntro h2{font-size:24px;margin-bottom:12px}</style>'+
+    '<section class="plainIntro"><h2 role="heading" aria-level="1">EmberAI 万事屋 · ChatGPT 与 Codex 问题排查</h2><p>无需开启脚本即可阅读下方中英文指南。启用 JavaScript 后可搜索报错、选择场景或复制步骤。</p>'+
+    '<p lang="en">Browse the guides below without JavaScript, or enable it to search errors and copy troubleshooting steps.</p></section></noscript>';
+  let page=html.replace('<html lang="zh-CN">','<html lang="zh-Hans">')
+    .replace(/<meta name="description"[^>]*>\s*<title>[^<]*<\/title>/,()=>metadata+
+      '<meta name="ember-guides" content="'+(local?'local':'site')+'" data-home>')
+    .replace('id="goDocs" href="#help"','id="goDocs" href="./zh/'+file+'"')
+    .replace(/<noscript>[\s\S]*?<\/noscript>/,()=>fallback)
+    .replace('</main>',()=>shelf+'</main>');
+  // 商店标价模式不用绘制地图，省去国旗和边界数据。下载版仍是独立 HTML。
+  if(!snap)page=page.replace(/(<script id="(?:flags|geometry)" type="application\/json">)[\s\S]*?<\/script>/g,'$1{}</script>');
+  if(!local){
+    page=page.replace('img-src data:;', "img-src 'self' data:;")
+      .replace(/<div class="landscape (skyline|valley)"[^>]*>[\s\S]*?<\/div>/g,(block,part)=>
+        block.replace(/(<img class="(day|night)Art"[^>]*?) src="data:image\/webp;base64,[^"]+"/g,
+          (_,img,mode)=>img+' loading="lazy" src="./assets/'+(part==='valley'?'valley-':'')+mode+'.webp"'));
+  }
+  return page;
+}
+function renderPage(ctx,locale,id){
+  const {html,base,local,lib,guides,snap}=ctx;
+  const isEn=locale==='en',t=(zh,en)=>isEn?en:zh,tr=pair=>pair[Number(isEn)],esc=escape;
+  const isRoot=!locale,here=slug(locale,id),prefix='../'.repeat(here.split('/').filter(Boolean).length)||'./';
+  const file=local?'index.html':'';
+  const url=(lang,key)=>prefix+slug(lang,key)+file;
+  const link=key=>url(locale,key);
+  const tool=(key='',choice=0,lang=locale||'zh')=>prefix+file+'?lang='+lang+'#'+(['global','continents'].includes(key)?key:'help'+(key?'/'+key+(choice?'/'+(choice+1):''):''));
+  const brand=t('EmberAI 万事屋','EmberAI');
+  const topicsHere=lib[locale||'zh'],items=new Map(topicsHere.map(i=>[i.id,i]));
+  const entry=topics[id],canon=base+here;
+  const homeTitle=t('ChatGPT Plus 价格、付款问题与 Codex 报错排查','ChatGPT Prices by Country, Billing Help & Codex Errors');
+  const title=isRoot?'ChatGPT 与 Codex 问题排查、全球订阅比价 | EmberAI 万事屋':(entry?tr(entry.title):homeTitle)+' | '+brand;
+  const desc=isRoot?'搜索 ChatGPT 与 Codex 报错，按步骤解决重连、登录和付款问题，复制退款与申诉模板，比较各地订阅价格。Troubleshoot ChatGPT and Codex in English or Chinese.':entry?tr(entry.desc):t('比较 ChatGPT Plus 各地标价与付款渠道。按错误原文查银行卡被拒、扣款未生效、Codex 重连和 Windows 故障，附离线工具和中英文客服模板。','Compare ChatGPT prices and billing channels. Check a declined payment, missing Plus access or a Codex reconnect loop. Includes offline guides and support templates.');
+  const modified=[entry?.review||review,...(!id||id==='prices'?[listings.reviewed,snap?.date||'']:[])].sort().at(-1);
+  const alts=Object.entries(languages).map(([lang,tag])=>[tag,base+slug(lang,id)]);
+  alts.push(['x-default',id?base+slug('en',id):base]);
+  const ld=entry?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+    {'@type':'ListItem',position:1,name:t('指南','Guides'),item:base+slug(locale)},
+    {'@type':'ListItem',position:2,name:tr(entry.short),item:canon}
+  ]}:{'@context':'https://schema.org','@type':isRoot?'WebSite':'CollectionPage',name:isRoot?'EmberAI 万事屋':homeTitle,url:canon,inLanguage:isRoot?['zh-Hans','en']:languages[locale]};
+  const metadata=
+    '<title>'+esc(title)+'</title>\n<meta name="description" content="'+esc(desc)+'">\n<link rel="canonical" href="'+canon+'">\n'+
+    alts.map(([tag,u])=>'<link rel="alternate" hreflang="'+tag+'" href="'+u+'">').join('\n')+'\n'+
+    '<meta property="og:type" content="'+(entry?'article':'website')+'"><meta property="og:site_name" content="'+brand+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canon+'"><meta property="og:image" content="'+base+'assets/help.png"><meta name="twitter:card" content="summary_large_image">\n'+
+    '<script type="application/ld+json">'+JSON.stringify(ld).replaceAll('<','\\u003c')+'</script>\n';
+  if(isRoot)return renderHome(ctx,metadata);
+  const {shared}=ctx;
+  const wordmark=t('EmberAI万事屋','EmberAI');
+  const brandLink='<a class="brand" href="'+tool()+'" aria-label="'+t('EmberAI万事屋，返回问题目录','EmberAI, back to the issue list')+'">'+shared.logo+wordmark+'</a>';
+  const alternate=isEn?'zh':'en',switchLabel=t('Switch to English','切换到中文');
+  const switchLang='<span class="actions"><a id="languageSwitch" lang="'+languages[alternate]+'" hreflang="'+languages[alternate]+'" href="'+url(alternate,id)+'" title="'+switchLabel+'" aria-label="'+switchLabel+'">'+shared.globe+'<span>'+t('EN','中文')+'</span></a></span>';
+  const download='<a class="download copyBtn" href="'+prefix+'tool/index.html" download="EmberAI.html">'+glyph('download')+t('下载离线版','Offline HTML')+'</a>';
+  const how=t('使用说明','How to use');
+  const themeButton=(mode,iconName,label,tip)=>'<button type="button" data-skin="'+mode+'" aria-label="'+label+'" title="'+tip+'" aria-pressed="false">'+glyph(iconName,iconName)+'</button>';
+  const header='<header><div class="wrap topbar bar">'+brandLink+
+    '<nav aria-label="'+t('工具','Tools')+'"><a id="goGuide" href="'+tool()+'">'+glyph('wrench')+t('问题排查','Help center')+'</a>'+
+    '<a id="goPrices" href="'+tool('global')+'">'+glyph('globe')+t('全球比价','Global pricing')+'</a>'+
+    '<a id="goDocs" href="'+url(locale)+'" aria-current="'+(id?'location':'page')+'">'+glyph('book')+t('使用指南','Guides')+'</a></nav>'+
+    '<div class="headLinks"><button id="explain" type="button" aria-haspopup="dialog" aria-label="'+how+'" title="'+how+'">'+glyph('info')+how+'</button>'+
+    '<a id="officialAction" href="https://status.openai.com/" rel="noopener noreferrer" target="_blank">'+t('服务状态 ','Service status ')+glyph('out')+'</a></div>'+
+    switchLang+'<div class="themeSwitch" role="group" aria-label="'+t('外观模式','Appearance')+'">'+
+    themeButton('light','sun',t('白天模式','Light mode'),t('切换到白天模式','Switch to light mode'))+
+    themeButton('dark','moon',t('夜间模式','Dark mode'),t('切换到夜间模式','Switch to dark mode'))+'</div></div></header>';
+  function home(){
+    const fields='<div class="guideSearch">'+glyph('search')+'<input id="search" aria-label="'+t('搜索指南或报错','Find a guide or error')+'" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="'+
+      t('输入付款提示、问题或报错原文','Search for a problem or paste an error')+'" aria-controls="results" aria-describedby="localNote" aria-keyshortcuts="/">'+
+      '<kbd id="helpShortcut" aria-hidden="true">/</kbd><button id="clearHelp" type="button" aria-label="'+t('清空搜索','Clear search')+'" hidden>'+glyph('x')+'</button></div>';
+    const records={topics:Object.fromEntries(keys.map(k=>[k,[link(k),tr(topics[k].short)]])),
+      issues:Search.index(lib.zh,guides.english).map(({issue,words,products},n)=>({words,products,
+        issue:{id:issue.id,products:issue.products,title:topicsHere[n].title,url:tool(issue.id),plans:issue.plans.map(p=>({hints:p.hints}))}}))};
+    const groups=[
+      ['all','book',t('全部指南','All guides'),t('全部','All'),keys],
+      ['pricing','globe',t('订阅与价格','Plans & pricing'),t('订阅与价格','Pricing'),['prices','plans']],
+      ['billing','mail',t('付款与账单','Payments & billing'),t('付款与账单','Billing'),['payment','paid']],
+      ['codex','terminal',t('Codex 故障','Codex on Windows'),'Codex',['reconnect','transport']]
+    ];
+    const hints={
+      prices:t('核对网页月费、App Store 标价和税费','Check the web price, App Store listings and taxes.'),
+      plans:t('对比付款方式、续费和取消入口','Compare payment options and find where to cancel.'),
+      payment:t('排查拒付、验证失败和扣款限制','Check card limits and verification errors.'),
+      paid:t('核对扣款记录，找回已购订阅','Check the charge and restore your subscription.'),
+      reconnect:t('看最后一行报错，检查代理和网络','Check the last error and your proxy settings.'),
+      transport:t('检查启动方式、WSL 和本地文件夹','Check the launch mode, WSL and local folders.')
+    };
+    const rail='<aside id="guideIndex" class="catalogRail" hidden><div class="guideHead"><h2>'+t('指南分类','Categories')+'</h2></div>'+
+      '<div class="guideFilters" role="group" aria-label="'+t('指南分类','Guide categories')+'">'+
+      groups.map(([name,ico,title,compact,items])=>'<button type="button" data-group="'+name+'" aria-pressed="'+(name==='all')+'" aria-controls="guideRows">'+
+        glyph(ico)+'<span class="wide">'+title+'</span><span class="narrow">'+compact+'</span><small>'+items.length+'</small></button>').join('')+'</div></aside>';
+    const rows=groups.slice(1).flatMap(([name,,,,ids])=>ids.map(k=>{
+      const page=topics[k];
+      return '<a class="guideRow" href="'+link(k)+'" data-section="'+name+'">'+glyph(k==='paid'?'clock':page.icon)+
+        '<span><b>'+esc(tr(page.short))+'</b><small>'+esc(hints[k])+'</small></span>'+glyph('right')+'</a>';
+    })).join('');
+    const heading=t('ChatGPT 与 Codex 使用指南','ChatGPT &amp; Codex guides');
+    const intro='<div class="mast"><div class="guideHero finder"><h1>'+heading+'</h1>'+fields+
+      '<p id="localNote">'+glyph('shield')+t('仅在本机搜索，不上传也不保存输入内容','Local search. Nothing is sent or saved.')+'</p></div></div>';
+    const results='<section id="results" hidden><h2 id="found" role="status"></h2><div id="hits"></div></section>';
+    const db='<script type="application/json" id="catalog">'+JSON.stringify(records).replaceAll('<','\\u003c')+'</script>';
+    const support='<section class="toolLink"><div><h2>'+t('还有其他报错？','Looking for another error?')+'</h2><p>'+
+      t('排障工具收录 '+topicsHere.length+' 个问题、'+topicsHere.reduce((n,i)=>n+i.plans.length,0)+' 套步骤，支持离线搜索。','Search '+topicsHere.length+' issues offline or copy a support message.')+'</p></div>'+
+      '<a class="openHelp" href="'+tool()+'">'+t('打开排障工具','Open the full tool')+glyph('arrow')+'</a></section>';
+    return intro+'<div id="guidePanel" class="library">'+rail+'<div id="guideReader">'+results+
+      '<section class="directory home"><div class="detailHead"><h2 id="categoryTitle">'+groups[0][2]+'</h2>'+download+'</div>'+
+      '<div id="guideRows">'+rows+'</div></section>'+support+'</div></div>'+db;
+  }
+  function detail(){
+    const heading=esc(tr(entry.title));
+    const article=articles({t,esc,tool,items,link,external:ext,snap,isEn})[id]();
+    const sections=[...article.matchAll(/<section class="chapter" id="([a-z0-9-]+)">(?:<div class="storeSamples">)?<h2>([^<]+)<\/h2>/g)];
+    const toc='<aside id="guideIndex"><div class="toc guideRail"><b>'+t('本页目录','On this page')+'</b>'+sections.map(([,k,label])=>'<a href="#'+k+'">'+label+'</a>').join('')+'<a href="#sources">'+t('参考来源','Sources')+'</a></div></aside>';
+    const refs=entry.refs.map(k=>{const [label,href]=guides.sources[k];return ext(isEn?href.replace('/zh-cn/','/').replace('hl=zh-Hans','hl=en'):href,t(label,refEnglish[k]));}).join('');
+    const related=entry.related.map(k=>'<a href="'+link(k)+'">'+esc(tr(topics[k].short))+glyph('right')+'</a>').join('');
+    const adURL=html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)?.[1];
+    const callout=adURL&&['prices','plans'].includes(id)?'<aside class="ad"><div>'+glyph('plane')+'<span>'+esc(shared.pitch[isEn?0:1])+'</span><small>'+t('推广','Ad')+'</small></div>'+
+      '<a href="'+adURL+'" target="_blank" rel="sponsored nofollow noopener noreferrer">'+t('前往 ProdClub','Visit ProdClub')+glyph('out')+'</a></aside>':'';
+    const crumbs='<div class="crumbs"><div><a href="'+url(locale)+'">'+glyph('left')+t('全部指南','All guides')+'</a>'+glyph('right')+
+      '<span>'+esc(tr(entry.short))+'</span></div>'+download+'</div>';
+    return crumbs+'<div id="guidePanel" class="reader">'+toc+'<div id="guideReader"><article><h1>'+heading+'</h1>'+
+      '<p class="date">'+glyph('clock')+t('内容核对','Reviewed')+' <time datetime="'+modified+'">'+modified+'</time> · '+brand+'</p><p class="lead">'+esc(tr(entry.lead))+'</p>'+article+
+      '<section class="chapter" id="sources"><h2>'+t('参考来源','Sources')+'</h2><div class="refs">'+refs+'</div></section><div class="related"><b>'+t('继续阅读','Related guides')+'</b>'+related+'</div>'+callout+'</article></div></div>';
+  }
+  const content=entry?detail():home();
+  const officialHelp=ext('https://help.openai.com/',t('官方帮助','OpenAI Help'));
+  const footer='<footer><div class="wrap"><div class="footerRow"><div class="brand">'+glyph('logo')+wordmark+'</div>'+
+    '<div class="footLinks"><button id="footInfo" type="button" aria-haspopup="dialog">'+how+'</button>'+
+    '<a href="https://openai.com/policies/terms-of-use/" target="_blank" rel="noopener noreferrer">'+t('查看 OpenAI 使用条款 ','OpenAI terms ')+glyph('out')+'</a>'+
+    '<button id="toTop" type="button">'+t('回到顶部 ','Back to top ')+glyph('arrow')+'</button></div></div>'+
+    '<div class="footerMeta"><p id="footText">'+t('独立指南，与 OpenAI 无隶属关系。站内查询只在本机处理。','Independent guide, unaffiliated with OpenAI. Search stays on your device.')+'</p>'+
+    '<small>© 2026 '+wordmark+t('　·　保留所有权利','  ·  All rights reserved')+'</small></div></div>'+
+    '<div class="landscape valley" aria-hidden="true">'+['day','night'].map(mode=>'<img class="'+mode+'Art" draggable="false" alt="" loading="lazy" src="'+prefix+'assets/valley-'+mode+'.webp">').join('')+'</div></footer>';
+  const dialog='<dialog id="info" class="modal" aria-labelledby="infoTitle"><div class="sectionHead"><h2 id="infoTitle">'+how+'</h2>'+
+    '<button class="iconBtn" type="button" data-close aria-label="'+t('关闭','Close')+'">'+glyph('x')+'</button></div><div id="infoBody">'+
+    '<p>'+t('在「使用指南」按 / 开始搜索。输入问题或粘贴报错，按回车打开第一条结果，按 Esc 清空。','Press / in Guides to search. Paste an error, press Enter to open the first result or Esc to clear it.')+'</p>'+
+    '<p>'+t('查订阅价格、核对账单或按报错解决问题。下载离线版后，双击文件即可使用排障工具。','Compare subscriptions, trace a charge or diagnose an error. Download the offline file and open it in a browser to troubleshoot without a connection.')+'</p>'+
+    '<p class="guideActions">'+download+'<a href="'+tool()+'">'+t('返回问题排查','Back to help')+'</a>'+officialHelp+'</p></div></dialog>';
+  // 文件预览内嵌样式，保证未支持原生视图过渡的浏览器也能生成翻页快照。部署后跨专题复用静态缓存。
+  const skin=local?'<style id="skin">'+shared.css+'</style>':'<link id="skin" rel="stylesheet" href="'+prefix+'assets/site.css">';
+  const early='<script>(()=>{let mode;try{mode=localStorage.getItem("jiaprice:theme")}catch{}document.documentElement.dataset.theme=mode==="dark"||mode!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"})()</script>';
+  return '<!doctype html>\n<html lang="'+languages[locale]+'" data-tool="guides"><head>\n'+
+    '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">\n'+
+    metadata+shared.favicon+early+skin+
+    '<script src="'+prefix+'assets/appearance.js" defer></script><script src="'+prefix+'assets/site.js" defer></script>\n'+
+    '<noscript><style>.themeSwitch,#explain,#footInfo,#toTop,.guideSearch,#localNote{display:none!important}#main .guideHero{display:block}#main .guideHero h1{position:static;clip-path:none;width:auto;height:auto;font-size:20px;white-space:normal}#guidePanel.library{display:block}#guidePanel.library .directory{display:block}</style></noscript>'+
+    '</head>\n<body data-guide="'+(id||'catalog')+'">'+shared.sprite+'<a class="skip" href="#main">'+t('跳至正文','Skip to content')+'</a>'+header+
+    '<main id="main" class="wrap">'+content+'</main>'+footer+dialog+'</body></html>\n';
+}
+
+function output({base=defaultSite,local=false,inputs=readInputs()}={}){
+  base=siteURL(base);
+  const ctx={...inputs,base,local,shared:guideAppearance(inputs.html)};
+  const files={};
+  const entries=[];
+  for(const [locale,key] of routes){
+    const route=slug(locale,key);
+    let s=renderPage(ctx,locale,key);
+    if(local)s=s.replace('</head>','<meta name="robots" content="noindex,follow"></head>');
+    files[route+'index.html']=s;
+    const lastmod=s.match(/<time datetime="([\d-]+)"/i)?.[1]||[review,...Object.values(topics).map(t=>t.review||review),listings.reviewed,ctx.snap?.date||''].sort().at(-1);
+    entries.push('  <url><loc>'+base+route+'</loc><lastmod>'+lastmod+'</lastmod></url>');
+  }
+  files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
+  files['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n';
+  files['404.html']='<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>404 | EmberAI 万事屋</title><style>body{margin:16vh auto;padding:24px;max-width:560px;font:17px/1.7 system-ui;color:#182724}a{color:#047655}</style><h1>404 · 找不到这个页面</h1><p lang="en">This guide could not be found.</p><a href="'+(local?'./index.html':base)+'">返回首页 / Home</a>　<a href="'+(local?'./zh/index.html':base+'zh/')+'">中文指南</a>　<a lang="en" href="'+(local?'./en/index.html':base+'en/')+'">English guides</a></html>\n';
+  // 旧 /tool/ 书签和下载地址继续可用。这个副本不单独收录。
+  files['tool/index.html']=ctx.html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="robots" content="noindex,follow"><meta name="ember-guides" content="'+(local?'local':'site')+'">');
+  files['assets/site.css']=ctx.shared.css;
+  files['assets/appearance.js']=ctx.shared.theme;
+  files['assets/site.js']=read('tools/guide-search.cjs')+'\n'+read('site/site.js');
+  files['assets/ember.svg']=ctx.logo;
+  files['assets/help.png']=fs.readFileSync(path.join(root,'assets/help.png'));
+  // 顶部与页尾分别使用两组原画，在线按需加载，离线版仍内嵌在文件里。
+  for(const part of ['skyline','valley']){
+    const start=ctx.html.indexOf('<div class="landscape '+part+'"');
+    if(start<0)throw Error('找不到原画区域 '+part);
+    const block=ctx.html.slice(start,ctx.html.indexOf('</div>',start));
+    for(const mode of ['day','night']){
+      const match=block.match(new RegExp('<img class="'+mode+'Art"[^>]* src="data:image/webp;base64,([^"]+)"'));
+      if(!match)throw Error('缺少日夜原画 '+mode);
+      files['assets/'+(part==='valley'?'valley-':'')+mode+'.webp']=Buffer.from(match[1],'base64');
+    }
+  }
+  return files;
+}
+function save(dir,files){
+  // 禁止跟随链接，避免无关内容混入静态发布目录。
+  function check(name){
+    const abs=path.join(dir,name),stat=fs.lstatSync(abs,{throwIfNoEntry:false});
+    if(!stat)return;
+    if(stat.isSymbolicLink())throw Error('不允许链接 '+name);
+    if(stat.isDirectory()){
+      if(name&&!Object.keys(files).some(f=>f.startsWith(name+'/')))throw Error('无关目录 '+name);
+      for(const child of fs.readdirSync(abs))check(name?name+'/'+child:child);
+    }else if(!stat.isFile()||!Object.hasOwn(files,name)||stat.nlink!==1)throw Error('无关文件 '+name);
+  }
+  check('');
+  for(const [name,content] of Object.entries(files)){
+    const dest=path.join(dir,name);
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    fs.writeFileSync(dest,content);
+  }
+}
+function build({local=false,base=process.env.PAGES_BASE_URL||process.env.SITE_URL||defaultSite,dir=path.join(root,local?'.preview':'_site')}={}){
+  const files=output({local,base});
+  save(dir,files);
+  return dir;
+}
+if(require.main===module){
+  const local=process.argv.includes('--preview');
+  if(process.env.GITHUB_ACTIONS==='true'&&!local&&!process.env.PAGES_BASE_URL&&!process.env.SITE_URL)throw Error('缺少真实 Pages 地址');
+  console.log('已生成 '+routes.length+' 个首页与指南网址，另含离线工具与 404 页。'+build({local}));
+}
+module.exports={defaultSite,slug,routes,readInputs,output,save,siteURL,build};

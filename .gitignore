@@ -1,0 +1,9 @@
+node_modules/
+_site/
+.update-*/
+*.log
+.DS_Store
+Thumbs.db
+.preview/
+.maintenance/
+_site-*/

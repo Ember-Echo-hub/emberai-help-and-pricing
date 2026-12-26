@@ -1,0 +1,22 @@
+{
+  "name": "emberai-help-and-pricing",
+  "version": "1.3.0",
+  "private": true,
+  "description": "EmberAI 万事屋 · ChatGPT 订阅比价与 Codex 报错排查 | Bilingual billing and troubleshooting guides",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "update": "node tools/refresh.cjs",
+    "refresh": "node tools/refresh.cjs",
+    "guides": "node tools/guides.cjs",
+    "pages": "node tools/pages.cjs",
+    "build:seo": "node tools/pages.cjs",
+    "preview": "node tools/pages.cjs --preview",
+    "test": "node --test tools/guides.test.cjs tools/prices.test.cjs tools/pages.test.cjs",
+    "sync": "node tools/sync.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

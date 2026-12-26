@@ -1,0 +1,251 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {slug,siteURL,routes,output,save,readInputs}=require('./pages.cjs');
+const R=require('./render.cjs'),Sync=require('./sync.cjs');
+const {topics}=require('../site/topics.cjs');
+const {listings}=require('../site/listings.cjs');
+const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8').replace(/\r\n/g,'\n');
+const inputs=readInputs(),base='https://example.github.io/Other-Name/',root='https://guide.example.org/';
+const files=output({base,inputs}),local=output({base,inputs,local:true});
+const routesList=routes.map(pair=>slug(...pair));
+const extract=(s,re)=>[...s.matchAll(re)].map(m=>m[1]);
+// 只从实际标签检查 ID 和站内链接，跳过工具脚本中的字符串、内嵌样式和数据。
+const markup=s=>s.replace(/(<(script|style)\b[^>]*>)[\s\S]*?<\/\2>/g,'$1</$2>');
+
+test('HTTPS 地址适配项目目录、独立域名和大小写，拒绝伪造路径',()=>{
+  assert.equal(siteURL(base.slice(0,-1)),base);
+  assert.equal(siteURL(root),root);
+  for(const value of [undefined,'','http://example.org','./index.html','https://user@site.org',
+    'https://site.org/../x','https://site.org/x?a=1','https://site.org/"><','https://site.org/a#b'])
+    assert.throws(()=>siteURL(value));
+  const custom=output({inputs,base:root});
+  assert.match(custom['zh/index.html'],/href="https:\/\/guide.example.org\/zh\/"/);
+  assert.ok(!custom['sitemap.xml'].includes(base));
+});
+test('每页都有唯一标题、描述、语言、规范链接、分享图与可直接阅读的正文',()=>{
+  const titles=new Set(),descriptions=new Set();
+  assert.equal(routes.length,15);
+  for(const [lang,id] of routes){
+    const route=slug(lang,id),s=files[route+'index.html'];
+    assert.ok(s.includes('<html lang="'+(lang==='en'?'en':'zh-Hans')+'"'+(lang?' data-tool="guides"':'')+'>'));
+    assert.deepEqual(extract(s,/<link rel="canonical" href="(.*?)">/g),[base+route]);
+    assert.ok(s.includes('property="og:url" content="'+base+route+'"'));
+    assert.ok(s.includes('property="og:image" content="'+base+'assets/help.png"'));
+    const tags=markup(s);
+    assert.ok(!/noindex|undefined|\[object Object\]|javascript:|http-equiv="refresh"|<meta name="keywords"/i.test(tags),route);
+    assert.equal((tags.match(/<h1\b/g)||[]).length,1);
+    assert.equal((tags.match(/<title>/g)||[]).length,1);
+    assert.equal((tags.match(/name="description"/g)||[]).length,1);
+    const title=s.match(/<title>(.+?)<\/title>/)[1],desc=s.match(/name="description" content="([^"]*)"/)[1];
+    assert.ok(title.length>12&&desc.length>30);
+    titles.add(title);descriptions.add(desc);
+    const ld=JSON.parse(s.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+    if(id){
+      assert.equal(ld['@type'],'BreadcrumbList');
+      assert.equal(ld.itemListElement[1].item,base+route);
+      const article=s.match(/<article>([\s\S]+?)<\/article>/)?.[1];
+      assert.ok(article.replace(/<[^>]+>/g,'').length>290,route);
+      assert.ok(article.includes('id="sources"'));
+      if(lang==='en')assert.doesNotMatch(article,/\p{Script=Han}/u);
+    }else assert.equal(ld.url,base+route);
+  }
+  assert.equal(titles.size,15);assert.equal(descriptions.size,15);
+});
+test('同题中英文双向互链，x-default 指向同一专题或网站首页',()=>{
+  for(const [lang,id] of routes){
+    const s=files[slug(lang,id)+'index.html'];
+    const pairs=[...s.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m=>m.slice(1));
+    assert.deepEqual(pairs,[['zh-Hans',base+slug('zh',id)],['en',base+slug('en',id)],['x-default',id?base+slug('en',id):base]]);
+    if(id)assert.ok(s.includes('hreflang="'+(lang==='en'?'zh-Hans':'en')+'" href="../../'+('../'+slug(lang==='en'?'zh':'en',id))+'"'));
+  }
+});
+test('站点地图只列出规范页，每个最近修改日来自内容核对记录',()=>{
+  const xml=files['sitemap.xml'];
+  assert.deepEqual(extract(xml,/<loc>([^<]+)<\/loc>/g),routesList.map(r=>base+r));
+  const dates=extract(xml,/<lastmod>([^<]+)<\/lastmod>/g);
+  assert.equal(dates.length,15);
+  for(const date of dates)assert.equal(new Date(date).toISOString().slice(0,10),date);
+  assert.doesNotMatch(xml,/#|index\.html|\/tool\/|404|[?]lang/);
+  assert.ok(files['robots.txt'].includes('Sitemap: '+base+'sitemap.xml'));
+  for(const name of ['tool/index.html','404.html'])assert.match(files[name],/content="noindex,follow"/);
+  assert.ok(files['404.html'].includes(base+'en/'));
+});
+test('线上目录和双击预览均能从入口到达所有正文，站内链接、工具分支及锚点有效',()=>{
+  for(const [bundle,isFile] of [[files,false],[local,true]]){
+    let total=0;
+    for(const route of routesList){
+      const name=route+'index.html',s=markup(bundle[name]);
+      assert.equal(s.includes('noindex'),isFile);
+      const ids=extract(s,/ id="([^"]+)"/g);
+      assert.equal(ids.length,new Set(ids).size);
+      const links=extract(s,/<(?:a|link|img|source|script) [^>]*?(?:href|src|srcset)="([^"]+)"/g);
+      for(const raw of links){
+        if(raw.startsWith('https:')||/^data:image\/(?:svg\+xml|webp|png);base64,/.test(raw))continue;
+        const url=new URL(raw,base+name);
+        assert.ok(url.href.startsWith(base),raw);
+        const key=url.pathname.slice(new URL(base).pathname.length)+(url.pathname.endsWith('/')?'index.html':'');
+        assert.ok(Object.hasOwn(bundle,key),name+' → '+key);
+        if(isFile)assert.ok(!url.pathname.endsWith('/'));
+        if(url.hash&&['index.html','tool/index.html'].includes(key)&&/^#(help|global|continents)(?:\/|$)/.test(url.hash)){
+          const [,issue,choice]=url.hash.slice(1).split('/');
+          assert.match(url.hash,/^#(global|help|continents)(\/[a-z0-9-]+(\/[1-9][0-9]?)?)?$/);
+          if(issue)assert.ok(inputs.guides.issues.find(i=>i.id===issue)?.plans[Number(choice||1)-1],url.hash);
+        }else if(url.hash)assert.ok(bundle[key].includes('id="'+url.hash.slice(1)+'"'),raw);
+        total++;
+      }
+    }
+    assert.ok(total>200);
+    for(const [lang,id] of routes.filter(r=>r[1]))assert.ok(bundle['index.html'].includes('href="./'+slug(lang,id)+(isFile?'index.html':'')+'"'));
+  }
+});
+test('单文件工具与静态站同源，地图旧入口和五档计价逻辑保留',()=>{
+  const tool=files['tool/index.html'];
+  assert.deepEqual(R.readSnapshot(tool),inputs.snap);
+  assert.ok(tool.slice(tool.indexOf('<body'))===inputs.html.slice(inputs.html.indexOf('<body')));
+  for(const name of ['help','global','continents'])assert.ok(tool.includes('href="#'+name+'"'));
+  assert.doesNotMatch(files['assets/site.js'],/fetch\s*\(|XMLHttpRequest|sendBeacon|innerHTML|setInterval/);
+  for(const [bundle,file] of [[files,''],[local,'index.html']]){
+    const home=bundle['index.html'];
+    assert.deepEqual(R.readSnapshot(home),inputs.snap);
+    assert.ok(!/data-portal|location\.replace\(|<iframe\b|http-equiv="refresh"/i.test(home));
+    assert.ok(home.includes('data-home>'));
+    assert.ok(home.includes('id="helpSearch"')&&home.includes('id="guidePanel"'));
+    assert.ok(home.includes('id="goDocs" href="./zh/'+file+'"'));
+    assert.ok(home.includes('id="goGuide" aria-current="page"'));
+    assert.ok(home.includes('href="./tool/index.html" download='));
+    assert.equal((home.match(/class="guideShelf"/g)||[]).length,2);
+    assert.ok(home.includes('<noscript>')&&home.includes('class="plainIntro"'));
+    for(const [lang,id] of routes.filter(([lang])=>lang)){
+      const route=slug(lang,id),doc=bundle[route+'index.html'];
+      const back='../'.repeat(route.split('/').length-1)+file+'?lang='+lang+'#';
+      assert.ok(doc.includes('href="'+back+'help"')&&doc.includes('href="'+back+'global"'),route);
+      assert.ok(!doc.includes('/tool/'+file+'?lang='),route);
+      assert.ok(home.includes('href="./'+lang+'/'+file+'"'));
+    }
+  }
+  for(const lang of ['zh','en']){
+    const data=JSON.parse(files[lang+'/index.html'].match(/id="catalog">(.+?)<\/script>/)[1]);
+    assert.equal(data.issues.length,inputs.guides.issues.length);
+    assert.deepEqual(Object.keys(data.topics),Object.keys(topics));
+  }
+});
+test('工具首页和价格与渠道指南明确标注推广，排障与账单专题无商业跳转',()=>{
+  for(const [lang,id] of routes){
+    const page=files[slug(lang,id)+'index.html'],ad=!lang||['prices','plans'].includes(id);
+    assert.equal(page.includes('prodclub.ai/r/'),ad);
+    assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),ad);
+  }
+});
+test('商店版可独立使用，不带批量价格表，原币、核对日期与来源完整',()=>{
+  const publicInputs={...inputs,snap:null,html:R.embed(inputs.html,null)};
+  const publicSite=output({inputs:publicInputs,base});
+  assert.equal(R.readSnapshot(publicSite['tool/index.html']),null);
+  const home=publicSite['index.html'];
+  assert.equal(R.readSnapshot(home),null);
+  assert.ok(!home.includes('data:image/webp;base64,'));
+  assert.ok(Buffer.byteLength(home)<1024*1024,'检查是否误把地图或风景大图内嵌到公开首页');
+  for(const id of ['flags','geometry'])assert.ok(home.includes('id="'+id+'" type="application/json">{}</script>'));
+  for(const name of ['day','night','valley-day','valley-night']){
+    const key='assets/'+name+'.webp';
+    assert.ok(home.includes('loading="lazy" src="./'+key+'"')&&publicSite[key].length>1000,key);
+  }
+  for(const lang of ['zh','en']){
+    const s=publicSite[slug(lang,'prices')+'index.html'];
+    assert.ok(!s.includes('web-prices')&&!s.includes('checkout_pricing_config'));
+    assert.ok(s.includes('id="gross"')&&s.includes(listings.reviewed));
+    for(const [code,zh,en,currency,...values] of listings.stores)
+      for(const text of [lang==='zh'?zh:en,currency,...values,'https://apps.apple.com/'+code+'/'])assert.ok(s.includes(text));
+  }
+  assert.doesNotMatch(R.renderPrices(null),/checkout_pricing_config/);
+});
+test('README、手册与本地 HTML 可重复同步，变更域名不改动原件',()=>{
+  const md=read('README.md');
+  const copy=Sync.readme(md,inputs.guides,inputs.snap,root);
+  assert.equal(Sync.documentBase(copy),root);
+  assert.ok(copy.includes(root+'zh/')&&copy.includes(root+'en/'));
+  assert.ok(copy.includes('[打开问题排查]('+root+')')&&copy.includes('[English help]('+root+'?lang=en#help)'));
+  assert.ok(!copy.includes('prodclub.ai/r/'));
+  assert.equal(Sync.readme(copy,inputs.guides,inputs.snap),copy);
+  for(const [name,value] of Object.entries(Sync.generate()))assert.ok(read(name)===value,name+' 需要运行 npm run sync');
+  const manual=read('GUIDES.md');
+  for(const id of extract(md,/GUIDES\.md#([a-z0-9-]+)/g))assert.ok(manual.includes('id="'+id+'"'),id);
+});
+test('校验通过后才部署，工作流不定时执行，不采集价格、不回写代码',()=>{
+  const workflow=read('.github/workflows/pages.yml');
+  assert.doesNotMatch(workflow,/schedule:|cron:|contents:\s*write|git push|refresh|npm run update|pull_request_target|actions\/cache/);
+  for(const text of ['push:','github.event.repository.default_branch','npm test','PAGES_BASE_URL','steps.site.outputs.base_url',
+    'npm run build:seo','path: _site','needs: build','actions/deploy-pages@'])assert.ok(workflow.includes(text),text);
+  assert.equal((workflow.match(/uses: actions\/[a-z-]+@[a-f0-9]{40}\b/g)||[]).length,5);
+  assert.doesNotMatch(inputs.html,/plannedAfter|dueAt|每周更新|每周一刷新|下次更新|Next update|weekly update/i);
+});
+test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ember-site-'));
+  const sentinel=path.join(dir,'sentinel');
+  t.after(()=>{fs.rmSync(sentinel,{force:true});fs.rmdirSync(dir);});
+  fs.writeFileSync(sentinel,'local');
+  assert.throws(()=>save(dir,files),/无关文件/);
+  assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
+  assert.deepEqual(fs.readdirSync(dir),['sentinel']);
+  assert.equal(Object.keys(files).length,28);
+  for(const name of Object.keys(files))assert.doesNotMatch(name,/\.md$|^\.|\.cjs$|\.json$|node_modules|\.zip$/);
+});
+
+test('问题排查的双语客服入口在搜索之后、正文之前，与比价共用推广链接',()=>{
+  for(const html of [inputs.html,local['index.html'],files['index.html'],local['tool/index.html'],files['tool/index.html']]){
+    const start=html.indexOf('<aside class="promote"');
+    const end=html.indexOf('</aside>',start);
+    assert.ok(start>html.indexOf('id="helpSearch"')&&end>start&&end<html.indexOf('id="guidePanel"'));
+    const banner=html.slice(start,end);
+    assert.match(banner,/还是解决不了？/);
+    assert.match(banner,/ProdClub 下单后[^<]*真人客服/);
+    assert.match(banner,/data-en="Still stuck\?"/);
+    assert.match(banner,/data-en="[^"]*order on ProdClub[^"]*real person/);
+    assert.match(banner,/data-en="Ad">推广/);
+    const links=extract(html,/<a\b[^>]*href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/g);
+    assert.equal(links.length,1);
+    assert.ok(banner.includes('href="'+links[0]+'"'));
+    assert.match(banner,/<a\b[^>]*target="_blank"[^>]*rel="sponsored nofollow noopener noreferrer"/);
+    assert.ok(!html.slice(html.indexOf('id="guidePanel"'),html.indexOf('id="copyStatus"')).includes('prodclub.ai/r/'));
+  }
+});
+
+test('双语目录和每篇指南沿用工具的页眉、主题按钮、翻页脚本和页脚插画',()=>{
+  for(const [bundle,localMode] of [[files,false],[local,true]]){
+    assert.ok(bundle['assets/appearance.js'].includes('function turn(mode)'));
+    assert.ok(bundle['assets/site.css'].includes('--paper:#0b0d0f'));
+    for(const [lang,key] of routes.filter(([lang])=>lang)){
+      const path=slug(lang,key),page=markup(bundle[path+'index.html']);
+      for(const id of ['goGuide','goPrices','goDocs','languageSwitch','explain','officialAction','toTop','info','siteIcon','skin']){
+        assert.equal(extract(page,new RegExp(' id="('+id+')"','g')).length,1,path+' '+id);
+      }
+      assert.deepEqual(extract(page,/data-skin="(\w+)"/g),['light','dark']);
+      assert.ok(page.includes('class="wrap topbar bar"')&&page.includes('class="landscape valley"'));
+      assert.ok(page.includes('assets/valley-day.webp')&&page.includes('assets/valley-night.webp'));
+      assert.ok(page.includes('assets/appearance.js')&&page.includes('assets/site.js'));
+      assert.ok(!page.includes('class="hero"')&&!page.includes('class="landscape skyline"'));
+      assert.equal(page.includes('<style id="skin">'),localMode);
+      assert.equal(page.includes('id="goDocs" href="'),true);
+      assert.ok(page.includes('id="guideReader"')&&page.includes('id="guideIndex"'));
+      if(!key){
+        assert.equal(extract(page,/class="(guideRow)"/g).length,6);
+        assert.deepEqual(extract(page,/data-group="(\w+)"/g),['all','pricing','billing','codex']);
+        assert.ok(page.includes('id="search"')&&page.includes('id="clearHelp"'));
+      }
+    }
+  }
+});
+test('比价与订阅指南共用推广文案，问题排查保留真人客服说明',()=>{
+  const zh='来 ProdClub 一站式解决 AI 订阅问题',en='Manage all your AI subscriptions in one place with ProdClub.';
+  for(const source of [inputs.html,files['index.html'],files['tool/index.html']]){
+    assert.ok(source.includes(zh)&&source.includes(en)&&source.includes('在 ProdClub 下单后，可向真人客服详细咨询问题。'));
+    assert.ok(source.includes('<small data-en="Ad">推广</small>'));
+  }
+  for(const [lang,key] of routes.filter(([lang])=>lang)){
+    const page=files[slug(lang,key)+'index.html'];
+    const shown=key==='prices'||key==='plans';
+    assert.equal(page.includes(lang==='zh'?zh:en),shown);
+    assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),shown);
+  }
+});

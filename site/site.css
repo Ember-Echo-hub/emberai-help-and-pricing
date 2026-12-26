@@ -1,0 +1,192 @@
+/* 使用指南。颜色、字号、导航、搜索、两栏、翻页与页脚沿用工具的 skin。 */
+.topbar .actions{display:contents}
+.skip{position:fixed;top:-90px;left:12px;z-index:150;padding:9px 15px;background:var(--panel);border-radius:7px}
+.skip:focus{top:6px}
+#main,.chapter{scroll-margin-top:calc(var(--top) + 24px)}
+.guideRail a{scroll-margin-top:0}
+#main{min-height:54vh}
+#guidePanel #guideReader{display:flex}
+#guidePanel #guideIndex{min-width:0}
+#guidePanel .catalogRail{gap:20px}
+.guideFilters{display:grid;gap:5px}
+.guideFilters button,.guideRail a{
+  position:relative;display:flex;align-items:center;gap:12px;text-align:left;
+  font-size:15.5px;line-height:1.5;font-weight:500;min-height:50px;
+  color:var(--sub);padding:10px 13px;border-radius:7px;
+}
+.guideFilters button .ico{width:18px;height:18px;flex:none;stroke-width:1.7}
+.guideFilters button small{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.guideFilters .narrow{display:none}
+.guideFilters button:enabled:hover,.guideRail a:hover{background:var(--hover);color:var(--ink)}
+.guideFilters button[aria-pressed=true],.guideRail a[aria-current]{color:var(--title);font-weight:600;background:var(--selected)}
+.guideFilters button[aria-pressed=true]::before,.guideRail a[aria-current]::before{
+  content:"";width:2px;height:52%;border-radius:2px;background:var(--sub);
+  position:absolute;left:0;top:24%;
+}
+#guidePanel .detailHead{align-items:center;margin-bottom:10px}
+#guidePanel .detailHead h2,#guidePanel #found{font-size:clamp(23px,1.95vw,30px);color:var(--title);line-height:1.35;font-weight:700;letter-spacing:-.4px}
+#guidePanel .copyBtn.download{flex:none;white-space:nowrap}
+#guidePanel .copyBtn.download .ico,.crumbs .ico{width:16px;height:16px}
+.guideRow,#hits a{display:flex;align-items:center;gap:16px;position:relative;min-width:0;padding:17px 0;line-height:1.5}
+.guideRow:not([hidden])~.guideRow,#hits a+a{border-top:1px solid var(--rule)}
+.guideRow>span{min-width:0;flex:1;text-wrap:balance}
+.guideRow>.ico{width:21px;height:21px;flex:none;color:var(--sub);stroke-width:1.75}
+.guideRow>.ico:last-child,.related .ico{width:16px;height:16px;color:var(--muted)}
+.guideRow b{display:block;color:var(--ink);font-size:17px;font-weight:600}
+.guideRow small{display:block;margin-top:3px;color:var(--sub);font-size:14px;line-height:1.55}
+.guideRow:is(:hover,:focus-visible) :is(b,.ico),#hits a:hover,.openHelp:hover,.related a:hover{color:var(--accent)}
+#guidePanel .guideRow:focus-visible,#hits a:focus-visible,.guideRail a:focus-visible{outline-offset:-2px;border-radius:6px}
+#hits{margin-top:12px}
+#hits a{justify-content:space-between;padding:15px 0;color:var(--ink);font-size:16px;font-weight:550}
+#hits small{font-size:13px;color:var(--muted);flex:none;font-weight:400}
+#guidePanel #results:has(#hits:empty) #found{font-size:15px;margin-bottom:22px;font-weight:500;letter-spacing:0;color:var(--sub)}
+.toolLink{margin-top:10px;padding-top:22px;border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:20px}
+#guidePanel .toolLink h2{font-size:16px;font-weight:600}
+.toolLink p{color:var(--sub);font-size:14px;line-height:1.55;margin-top:4px}
+.openHelp,.ad a,.guideActions{display:inline-flex;align-items:center;color:var(--accent);gap:7px;font-size:14px;font-weight:600;line-height:1.5;flex:none;min-height:40px}
+.openHelp .ico,.ad a .ico{width:16px;height:16px}
+.guideActions{flex-wrap:wrap;gap:14px}
+.guideActions a:not(.download):hover,.ad a:hover,.openHelp:hover{text-decoration:underline;text-underline-offset:.24em}
+
+/* 文章正文与问题详情对齐。 */
+.crumbs,.crumbs>div,.crumbs a,.date,.related a,.ad,.ad>div{display:flex;align-items:center}
+.crumbs{justify-content:space-between;gap:18px;min-height:78px;color:var(--sub);font-size:14px}
+.crumbs>div,.crumbs a{gap:8px}
+.crumbs>div{min-width:0}
+.crumbs a,.crumbs .ico{flex:none}
+.crumbs>div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumbs a:hover{color:var(--title)}
+.crumbs>div>.ico{width:13px;color:var(--muted)}
+.guideRail{position:sticky;top:calc(var(--top) + 26px);max-height:calc(100vh - var(--top) - 44px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--tab) transparent}
+.guideRail b{font-size:17px;line-height:1.45;font-weight:600;display:block;padding:0 12px 17px}
+.guideRail a{margin:3px 0;min-height:45px}
+article{min-width:0;color:var(--body-copy);font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+article h1{font-size:clamp(25px,2.12vw,33px);letter-spacing:-.45px;text-wrap:balance;font-weight:700;color:var(--title);line-height:1.35}
+article p,article .calc,article .tableWrap,article details,article .copyBox,article .refs,article .primary{margin-top:14px}
+article .date{gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);line-height:1.6}
+article .date .ico{width:15px;height:15px}
+article .lead{margin-top:20px;color:var(--ink)}
+article :is(strong,b){color:var(--ink);font-weight:600}
+.chapter{margin-top:calc(var(--section-gap) + 4px)}
+#guidePanel .chapter h2{font-size:clamp(19px,1.47vw,22px);font-weight:650;letter-spacing:-.15px;color:var(--title)}
+article a:not(.primary){color:var(--accent)}
+article a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:.22em}
+article .primary{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:9px 14px;border:0;border-radius:8px;font-size:14px;font-weight:600;line-height:1.5;color:var(--on-accent);background:var(--accent)}
+article .primary:hover{color:var(--on-accent);background:var(--press-fill);text-decoration:none}
+.notice,.check{border-left:2px solid var(--gold);padding:1px 0 1px 15px;font-size:15px;line-height:1.76}
+.notice{color:var(--gold)}
+.check{border-color:var(--accent);margin-top:24px}
+.check b{display:block;color:var(--accent);margin-bottom:4px}
+.steps{padding:0;margin:0;list-style:none;counter-reset:step}
+.steps li{counter-increment:step;position:relative;padding-left:42px;margin-top:var(--step-gap)}
+.steps li::before{content:counter(step);display:grid;place-items:center;position:absolute;left:0;top:1px;width:28px;height:28px;background:var(--tab);border-radius:50%;color:var(--ink);font-size:14px;font-weight:600}
+.steps li>strong{font-size:17px}
+.steps strong+p{margin-top:4px}
+.copyBox{padding:14px 18px 17px;border-radius:9px;background:var(--soft)}
+.copyBox>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.copyBox button{font-size:14px;color:var(--sub);font-weight:500;border-radius:6px;padding:4px 11px;min-height:32px;background:var(--hover)}
+.copyBox button:enabled:hover{background:var(--tab);color:var(--title)}
+code,pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:14.5px/1.72 Consolas,"SFMono-Regular","Liberation Mono","Microsoft YaHei",monospace}
+pre{margin:12px 0 0;color:var(--ink)}
+p code{padding:3px 6px;border-radius:4px;background:var(--soft)}
+details{border-block:1px solid var(--rule);padding-block:12px}
+summary{font-size:15px;cursor:pointer;font-weight:550;color:var(--ink)}
+summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.exact{display:block;margin:14px 0;font-size:14px}
+.exact input{appearance:auto;accent-color:var(--accent);vertical-align:middle;width:17px;height:17px}
+.tableWrap{max-width:100%;overflow:auto;border-radius:9px;scrollbar-width:thin;scrollbar-color:var(--tab) transparent}
+#guidePanel table{width:100%;text-align:left;line-height:1.6;font-size:14.5px;font-variant-numeric:tabular-nums}
+#guidePanel :is(td,th){padding:12px 14px;white-space:normal;vertical-align:top;height:auto;color:var(--body-copy)}
+#guidePanel th{color:var(--ink);font-weight:600;background:var(--soft)}
+#guidePanel td{border-bottom:1px solid var(--rule)}
+#guidePanel td:first-child{color:var(--ink);font-weight:500}
+.prices .tableWrap{max-height:60vh}
+.prices th{position:sticky;top:0}
+#web-prices{min-width:580px}
+#guidePanel #web-prices td:last-child{white-space:nowrap}
+.sampleDate{font-size:13px;color:var(--muted)}
+.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;border-radius:10px;padding:18px;background:var(--soft)}
+.calc>*{display:flex;min-width:0;flex-direction:column;justify-content:space-between;gap:6px;font-size:14px;font-weight:500}
+.calc input,.calc output{width:100%;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font-size:16px;padding:8px 10px;line-height:1.5;border-radius:7px;min-height:42px}
+.calc output{color:var(--accent);font-weight:650;border-color:transparent}
+.refs,.related{display:grid;gap:8px;font-size:15px;justify-items:start}
+.related,.ad{margin-top:30px;padding-top:21px;border-top:1px solid var(--rule)}
+.related a{gap:8px}
+.ad{gap:10px 20px;justify-content:space-between;flex-wrap:wrap}
+.ad>div{gap:9px;font-size:14px}
+.ad>div .ico{width:19px;height:19px;color:var(--accent);flex:none}
+.ad small{padding:0 5px;color:var(--sub);font-size:11px;border:1px solid var(--rule);border-radius:4px;white-space:nowrap}
+
+@media(max-width:1120px){
+ .guideRow{gap:12px;padding:15px 0}
+ .guideRow b{font-size:16px}
+ .guideFilters button,.guideRail a{font-size:15px}
+ .guideRow small,.toolLink p{font-size:13.5px}
+ .toolLink{gap:12px}
+}
+@media(max-width:850px){
+ #guidePanel .catalogRail{gap:0;padding:6px 0 14px}
+ .catalogRail .guideHead,.guideFilters .wide,.guideFilters small,.guideFilters .ico{display:none}
+ .guideFilters .narrow{display:inline}
+ .guideFilters{display:flex;gap:5px}
+ .guideFilters button{flex:auto;justify-content:center;min-height:39px;padding:4px 6px;font-size:14px;border-radius:6px}
+ .guideFilters button[aria-pressed=true]{background:var(--tab)}
+ .guideFilters button[aria-pressed=true]::before{display:none}
+ #guidePanel.reader #guideIndex{display:none}
+ #guidePanel #guideReader{border-radius:10px}
+ .crumbs{min-height:66px}
+ .steps li{padding-left:38px}
+ article h1{font-size:24px}
+ .guideRow{min-height:72px}
+}
+@media(max-width:700px){
+ .tableWrap:has(td[data-col]){overflow:visible}
+ #guidePanel table:has(td[data-col]),#guidePanel table:has(td[data-col]) tbody{display:block}
+ #guidePanel tr:has(td[data-col]){display:block;border-bottom:1px solid var(--rule);padding:11px 0}
+ #guidePanel table:has(td[data-col]) thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #guidePanel td[data-col]{display:flex;gap:12px;padding:6px 0;border:0;align-items:baseline}
+ td[data-col]:not(:first-child)::before{content:attr(data-col);flex:none;width:29%;color:var(--sub);font-size:13px}
+ #guidePanel td[data-col]:first-child{font-weight:600;padding-bottom:7px}
+ #guidePanel .storeSamples :is(td,th){padding:10px 7px;font-size:13px}
+ #guidePanel .storeSamples td:last-child{word-break:normal;overflow-wrap:normal}
+ .storeSamples th:nth-child(2){min-width:48px}
+ .calc{padding:14px;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .calc div{grid-column:1/-1}
+ .crumbs{font-size:13px;gap:10px}
+ .crumbs>div{gap:4px}
+ #guidePanel .detailHead h2,#guidePanel #found{font-size:21px;letter-spacing:-.25px}
+ .copyBox{padding:12px}
+ .toolLink{align-items:flex-start;flex-direction:column;gap:3px;padding-top:17px}
+ .toolLink .openHelp{min-height:42px}
+}
+@media(max-width:520px){
+ #guidePanel.library #guideIndex{padding-block:6px 12px}
+ #guidePanel .copyBtn.download,.crumbs .download{font-size:12px;gap:5px;padding-inline:9px;min-height:36px}
+ .guideFilters{gap:3px}
+ .guideFilters button{font-size:13px;padding-inline:3px}
+ .crumbs>div>.ico,.crumbs>div>span{display:none}
+ .crumbs>div>a{min-height:42px}
+ .guideRow{align-items:flex-start;gap:10px}
+ .guideRow>.ico{width:17px;height:17px;margin-top:4px}
+ .guideRow>.ico:last-child{width:13px;align-self:center;margin-top:0}
+ .guideRow b{font-size:15.5px}
+ .guideRow small{font-size:13px}
+ article{font-size:15.5px}
+ article .lead{margin-top:15px}
+ article h1{font-size:21px}
+ article .date{font-size:12px}
+ .chapter{margin-top:26px}
+ .steps li{padding-left:34px}
+ .steps li>strong{font-size:16px}
+ .steps li::before{width:24px;height:24px;font-size:13px}
+ .steps li .copyBox{margin-left:-34px}
+ .notice,.check{font-size:14px;padding-left:12px}
+ .refs a,.related a{min-height:36px}
+}
+@media(max-width:360px){
+ .guideRow>.ico:first-child{display:none}
+ .guideFilters button{font-size:12px}
+ #guidePanel .detailHead h2{font-size:19px}
+ #guidePanel .storeSamples :is(td,th){padding-inline:4px;font-size:12px}
+ .copyBox>div{gap:5px}
+}
