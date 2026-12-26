@@ -2,6 +2,7 @@
 const P=require('../tools/prices.cjs');
 const R=require('../tools/render.cjs');
 const S=require('./listings.cjs');
+const {troubleshooting}=require('./troubleshooting.cjs');
 
 function articles({t,esc,tool,items,link,external,snap,isEn}){
   const h=(id,name,body)=>'<section class="chapter" id="'+id+'"><h2>'+esc(name)+'</h2>'+body+'</section>';
@@ -13,10 +14,11 @@ function articles({t,esc,tool,items,link,external,snap,isEn}){
   }
   const table=(cols,rows)=>'<div class="tableWrap"><table><thead><tr>'+cols.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
     rows.map(r=>'<tr>'+r.map((x,i)=>'<td data-col="'+esc(cols[i])+'">'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-  function steps(id,index){
+  function steps(id,index,overrides={}){
     const plan=items.get(id).plans[index];
     let body='<ol class="steps">';
     plan.steps.forEach(([name,detail],i)=>{
+      if(overrides[i])detail=overrides[i];
       body+='<li><strong>'+esc(name)+'</strong>'+p(esc(detail));
       if(plan.snippet?.after===i+1)body+=copy(plan.snippet.value,plan.snippet.type)+p(esc(plan.snippet.purpose));
       body+='</li>';
@@ -97,12 +99,7 @@ function articles({t,esc,tool,items,link,external,snap,isEn}){
         branches('subscription',i=>p(button(tool('subscription',i),t('在工具里核对这条路径','Open this path in the tool'))))+
         h('twice',t('同月扣了两次怎么办？','ChatGPT charged me twice'),steps('duplicate-charge',0)+button(tool('duplicate-charge'),t('打开重复扣款排查','Open duplicate billing checks')));
     },
-    reconnect(){
-      return h('first',t('看最后一行报错','Read the last error'),p(t('Reconnecting 1/5 到 5/5 是重试进度。先查看服务状态。如果最后出现 401、429 或 Selected model is at capacity，请按最后一行处理。等待连接本机和发送后网络重试也要分开判断。','Reconnecting 1/5 through 5/5 is a retry counter. Check service status first. A final 401, 429 or “Selected model is at capacity” calls for a different check. Reconnecting to this computer is a separate local connection problem.'))+
-        p(external('https://status.openai.com/',t('服务状态','Service status'))+' · <a href="'+tool('capacity')+'">Selected model is at capacity</a>')+
-        note(t('只有确认使用系统代理且版本支持时才调整配置。先备份，出现未知配置项或没有改善就恢复原文件。','Only adjust settings if you use a system proxy and this version supports them. Save a backup first. Restore it if the flags are unknown or nothing improves.')))+
-        branches('reconnect',i=>p(button(tool('reconnect',i),t('查看完整提示词与复测','Open the full prompt and retest'))));
-    },
+    ...troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps}),
     transport(){
       const it=items.get('invalid-transport');
       return h('check',t('对照启动入口','Compare launch paths'),p('<code>Invalid transport · mcp_servers.codex_app</code>')+steps(it.id,0))+

@@ -376,6 +376,30 @@
     "transportWSLExample": [
       "WSL 新会话案例",
       "https://github.com/openai/codex/issues/40881"
+    ],
+    "workLocal": [
+      "用户反馈 · 本机连接卡住 #66690",
+      "https://github.com/openai/codex/issues/66690"
+    ],
+    "workSend": [
+      "用户反馈 · 发送键不可用 #65661",
+      "https://github.com/openai/codex/issues/65661"
+    ],
+    "capacityAll": [
+      "用户反馈 · 多个模型都提示满载 #66017",
+      "https://github.com/openai/codex/issues/66017"
+    ],
+    "capacityRetry": [
+      "用户反馈 · 满载与重试同时出现 #67459",
+      "https://github.com/openai/codex/issues/67459"
+    ],
+    "appWindows": [
+      "ChatGPT Windows 应用",
+      "https://help.openai.com/en/articles/9982051-using-the-chatgpt-windows-app"
+    ],
+    "repairWin": [
+      "Microsoft · 修复 Windows 应用",
+      "https://support.microsoft.com/en-us/windows/repair-apps-and-programs-in-windows-e90eefe4-d0a2-7c1b-dd59-949a9030f317"
     ]
   },
   "issues": [
@@ -454,7 +478,17 @@
         "首条消息总是重连",
         "第一次发消息重连",
         "一直重连五次",
-        "首条卡五次"
+        "首条卡五次",
+        "正在重新连接",
+        "一直重新连接",
+        "反复重新连接",
+        "重新连接",
+        "一直在重新连接",
+        "卡在重新连接",
+        "正在重新链接",
+        "总是重新连接",
+        "重新连接五次",
+        "正在重新连接5次"
       ],
       "lead": "第一条消息发不出去，Codex 在自动重试，常见原因是没用上电脑的代理，或网络拦住了聊天连接。",
       "warning": "没用系统代理就选「没用系统代理」，不用改配置。",
@@ -648,7 +682,10 @@
         "模型负载",
         "model at capacity",
         "model is currently overloaded",
-        "容量限制"
+        "容量限制",
+        "换模型也不行",
+        "所有模型都满了",
+        "所选模型已满"
       ],
       "lead": "你选的模型现在太忙，暂时接不了新任务，可以换个可用的模型继续。",
       "warning": "别同时开多个窗口重试，尤其是已经改过文件的任务。",
@@ -3190,7 +3227,9 @@
         "更新了没有",
         "模型列表空",
         "怎么换模型",
-        "模型不见"
+        "模型不见",
+        "模型列表找不到",
+        "模型列表里找不到"
       ],
       "lead": "模型列表会随账号权限、工作区和应用版本变化，所以同一台电脑的网页、桌面应用和命令行可能显示不同选项。",
       "warning": "别复制别人的模型缓存，先查自己入口里的列表。",
@@ -3312,7 +3351,12 @@
         "一直显示加载",
         "没有响应",
         "stuck thinking",
-        "loading forever"
+        "loading forever",
+        "chatgpt打不开",
+        "gpt打不开",
+        "chatgpt进不去",
+        "网页白屏",
+        "浏览器打不开"
       ],
       "lead": "浏览器没能把页面加载完，常见原因是扩展挡住了网页内容或本地保存的数据出了错。",
       "warning": "先保存能看见的草稿，别清空整个浏览器的记录。",
@@ -3367,6 +3411,9 @@
         "登录失败",
         "无法登陆",
         "登录循环",
+        "跳回登录页",
+        "反复跳回登录页",
+        "登录后反复跳回登录页",
         "登录方式",
         "人机验证",
         "收不到验证码",
@@ -3395,7 +3442,9 @@
         "verify your identity",
         "Apple 隐藏邮箱",
         "苹果隐藏邮箱",
-        "登录验证码"
+        "登录验证码",
+        "登录后又跳回",
+        "登录一直转圈"
       ],
       "lead": "登录后又回到起点，多半是选错了登录方式，或浏览器没有保存登录状态。",
       "warning": "收到可疑登录提示就先停，按页面给出的时间再试。",
@@ -3518,7 +3567,8 @@
       "id": "startup",
       "title": "点了图标，桌面端没弹出窗口",
       "products": [
-        "Codex"
+        "Codex",
+        "ChatGPT"
       ],
       "icon": "box",
       "error": "Window missing after launch",
@@ -3560,7 +3610,15 @@
         "窗口不见",
         "app打不开",
         "客户端打不开",
-        "打不开应用"
+        "打不开应用",
+        "桌面版打不开",
+        "windows客户端打不开",
+        "Windows 打不开",
+        "Windows 应用打不开",
+        "桌面端打不开",
+        "点击图标没反应",
+        "客户端没反应",
+        "桌面版启动不了"
       ],
       "lead": "点了图标却没看到窗口，应用可能还在后台、跑到另一块屏幕上，或旧快捷方式已经失效。",
       "warning": "别连续点图标，先看看有没有任务正在运行。",
@@ -3721,7 +3779,8 @@
         "Work 模式无法执行",
         "Work 运行失败",
         "Work mode",
-        "无法启动CLI"
+        "无法启动CLI",
+        "找不到Codex命令行程序"
       ],
       "lead": "Work 没能启动自带的命令行工具，更新后仍在找旧版本时就可能遇到这个提示。",
       "warning": "别照抄别人电脑上的路径。",
@@ -3793,7 +3852,11 @@
         "占用过高",
         "内存高",
         "电脑变卡",
-        "特别慢"
+        "特别慢",
+        "codex卡顿",
+        "打开旧对话卡顿",
+        "打开老对话很卡",
+        "打开旧任务很卡"
       ],
       "lead": "打开旧任务后电脑变卡，可能是后台检查还没跑完，也可能是应用在反复处理同一个错误。",
       "warning": "先保存工作，别在任务管理器里一口气结束所有进程。",
@@ -4038,7 +4101,9 @@
         "mcp报错",
         "插件连不上",
         "找不到插件",
-        "无法连接mcp"
+        "无法连接mcp",
+        "MCP启动失败",
+        "MCP工具不见了"
       ],
       "lead": "Codex 没连上某个外接工具，常见原因是本机找不到启动程序，或远程服务的登录过期了。",
       "warning": "只检查报错点名的那个工具，别把整份配置和密钥发出去。",
@@ -4138,7 +4203,10 @@
         "不听话",
         "不按规则",
         "规则被截断",
-        "读取不到规则"
+        "读取不到规则",
+        "项目规则没生效",
+        "指令被截断",
+        "不读AGENTS.md"
       ],
       "lead": "Codex 可能从别的文件夹启动了，或项目说明太长，后面的规则没读进去。",
       "warning": "先备份原文件，别为了缩短文档删掉必要规则。",
@@ -4506,7 +4574,13 @@
         "记录消失",
         "记录没了",
         "找回聊天",
-        "聊天不见"
+        "聊天不见",
+        "我的对话全没了",
+        "对话不见了",
+        "记录全没了",
+        "聊天记录没了",
+        "找不到历史对话",
+        "聊天全没了"
       ],
       "lead": "侧边栏没显示旧聊天，可能是切错了账号或工作区，也可能只是把聊天归档了。",
       "warning": "先查归档，别误点「删除」，删除的聊天无法恢复。",
@@ -4556,6 +4630,9 @@
         "too many uploads",
         "附件传不上",
         "上传失败",
+        "文件上传失败",
+        "文件上传失败或达到上限",
+        "上传达到上限",
         "上传不了",
         "上传文件",
         "上传限制",
@@ -4669,7 +4746,10 @@
         "找不到文件",
         "文件链接过期",
         "下载链接失效",
-        "下载出错"
+        "下载出错",
+        "无法获取上传状态",
+        "无法下载生成的文件",
+        "生成的文档找不到了"
       ],
       "lead": "文件链接可能已经过期，也可能是文件没有生成完整，所以旧链接一直打不开。",
       "warning": "浏览器提示文件有风险时，别强行跳过警告。",
@@ -4881,6 +4961,8 @@
         "error generating a response",
         "there was an error",
         "unable to load conversation",
+        "无法加载对话",
+        "无法加载会话",
         "try again later",
         "出错了",
         "出了点问题",
@@ -5043,7 +5125,8 @@
         "429 too many requests",
         "429 slow down",
         "API 429",
-        "请求频率过快"
+        "请求频率过快",
+        "API限速"
       ],
       "lead": "程序在短时间内发了太多请求，或者一次处理的文字太多，服务暂时让它慢下来。",
       "warning": "先暂停批量任务，连续重试也会占用次数。",
@@ -5328,6 +5411,85 @@
         }
       ],
       "task": "检查最终的接口路径、模型 ID、项目和权限是否对应。使用脱敏的错误样例和本地模拟测试。"
+    },
+    {
+      "id": "local-reconnect",
+      "reviewed": "2026-12-27",
+      "title": "一直显示「正在重新连接到这台电脑」",
+      "products": [
+        "ChatGPT",
+        "Codex"
+      ],
+      "icon": "loop",
+      "error": "Reconnecting to this computer…",
+      "aliases": [
+        "正在重新连接到这台电脑",
+        "正在重新连接这台电脑",
+        "重新连接到此电脑",
+        "重新连接到本机",
+        "正在连接到这台电脑",
+        "正在重新连接到此计算机",
+        "重新连接这台计算机",
+        "重连到这台电脑",
+        "连接本机",
+        "连接到本机",
+        "无法连接到本机",
+        "正在连接到此电脑",
+        "连接这台电脑",
+        "等待连接到此电脑",
+        "发送键灰了",
+        "发送按钮变灰",
+        "发送按钮灰色",
+        "发送键变灰",
+        "发送键灰色",
+        "发送按钮是灰色",
+        "Work 发不出去",
+        "工作模式发不出去",
+        "工作模式无法发送",
+        "工作模式一直重连",
+        "本地任务发不出去"
+      ],
+      "lead": "还没发出消息，发送键就是灰色的。先确认任务选的是这台电脑，再对照普通聊天和新建的本地任务。",
+      "warning": "先保留草稿和已有任务。不要反复提交，也不要清空本地应用数据。",
+      "refs": [
+        "local",
+        "app",
+        "windows",
+        "net",
+        "workLocal",
+        "workSend",
+        "support"
+      ],
+      "next": "reconnect",
+      "task": "只核对模式、运行位置、环境和公开服务状态，区分发送前的连接等待与发送后的 5/5 重试。",
+      "plans": [
+        {
+          "label": "",
+          "steps": [
+            [
+              "对照普通聊天",
+              "复制未发送的文字。在同一账号和工作区打开普通聊天，发一句「只回复 OK」。如果这里也失败，先查看服务状态。"
+            ],
+            [
+              "新建本机任务",
+              "回到出问题的模式，新建空白任务，确认运行位置是这台电脑。选一个有权使用的本地文件夹，输入「只回复 OK」，看发送键能否使用。"
+            ],
+            [
+              "对照已有任务",
+              "打开同一模式下已完成的本机任务，查看是否也在等连接。输入一行测试文字，观察发送键后清除文字，不必发送。没有旧任务可以跳过。"
+            ],
+            [
+              "只在本机卡住",
+              "等现有任务结束，保存工作并完全退出应用，从开始菜单重新打开。检查原安装渠道的更新。若组织允许，可换一条可信网络做同样的对照。"
+            ]
+          ],
+          "check": "在原模式和同一台电脑上，能够新建本机任务并收到回复。若旧任务仍打不开，单独记录旧任务的问题。",
+          "extra": [
+            "只有网页能用时，先确认任务是否依赖本地文件。网页能回答问题，不能证明本机文件已经可以访问。",
+            "若已成功发送，之后才出现 Reconnecting 1/5 到 5/5，请打开「首次发消息时反复重连」。"
+          ]
+        }
+      ]
     }
   ],
   "supportReviewed": "2026-12-26",
@@ -5879,9 +6041,12 @@
         "codex stuck in a loop",
         "retry loop",
         "reconnect loop",
+        "retrying 1/5",
         "reconnecting 5 times",
         "stuck reconnecting",
-        "reconnects five times"
+        "reconnects five times",
+        "waiting for network",
+        "reconnecting on first prompt"
       ],
       "lead": "Codex keeps retrying your first message. It may be missing the proxy your computer uses, or the network may be cutting off the connection.",
       "task": "Trace the most recent first request from the WebSocket handshake to the HTTP fallback. Check which client, configuration directory, startup method, proxy source and feature flags are in use. Distinguish an inactive port from an ignored setting, a gateway interruption or a server error. Fix only the confirmed cause and preserve existing settings for other apps.",
@@ -5998,7 +6163,9 @@
         "model at capacity",
         "capacity error",
         "model full",
-        "opencode"
+        "opencode",
+        "all models at capacity",
+        "every model is at capacity"
       ],
       "lead": "The model is too busy to start your request right now. You can continue with another available model.",
       "task": "Check the short log around the last failure. Tell capacity, usage limits, sign-in errors and connection retries apart. Compare the original model and chat with another model and a new chat. If the problem only occurs in this client, check the version and configuration it actually uses and repair the cause. For a service or account limit, preserve progress and give me a handoff prompt and any known retry time. Do not retry in a loop.",
@@ -7595,7 +7762,8 @@
         "model not available",
         "model missing",
         "model is missing",
-        "model disappeared"
+        "model disappeared",
+        "missing from model picker"
       ],
       "lead": "The model list depends on account access, workspace settings and app version. The web, desktop and command line can show different choices on the same computer.",
       "task": "Check the desktop app’s bundled runtime separately from the standalone CLI. Identify actual installation paths, the update channel and the current model list. Do not copy another account’s model cache.",
@@ -7678,7 +7846,9 @@
         "black screen",
         "stuck on loading",
         "spinning forever",
-        "blank chatgpt"
+        "blank chatgpt",
+        "chatgpt won’t load",
+        "chatgpt not opening in browser"
       ],
       "lead": "Your browser didn’t finish loading the page. An extension may be blocking content or the site’s stored data may be out of date.",
       "task": "Compare a normal window, a private window and a short new chat. Check for blocked resources and browser extensions. Preserve drafts and active sign-ins.",
@@ -7729,7 +7899,8 @@
         "login problem",
         "locked out",
         "unable to log in",
-        "unable to sign in"
+        "unable to sign in",
+        "keeps asking me to sign in"
       ],
       "lead": "A sign-in loop often means you used a different sign-in method or the browser couldn’t save your session.",
       "task": "Check the sign-in method, site permissions and verification email delivery separately. Leave sign-in and verification codes to me.",
@@ -7815,7 +7986,9 @@
         "startup crash",
         "cannot open codex",
         "no window",
-        "app not launching"
+        "app not launching",
+        "windows app won’t open",
+        "windows app not launching"
       ],
       "lead": "The app may still be running in the background, the window may be on a disconnected display or the shortcut may be out of date.",
       "task": "Check window placement, the system tray, shortcuts and the registered Start entry. Compare the custom launcher with the official entry and preserve active work.",
@@ -7901,7 +8074,9 @@
         "codex cli path",
         "missing cli",
         "work local mode",
-        "unusable cli"
+        "unusable cli",
+        "managed execution requires",
+        "usable CODEX_CLI_PATH"
       ],
       "lead": "Work couldn’t start its bundled command-line tool. This can happen after an update if the launcher still points to an old version.",
       "task": "Distinguish a Work tool startup failure from an unusable CLI. Check the desktop app’s bundled executable against any custom launcher. Leave system paths unchanged. Test the original failing tool without writing files.",
@@ -7940,7 +8115,9 @@
         "old conversation slow",
         "old task freezes",
         "slow scrolling",
-        "typing lag"
+        "typing lag",
+        "slow in old chats",
+        "laggy threads"
       ],
       "lead": "A background check may still be running, or the app may be processing the same error repeatedly.",
       "task": "Compare CPU use at idle, in a fresh chat and in the original task. Identify sustained CPU use and repeated log entries without ending other projects’ processes.",
@@ -8105,7 +8282,11 @@
         "mcp timeout",
         "mcp connection",
         "mcp failed",
-        "mcp auth"
+        "mcp auth",
+        "MCP startup failed",
+        "MCP client for",
+        "MCP server failed to start",
+        "stdio server failed to start"
       ],
       "lead": "Codex couldn’t connect to an external tool. A local program may have moved, or a remote sign-in may have expired.",
       "task": "Distinguish a local command from a remote URL. Inspect only the affected service, the configuration the app actually loads and its PATH. Verify by listing tools or running a read-only query.",
@@ -8180,7 +8361,8 @@
         "rules not loading",
         "project instructions",
         "agents override",
-        "instructions truncated"
+        "instructions truncated",
+        "agents.md not working"
       ],
       "lead": "Codex may have started in a different folder, or the combined instructions may be too long for the last rules to load.",
       "task": "Check the project root, working directory, overrides and combined byte count. Verify that the final project rule loads. Preserve essential constraints. Do not print hidden instructions or the full context.",
@@ -8396,7 +8578,9 @@
         "lost conversation",
         "where is my conversation",
         "chats disappeared",
-        "past conversations"
+        "past conversations",
+        "chats are gone",
+        "my conversations are gone"
       ],
       "lead": "Your chats may be in a different account or workspace, or you may have archived the conversation.",
       "task": "Help me find this specific conversation by checking the account, workspace, filters and archive. Do not export or read my other chats.",
@@ -8509,7 +8693,9 @@
         "file not found",
         "expired link",
         "can’t download",
-        "code interpreter session expired"
+        "code interpreter session expired",
+        "failed to get upload status",
+        "cannot download generated file"
       ],
       "lead": "The link may have expired, or ChatGPT may have stopped before it finished creating the file.",
       "task": "Check the download history and local file status. Help me tell a blocked download from an expired link or a failed file generation. Preserve my existing files.",
@@ -8728,7 +8914,8 @@
         "too many requests",
         "slow_down",
         "rpm",
-        "tpm"
+        "tpm",
+        "OpenAI 429"
       ],
       "lead": "The app sent too many requests or too much text in a short time. The service is asking it to slow down.",
       "task": "Check the returned error code and rate limit headers. Adjust concurrency, backoff and duplicate retries. Verify the change with simulated 429 responses locally.",
@@ -9041,6 +9228,59 @@
           "check": "You have matched each posted payment to a provider and period and kept only the intended renewal. Verify any refund separately.",
           "extra": [
             "Cancellation alone does not guarantee a refund. If there is one charge but no plan, continue below."
+          ]
+        }
+      ]
+    },
+    "local-reconnect": {
+      "title": "Stuck on “Reconnecting to this computer”",
+      "aliases": [
+        "reconnecting to this computer",
+        "reconnect to this computer",
+        "reconnect to this PC",
+        "reconnecting to this PC",
+        "connecting to this computer",
+        "work local stuck",
+        "send button greyed out",
+        "send button grayed out",
+        "send is disabled",
+        "send greyed out",
+        "send grayed out",
+        "send button disabled",
+        "send button stays disabled",
+        "send button is disabled",
+        "cannot send in work",
+        "work local will not connect",
+        "work local not connecting"
+      ],
+      "lead": "If Send is disabled before a message goes out, check where the task runs. Compare a regular chat with a new task on this computer.",
+      "warning": "Save your draft and keep existing tasks intact. Avoid repeated submissions or clearing app data.",
+      "task": "Check the mode, run location, environment and service status. Distinguish a disabled Send button from retries after a message goes out.",
+      "plans": [
+        {
+          "label": "",
+          "steps": [
+            [
+              "Check regular chat",
+              "Copy your unsent text. In a regular chat with the same account and workspace, send “Reply only OK.” If that fails too, check service status first."
+            ],
+            [
+              "Start a local task",
+              "Return to the affected mode. Start a blank task on this computer and choose a local folder you can access. Type “Reply only OK” and check whether Send becomes available."
+            ],
+            [
+              "Compare an existing task",
+              "Open a completed local task in the same mode. Check the connection notice, type a short test and then clear it without sending. Note whether Send was available. Skip this if you have no previous task."
+            ],
+            [
+              "If only local tasks stall",
+              "Let active work finish. Save your work, quit the app completely and reopen it from Start. Check your original installation source for updates. If allowed, repeat the test on another trusted network."
+            ]
+          ],
+          "check": "Start a new local task in the original mode on this computer and receive a reply. Record any trouble reopening an older task separately.",
+          "extra": [
+            "If only the web app works, check whether the task requires local files. A web reply does not confirm access to files on this computer.",
+            "If the message goes out and then counts from Reconnecting 1/5 to 5/5, use the guide for retries on the first message."
           ]
         }
       ]
@@ -9967,6 +10207,13 @@
       "reason": [
         "订单与银行信息应由本人核对。",
         "Only the account owner should check order and bank details."
+      ]
+    },
+    "local-reconnect": {
+      "kind": "manual",
+      "reason": [
+        "需要你在自己的客户端确认运行位置、发送键和新对话的状态。",
+        "Check the run location, Send button and new chat in your own client."
       ]
     }
   },

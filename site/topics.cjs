@@ -1,6 +1,7 @@
 'use strict';
 // 每个主题只维护一个路径。两种语言共享链接关系与工具条目编号。
 const review='2026-12-26';
+const {diagnostics,checked,labels}=require('./diagnostics.cjs');
 const topics={
  prices:{
   path:'prices/chatgpt-plus-by-country',icon:'globe',tool:'global',related:['plans','payment'],
@@ -39,13 +40,13 @@ const topics={
   refs:['plus','paid','invoices','overlap','refund','support']
  },
  reconnect:{
-  path:'codex/reconnecting-5-5',icon:'loop',tool:'reconnect',related:['transport'],
-  title:['Codex 一直 Reconnecting 5/5？Windows 反复重连排查','Codex Reconnecting 5/5 on Windows: What to Check'],
+  path:'codex/reconnecting-5-5',icon:'loop',tool:'reconnect',related:['computer','capacity','transport'],review:checked,tip:true,
+  title:['Codex 一直显示“正在重新连接”？Windows 重试到 5/5 怎么办','Codex Reconnecting 5/5 on Windows — First Message or Every Time?'],
   short:['Windows 反复重连 1/5 到 5/5','Reconnecting 1/5 to 5/5 on Windows'],
-  desc:['Codex 第一条消息总要重连五次？区分自动恢复、系统代理与五次后仍失败，按 Windows 环境选择检查步骤并验证是否恢复。','Diagnose Codex reconnect loops on Windows. Check service status and your actual network setup, then test two new threads and undo changes if needed.'],
-  lead:['先观察重试结束后能否收到回复。能恢复和五次后仍失败，需要查的地方不同。只有电脑确实使用 Windows 系统代理，才考虑调整相关设置。','Does a reply arrive after the retries? A delayed first reply and a connection that never recovers need different checks. Only change proxy settings if Windows is actually using a system proxy.'],
+  desc:['Codex 在 Windows 上从 Reconnecting 1/5 重试到 5/5？按首条消息延迟、始终无回复或发送键变灰分开检查，附系统代理配置、撤销方法和复测步骤。','If Codex shows Reconnecting 1/5 through 5/5, check whether the first message recovers. Follow Windows proxy or network checks, undo changes and retest.'],
+  lead:['消息发出后从 Reconnecting 1/5 数到 5/5，先看最后有没有收到回复。只有第一条慢、每次都失败，以及还没发送就卡住，排查方法各不相同。','If the counter goes from Reconnecting 1/5 to 5/5, check whether a reply eventually arrives. A slow first message, repeated failures and a disabled Send button need different checks.'],
   keywords:'重连五次 reconnecting 5/5 1/5 waiting for network connection Windows 系统代理 WebSocket HTTP',
-  refs:['status','net','reconnect','proxyFlags','featureList']
+  refs:['status','net','reconnect','proxyFlags','featureList','proxyPolicy']
  },
  transport:{
   path:'codex/invalid-transport',icon:'terminal',tool:'invalid-transport',related:['reconnect'],
@@ -55,7 +56,9 @@ const topics={
   lead:['先用开始菜单和原快捷方式分别打开同一项目。能读历史只说明旧记录可见。要验证新任务是否恢复，需要在相同项目里单独发起一次新对话。','Open the same project from the Start menu and the shortcut you normally use. Seeing old threads only proves that history loads. Start a new conversation separately to test task creation.'],
   keywords:'无法新建任务 能看历史 invalid transport mcp_servers.codex_app Windows WSL new thread CODEX_CLI_PATH',
   refs:['transportWindows','transportWSLExample','transportWSL','config']
- }
+ },
+ ...diagnostics
 };
 const refEnglish={plus:'ChatGPT Plus plan',currency:'Multi-currency billing',countries:'Supported regions',overlap:'Prevent duplicate billing',cancel:'Cancel a subscription',appleCancel:'Apple subscriptions',playCancel:'Google Play subscriptions',refund:'Refund requests',cards:'Declines and verification',paid:'Subscription access',support:'Contact support',invoices:'Find invoices',status:'Service status',net:'Network checks',reconnect:'Codex issue #24045',proxyFlags:'Feature definitions',featureList:'Check available CLI features',transportWindows:'Windows issue #40715',transportWSLExample:'WSL issue #40881',transportWSL:'Resume issue #40819',config:'Configuration basics'};
+Object.assign(refEnglish,labels);
 module.exports={review,topics,refEnglish};

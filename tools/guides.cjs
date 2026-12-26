@@ -182,6 +182,10 @@ function validate(data){
   const valid=refs=>hasLines(refs)&&refs.every(r=>Object.hasOwn(sources,r));
   for(const i of issues){
     assert.match(i.id,/^[a-z][a-z0-9-]*$/);
+    if(i.reviewed!==undefined){
+      assert.match(i.reviewed,/^\d{4}-\d\d-\d\d$/);
+      assert.equal(new Date(i.reviewed).toISOString().slice(0,10),i.reviewed,i.id+' 核对日期无效');
+    }
     assert.ok([i.title,i.error,i.lead,i.task].every(hasText)&&hasLines(i.aliases),i.id+' 缺少检索字段或处理指令');
     if(i.warning!==undefined)assert.ok(hasText(i.warning),i.id+' 提醒不能为空');
     assert.match(i.icon,/^(loop|layers|bolt|alert|box|loader|lock|terminal|shield)$/);
@@ -228,11 +232,12 @@ function manual(data,base=require('./site-url.cjs').currentSite()){
     '**[打开在线排障 ↗]('+base+'?lang=zh#help)** · [English troubleshooting]('+base+'?lang=en#help) · [下载离线版](./index.html?raw=true)','',
     '在万事屋的搜索框里粘贴报错，就能查找对应步骤。在这份文字版里按 Ctrl + F（Mac 用 ⌘ + F）打开搜索框，粘贴错误原文查找。','',
     '部分问题提供完整提示词。请先用出问题电脑上的 Codex。Codex 无法工作时，粘贴给 [WorkBuddy](https://www.workbuddy.cn/) 或其他可在本机操作的助手。代操作指引核对于 '+data.agentReviewed+'。','',
-    '排障内容核对于 '+data.reviewed+'，客服申诉核对于 '+data.supportReviewed+'。实机案例只说明当时重测的结果。','',
+    '基础排障内容核对于 '+data.reviewed+'，客服申诉核对于 '+data.supportReviewed+'。后续核对日期见各条目。实机案例只说明当时重测的结果。','',
     '遇到退款、续费或账号问题？下方带「客服申诉」的条目有中英文模板。用自己的账号联系官方，别在公开留言中提供账单或个人资料。','',
     ...data.issues.map(i=>'- ['+i.title+'](#'+anchor(i)+') · '+i.products.join(' / ')+(i.support?' · 客服申诉':'')),''];
   for(const i of data.issues){
     out.push('<a id="'+anchor(i)+'"></a>','','## '+i.title,'','> '+i.error,'',i.lead,'');
+    if(i.reviewed&&i.reviewed>data.reviewed)out.push('内容核对 · '+i.reviewed,'');
     if(i.warning)out.push('**注意**　'+i.warning,'');
     manualAgent(out,data,i);
     for(const p of i.plans){

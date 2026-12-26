@@ -62,6 +62,8 @@
 .guideRail a{margin:3px 0;min-height:45px}
 article{min-width:0;color:var(--body-copy);font-size:16px;line-height:1.8;overflow-wrap:anywhere}
 article h1{font-size:clamp(25px,2.12vw,33px);letter-spacing:-.45px;text-wrap:balance;font-weight:700;color:var(--title);line-height:1.35}
+article h1>span{display:inline-block;max-width:100%;vertical-align:top}
+@media(max-width:599px){body:not([data-guide=capacity]) article h1>span{display:inline}}
 article p,article .calc,article .tableWrap,article details,article .copyBox,article .refs,article .primary{margin-top:14px}
 article .date{gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);line-height:1.6}
 article .date .ico{width:15px;height:15px}
@@ -73,6 +75,19 @@ article a:not(.primary){color:var(--accent)}
 article a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:.22em}
 article .primary{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:9px 14px;border:0;border-radius:8px;font-size:14px;font-weight:600;line-height:1.5;color:var(--on-accent);background:var(--accent)}
 article .primary:hover{color:var(--on-accent);background:var(--press-fill);text-decoration:none}
+.routeList{list-style:none;margin:12px 0 0;padding:0;border-block:1px solid var(--rule)}
+.routeList li+li{border-top:1px solid var(--rule)}
+article .routeList a{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:13px 0;color:var(--ink);font-size:15.5px;line-height:1.6}
+.routeList a b{color:var(--accent);font-size:14px;flex-shrink:0;max-width:45%;text-align:right}
+.routeList a b span{display:inline-block;margin-left:2px}
+.routeList a:hover{text-decoration:none}
+.routeList a:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:.25em}
+.literal code{display:block;padding:10px 14px;color:var(--ink);border-radius:7px}
+.partnerTip{display:flex;align-items:center;gap:9px;margin-top:10px;color:var(--sub);font-size:13px;line-height:1.6}
+.partnerTip small{font-size:11px;flex:none;line-height:1.65;padding:0 5px;border:1px solid var(--rule);border-radius:4px}
+article .partnerTip a{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--sub)}
+.partnerTip a:hover,.partnerTip a:focus-visible{color:var(--accent)}
+.partnerTip .ico{width:14px;height:14px;flex:none}
 .notice,.check{border-left:2px solid var(--gold);padding:1px 0 1px 15px;font-size:15px;line-height:1.76}
 .notice{color:var(--gold)}
 .check{border-color:var(--accent);margin-top:24px}
@@ -162,7 +177,7 @@ summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 @media(max-width:520px){
  #guidePanel.library #guideIndex{padding-block:6px 12px}
  #guidePanel .copyBtn.download,.crumbs .download{font-size:12px;gap:5px;padding-inline:9px;min-height:36px}
- .guideFilters{gap:3px}
+ .guideFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
  .guideFilters button{font-size:13px;padding-inline:3px}
  .crumbs>div>.ico,.crumbs>div>span{display:none}
  .crumbs>div>a{min-height:42px}
@@ -173,6 +188,10 @@ summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
  .guideRow small{font-size:13px}
  article{font-size:15.5px}
  article .lead{margin-top:15px}
+ article .routeList a{flex-direction:column;gap:4px;font-size:15px;padding:12px 0}
+ .routeList a b{text-align:left;max-width:100%}
+ .literal code{font-size:13.5px;padding:9px 11px}
+ .partnerTip{gap:7px;margin-top:8px;font-size:12.5px}
  article h1{font-size:21px}
  article .date{font-size:12px}
  .chapter{margin-top:26px}

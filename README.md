@@ -14,9 +14,9 @@ ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，
 
 <!-- SCOPE -->
 
-中英文排障工具收录 **46 个问题、82 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。
+中英文排障工具收录 **47 个问题、83 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。
 
-**English** · Search 46 ChatGPT, Codex and API issues, check subscription prices, and copy bilingual support messages. Select **EN** in the tool. Search runs on your device.
+**English** · Search 47 ChatGPT, Codex and API issues, check subscription prices, and copy bilingual support messages. Select **EN** in the tool. Search runs on your device.
 
 <!-- /SCOPE -->
 
@@ -40,6 +40,24 @@ ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，
 | [扣款了还是免费版](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/billing/charged-still-free/) | [Charged but still on Free](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/billing/charged-still-free/) |
 | [Windows 反复重连 1/5 到 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/) | [Reconnecting 1/5 to 5/5 on Windows](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/) |
 | [看得到历史，启动新任务却失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/invalid-transport/) | [Invalid transport in mcp_servers.codex_app](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/invalid-transport/) |
+| [正在重新连接到这台电脑](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/) | [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) |
+| [所选模型已满，换模型仍失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/selected-model-at-capacity/) | [Selected model is at capacity](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/selected-model-at-capacity/) |
+| [Work 找不到 Codex 命令行程序](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/managed-execution-cli-path/) | [Work can’t find the Codex CLI](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/managed-execution-cli-path/) |
+| [AGENTS.md 不生效或末尾缺失](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/agents-md-not-working/) | [AGENTS.md rules missing or ignored](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-not-working/) |
+| [Windows 沙盒启动失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/windows-sandbox-failed/) | [Windows sandbox setup failed](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/windows-sandbox-failed/) |
+| [打开旧任务后电脑变卡](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/high-cpu-usage/) | [High CPU usage in an old thread](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/high-cpu-usage/) |
+| [MCP 工具连不上或找不到](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/mcp-server-failed-to-start/) | [MCP server failed to start](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/mcp-server-failed-to-start/) |
+| [列表里找不到新模型](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/model-not-showing/) | [A model is missing from the picker](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/model-not-showing/) |
+| [Codex 提示 401 未授权](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/401-unauthorized/) | [Codex 401 Unauthorized](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/401-unauthorized/) |
+| [VS Code 扩展闪退 · 3221225477](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/vscode-exit-code-3221225477/) | [VS Code crash with code 3221225477](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/vscode-exit-code-3221225477/) |
+| [ChatGPT 网页白屏或一直转圈](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/chatgpt/blank-screen/) | [ChatGPT is blank or stuck loading](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/chatgpt/blank-screen/) |
+| [Windows 桌面版打不开](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/chatgpt/windows-app-not-opening/) | [Windows app won’t open](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/chatgpt/windows-app-not-opening/) |
+| [登录后反复跳回登录页](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/chatgpt/login-failed/) | [ChatGPT sign-in keeps looping](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/chatgpt/login-failed/) |
+| [生成的文件下载失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/chatgpt/file-download-failed/) | [Can’t download a generated file](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/chatgpt/file-download-failed/) |
+| [文件上传失败或达到上限](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/chatgpt/file-upload-failed/) | [File upload failed or limit reached](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/chatgpt/file-upload-failed/) |
+| [以前的聊天记录不见了](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/chatgpt/chat-history-missing/) | [Missing ChatGPT history](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/chatgpt/chat-history-missing/) |
+| [API 429 · 限速还是额度不足](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/api/error-429/) | [API 429 — rate limit or quota?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/api/error-429/) |
+| [API 401 · 密钥验证失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/api/error-401/) | [API 401 — incorrect API key](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/api/error-401/) |
 
 <!-- /ONLINE ENTRY -->
 

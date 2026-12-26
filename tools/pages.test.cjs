@@ -5,6 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {slug,siteURL,routes,output,save,readInputs}=require('./pages.cjs');
 const R=require('./render.cjs'),Sync=require('./sync.cjs');
 const {topics}=require('../site/topics.cjs');
+const Search=require('./guide-search.cjs');
 const {listings}=require('../site/listings.cjs');
 const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8').replace(/\r\n/g,'\n');
 const inputs=readInputs(),base='https://example.github.io/Other-Name/',root='https://guide.example.org/';
@@ -40,7 +41,7 @@ test('HTTPS 地址适配项目目录、独立域名和大小写，拒绝伪造�
 });
 test('每页都有唯一标题、描述、语言、规范链接、分享图与可直接阅读的正文',()=>{
   const titles=new Set(),descriptions=new Set();
-  assert.equal(routes.length,15);
+  assert.equal(routes.length,3+Object.keys(topics).length*2);
   for(const [lang,id] of routes){
     const route=slug(lang,id),s=files[route+'index.html'];
     assert.ok(s.includes('<html lang="'+(lang==='en'?'en':'zh-Hans')+'"'+(lang?' data-tool="guides"':'')+'>'));
@@ -65,7 +66,39 @@ test('每页都有唯一标题、描述、语言、规范链接、分享图与�
       if(lang==='en')assert.doesNotMatch(article,/\p{Script=Han}/u);
     }else assert.equal(ld.url,base+route);
   }
-  assert.equal(titles.size,15);assert.equal(descriptions.size,15);
+  assert.equal(titles.size,routes.length);assert.equal(descriptions.size,routes.length);
+});
+test('原站点地图的 15 个地址与已分享的重连章节保持不变',()=>{
+  const old=['prices/chatgpt-plus-by-country','plans/web-vs-app','billing/payment-not-approved',
+    'billing/charged-still-free','codex/reconnecting-5-5','codex/invalid-transport'];
+  const original=['',...['zh/','en/'].flatMap(lang=>[lang,...old.map(path=>lang+path+'/')])];
+  for(const path of original){
+    const page=files[path+'index.html'];
+    assert.ok(page?.includes('rel="canonical" href="'+base+path+'"'),path);
+    assert.ok(files['sitemap.xml'].includes('<loc>'+base+path+'</loc>'),path);
+    if(path.endsWith('/reconnecting-5-5/')){
+      for(const section of ['first','case-1','case-2','case-3','sources'])assert.ok(page.includes('id="'+section+'"'),section);
+      for(const part of ['','/2','/3'])assert.ok(page.includes('#help/reconnect'+part+'"'),path+part);
+    }
+  }
+});
+test('重连、连接本机及模型满载面向三种搜索需求，正文无脚本可读且可交叉跳转',()=>{
+  for(const lang of ['zh','en']){
+    const get=path=>files[lang+'/codex/'+path+'/index.html'];
+    const original=get('reconnecting-5-5'),computer=get('reconnecting-to-this-computer'),capacity=get('selected-model-at-capacity');
+    assert.match(original,/<title>[^<]+5\/5[^<]*<\/title>/);
+    assert.match(original,/<meta name="description" content="[^"]*Reconnecting 1\/5/);
+    assert.match(original,/class="routeList"[\s\S]*reconnecting-to-this-computer\/"[\s\S]*selected-model-at-capacity\/"/);
+    for(const [doc,issue] of [[computer,'local-reconnect'],[capacity,'capacity']]){
+      const body=markup(doc).split('<article>')[1].split('</article>')[0];
+      assert.ok(body.includes(inputs.guides.issues.find(i=>i.id===issue).error));
+      assert.ok(body.includes('id="support"')&&body.includes('class="copyBox"'));
+      assert.ok(body.includes('reconnecting-5-5/"')&&body.includes('#help/'+issue+'"'));
+    }
+    assert.ok(computer.includes('26.1201.5006.0')&&computer.includes('issues/66690'));
+    assert.ok(capacity.includes('status.openai.com/incidents/')&&capacity.includes('issues/66017'));
+    assert.ok(capacity.includes('API 429')&&capacity.includes('Usage limit reached'));
+  }
 });
 test('同题中英文双向互链，x-default 指向同一专题或网站首页',()=>{
   for(const [lang,id] of routes){
@@ -79,7 +112,7 @@ test('站点地图只列出规范页，每个最近修改日来自内容核对�
   const xml=files['sitemap.xml'];
   assert.deepEqual(extract(xml,/<loc>([^<]+)<\/loc>/g),routesList.map(r=>base+r));
   const dates=extract(xml,/<lastmod>([^<]+)<\/lastmod>/g);
-  assert.equal(dates.length,15);
+  assert.equal(dates.length,routes.length);
   for(const date of dates)assert.equal(new Date(date).toISOString().slice(0,10),date);
   assert.doesNotMatch(xml,/#|index\.html|\/tool\/|404|[?]lang/);
   assert.ok(files['robots.txt'].includes('Sitemap: '+base+'sitemap.xml'));
@@ -129,6 +162,7 @@ test('单文件工具与静态站同源，地图旧入口和五档计价逻辑�
     assert.ok(home.includes('id="goDocs" href="./zh/'+file+'"'));
     assert.ok(home.includes('id="goGuide" aria-current="page"'));
     assert.ok(home.includes('href="./tool/index.html" download='));
+    assert.ok(home.includes('download="EmberAI.html">'+(file?'离线工具':'下载离线版')+'</a>'));
     assert.equal((home.match(/class="guideShelf"/g)||[]).length,2);
     assert.ok(home.includes('<noscript>')&&home.includes('class="plainIntro"'));
     for(const [lang,id] of routes.filter(([lang])=>lang)){
@@ -145,11 +179,51 @@ test('单文件工具与静态站同源，地图旧入口和五档计价逻辑�
     assert.deepEqual(Object.keys(data.topics),Object.keys(topics));
   }
 });
-test('工具首页和价格与渠道指南明确标注推广，排障与账单专题无商业跳转',()=>{
+test('小提示只放在新增专题和重连页，链接沿用既有推荐码，推广与指南步骤及搜索摘要分离',()=>{
+  const referral=inputs.html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)[1];
   for(const [lang,id] of routes){
-    const page=files[slug(lang,id)+'index.html'],ad=!lang||['prices','plans'].includes(id);
-    assert.equal(page.includes('prodclub.ai/r/'),ad);
-    assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),ad);
+    const page=files[slug(lang,id)+'index.html'];
+    const tip=!!id&&!['prices','plans','payment','paid','transport'].includes(id);
+    const ad=tip||!lang||['prices','plans'].includes(id);
+    assert.equal(page.includes('prodclub.ai/r/'),ad,id);
+    assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),ad,id);
+    assert.equal(page.includes('class="partnerTip"'),tip,id);
+    if(!tip)continue;
+    const html=page.match(/<div class="partnerTip" data-nosnippet>([\s\S]+?)<\/div>/)?.[1];
+    assert.ok(html?.includes('<small>'+(lang==='en'?'Ad':'推广')+'</small>'),id);
+    assert.ok(html.includes('href="'+referral+'" target="_blank" rel="sponsored nofollow noopener noreferrer"'));
+    assert.ok(html.includes(lang==='en'?'ChatGPT subscription top-ups':'ChatGPT 订阅代充'));
+    assert.equal(page.split(referral).length,2);
+    const withoutTip=page.replace(html,'');
+    assert.doesNotMatch(withoutTip,/prodclub\.ai\/r\/|ProdClub/i);
+    assert.ok(page.indexOf('class="lead"')<page.indexOf('class="partnerTip"'));
+  }
+});
+test('所有中英文指南可从静态目录、原文搜索及本地预览定位，接口限速和额度共用一篇',()=>{
+  const covered=['reconnect','local-reconnect','capacity','work-cli','agents','sandbox','slow','mcp','missing-model','codex-401',
+    'extension-crash','blank','startup','login','download','upload','history','api-rate','api-quota','api-key'];
+  for(const lang of ['zh','en'])for(const [bundle,suffix] of [[files,''],[local,'index.html']]){
+    const doc=bundle[lang+'/index.html'],db=JSON.parse(doc.match(/id="catalog">(.+?)<\/script>/)[1]);
+    for(const id of covered)assert.ok(db.topics[db.main[id]],id+' 缺少独立指南');
+    assert.equal(new Set(covered.map(id=>db.main[id])).size,19);
+    const links=extract(doc,/class="guideRow" href="([^"]+)"/g);
+    assert.equal(new Set(links).size,Object.keys(topics).length);
+    for(const [k,entry] of Object.entries(topics)){
+      const href='../'+slug(lang,k)+suffix;
+      assert.ok(links.includes(href),href);
+      assert.equal(db.topics[k][0],href);
+      for(const name of [...entry.short,...entry.title])assert.equal(db.names[Search.clean(name)],k,name);
+      if(entry.tip){
+        for(const key of [entry.tool,...(entry.also||[])]){
+          assert.equal(db.main[key],k);
+          const error=inputs.guides.issues.find(i=>i.id===key).error;
+          assert.equal(Search.match(db.issues,error)[0]?.id,key,error);
+        }
+      }
+    }
+    assert.equal(db.main.subscription,'paid');
+    assert.equal(db.main['api-quota'],db.main['api-rate']);
+    assert.equal(db.main['invalid-transport'],'transport');
   }
 });
 test('比价地图在首页、单文件下载、预览和两种语言的价格专题使用同一份报价',()=>{
@@ -314,8 +388,8 @@ test('双语目录和每篇指南沿用工具的页眉、主题按钮、翻页�
       assert.equal(page.includes('id="goDocs" href="'),true);
       assert.ok(page.includes('id="guideReader"')&&page.includes('id="guideIndex"'));
       if(!key){
-        assert.equal(extract(page,/class="(guideRow)"/g).length,6);
-        assert.deepEqual(extract(page,/data-group="(\w+)"/g),['all','pricing','billing','codex']);
+        assert.equal(extract(page,/class="(guideRow)"/g).length,Object.keys(topics).length);
+        assert.deepEqual(extract(page,/data-group="(\w+)"/g),['all','pricing','billing','codex','chatgpt','api']);
         assert.ok(page.includes('id="search"')&&page.includes('id="clearHelp"'));
       }
     }
@@ -331,6 +405,6 @@ test('比价与订阅指南共用推广文案，问题排查保留真人客服�
     const page=files[slug(lang,key)+'index.html'];
     const shown=key==='prices'||key==='plans';
     assert.equal(page.includes(lang==='zh'?zh:en),shown);
-    assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),shown);
+    assert.equal(page.includes('<aside class="ad">'),shown);
   }
 });

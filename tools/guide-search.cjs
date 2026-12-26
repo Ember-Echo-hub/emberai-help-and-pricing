@@ -79,7 +79,7 @@ const GuideSearch=(()=>{
     const backToOfficial=!restorePurchase&&/切回直连|(?:取消|关闭|停用|关掉|退出|断开|不用|不走|去掉)中转|(?:恢复|换回|回到|改回|切回|切换到|改成|换成|改用|换回到)(?:chatgpt|官方|官网|订阅|账号登录|会员)|from(?:an)?(?:apikey|relay).*(?:subscription|chatgpt|official)|(?:switch|goback|return)(?:back)?to(?:chatgpt|official)|(?:remove|disable|stopusing)(?:relay|customprovider)/.test(q);
     const relay=/ccswitch|中转站|apikeybaseurl|openai官方直连|openai官方登录|openaiofficial/.test(q);
     const viaTool=relay||q.includes('workbuddy');
-    const reconnecting=/重连|reconnecting|websocket/.test(q)||/[1-5]\s*\/\s*5/.test(raw.normalize('NFKC'));
+    const reconnecting=/重连|重新连接|reconnecting|websocket/.test(q)||/[1-5]\s*\/\s*5/.test(raw.normalize('NFKC'));
     const startProblem=/闪退|无法启动|启动不了|打不开codex|codex打不开|wontopen|crash(?:es)?(?:onstartup)?/.test(q);
     const extension=/插件|扩展|vscode|extension|3221225477|0xc0000005/.test(q);
     const concreteError=reconnecting||startProblem||/401|403|404|429|atcapacity|unauthorized|invalidapikey|额度|降智|56luna|codexclipath|invalidtransport|登录失败|无法登录|用量/.test(q);
@@ -97,7 +97,11 @@ const GuideSearch=(()=>{
         }
       }
       // 同时出现重连次数和最终错误时，优先最后的错误性质。
-      if(issue.id==='capacity'&&/(atcapacity|容量上限|容量已满)/.test(q))score+=500;
+      if(issue.id==='capacity'&&/(atcapacity|容量上限|容量已满|模型已满|模型满载)/.test(q))score+=500;
+      // 发送前连接本机、发送后倒数重试，以及下载时的“上传状态”提示容易被通用词盖过。
+      if(issue.id==='local-reconnect'&&/连接到?(?:这台电脑|这台计算机|此电脑|此计算机|本机)|reconnect(?:ing)?to(?:thiscomputer|thispc)|worklocalstuck/.test(q))score+=650;
+      if(issue.id==='download'&&/无法获取.*上传状态|failedtogetuploadstatus/.test(q))score+=600;
+      if(issue.id==='startup'&&/(桌面版|桌面端|客户端|windowsapp|desktopapp).{0,10}(打不开|启动不了|wontopen|notopening|notlaunching)/.test(q))score+=450;
       if(score&&q.includes('401')){
         if(apiAuth&&issue.id==='api-key')score+=420;
         if(!apiAuth&&issue.id==='codex-401')score+=220;
@@ -133,6 +137,7 @@ const GuideSearch=(()=>{
   function suggest(item,query){
     if(!item||!query)return 0;
     const q=clean(query);
+    if(item.id==='capacity'&&/所有模型|每个模型|换了?模型(也|仍)|allmodels|everymodel|afterswitchingmodels/.test(q))return 1;
     if(item.id==='payment-not-approved'){
       if(/已扣款|有扣款|已入账|pendingcharge|haveacharge|alreadypaid|charged/.test(q))return 1;
       if(/被拒|declined/.test(q))return 2;
@@ -167,6 +172,6 @@ const GuideSearch=(()=>{
     });
     return choice;
   }
-  return {bilingual,index,match,suggest};
+  return {bilingual,index,match,suggest,clean};
 })();
 if(typeof module!=='undefined')module.exports=GuideSearch;

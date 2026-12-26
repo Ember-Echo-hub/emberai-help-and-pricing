@@ -62,11 +62,10 @@
 
   const box=$('#search');
   if(box){
-    const {topics,issues}=JSON.parse($('#catalog').textContent);
-    const main={reconnect:'reconnect','invalid-transport':'transport','payment-not-approved':'payment','card-declined':'payment','payment-auth':'payment','duplicate-charge':'paid',subscription:'paid','paid-pending':'paid'};
+    const {topics,issues,main,names}=JSON.parse($('#catalog').textContent);
     const hits=$('#hits');
     function find(){
-      const raw=box.value.trim(),q=raw.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+      const raw=box.value.trim(),q=GuideSearch.clean(raw);
       hits.replaceChildren();
       $('#results').hidden=!raw;
       $('#clearHelp').hidden=!raw;
@@ -75,16 +74,17 @@
       if(!raw)return;
       const matches=GuideSearch.match(issues,raw);
       const results=[];
-      const add=k=>{if(k&&topics[k]&&!results.includes(topics[k]))results.push(topics[k]);};
+      const add=(k,anchor='')=>{
+        const topic=topics[k];
+        if(topic&&!results.some(([url])=>url.split('#')[0]===topic[0]))results.push([topic[0]+anchor,topic[1]]);
+      };
+      if(Object.hasOwn(names,q))add(names[q]);
+      if(/unabletoloadconversation|无法(?:载入|加载)(?:对话|会话)/.test(q))add('history','#load');
       if(/各国|比价|价格|多少钱|月费|含税|税率|未税|pric|monthlycost|howmuch|vat|税费|taxrate|cny|usd|php|inr|philippines|japan|india|菲律宾|印度|日本/.test(q))add('prices');
       if(/怎么订阅|怎么买|购买渠道|怎么开通|webvs|vsapp|howtosubscribe|billingplatform|支付方式|订阅渠道|appl[e]?vs|googleplayvs/.test(q))add('plans');
       const id=matches[0]?.id;
-      if(id)add(main[id]);
-      const anchor={'duplicate-charge':'#twice','payment-auth':'#case-4','card-declined':'#case-3'}[id];
-      if(anchor&&topics[main[id]]){
-        const i=results.indexOf(topics[main[id]]);
-        if(i>=0)results[i]=[results[i][0]+anchor,results[i][1]];
-      }
+      const anchor={'duplicate-charge':'#twice','payment-auth':'#case-4','card-declined':'#case-3','api-quota':'#quota'}[id];
+      if(id)add(main[id],anchor);
       if(/webvs|appstore|googleplay|iphone|android|苹果|安卓|官网|subscription|开通/.test(q))add('plans');
       for(const item of matches){
         const index=GuideSearch.suggest(item,raw);

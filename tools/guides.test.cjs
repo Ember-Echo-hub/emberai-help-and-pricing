@@ -46,6 +46,22 @@ test('中文症状、带时间的日志、大小写和混合报错能找到对�
   assert.ok(search('429').some(i=>i.id==='api-rate'));
   assert.ok(search('429').some(i=>i.id==='api-quota'));
 });
+test('发送前连接本机、发送后重连及最终错误分流，上传状态和上传失败分开处理',()=>{
+  const entries=S.index(S.bilingual(data.issues,data.english).zh,data.english);
+  for(const [phrase,id] of [
+    ['codex正在重新连接','reconnect'],['codex一直重新连接','reconnect'],['codex一直重连','reconnect'],
+    ['codex正在重新连接到这台电脑','local-reconnect'],['Work stuck on Reconnecting to this computer…','local-reconnect'],
+    ['codex一直在重新连接','reconnect'],['Codex Reconnect to this PC','local-reconnect'],['ChatGPT Work Send is disabled','local-reconnect'],
+    ['无法连接到本机','local-reconnect'],['ChatGPT Windows 打不开','startup'],['无法加载对话','something-wrong'],
+    ['Reconnecting 5/5: Selected model is at capacity. Please try a different model.','capacity'],
+    ['所选模型已满，换模型仍失败','capacity'],['ChatGPT打不开','blank'],['ChatGPT桌面版打不开','startup'],
+    ['ChatGPT Windows app not opening','startup'],['登录后反复跳回登录页','login'],
+    ['Failed to get upload status for /mnt/data/report.pdf','download'],['无法获取文件的上传状态','download'],
+    ['文件上传失败或达到上限','upload'],['API 429 insufficient_quota','api-quota'],['429 rate_limit_exceeded','api-rate']
+  ])assert.equal(S.match(entries,phrase)[0]?.id,id,phrase);
+  const capacity=entries.find(e=>e.issue.id==='capacity').issue;
+  for(const q of ['换模型仍然失败','所有模型都满了','even after switching models'])assert.equal(S.suggest(capacity,q),1,q);
+});
 test('新问题支持直接贴错误原文、错误码和日常说法',()=>{
   const groups={
     'card-declined':['Your card has been declined','does not support this type of purchase','Your card does not support this type of purchase.',
@@ -116,6 +132,7 @@ test('各个分类都可检索，实机记录按验证范围标明',()=>{
 test('拒绝断裂引用、重复编号、非安全来源及不完整操作',()=>{
   for(const mutate of [
     d=>{d.issues[0].id=d.issues[1].id},
+    d=>{d.issues[0].reviewed='2026-02-30'},
     d=>{d.issues[0].plans[0].next='bad-id'},
     d=>{d.issues[0].plans[0].steps.pop()},
     d=>{d.issues[0].plans[0].steps.push(['a','b'],['c','d'])},
