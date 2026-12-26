@@ -17,10 +17,11 @@ function documentBase(md){
   const entry=md.split('<!-- ONLINE ENTRY -->')[1]?.split('<!-- /ONLINE ENTRY -->')[0]||'';
   return siteURL(entry.match(/\[中文指南\]\((https:\/\/[^)]+)zh\/\)/)?.[1]||defaultSite);
 }
-function entries(base){
+function entries(base,snap){
   const link=(code,id,label)=>'['+label+']('+base+slug(code,id)+')';
   return [
     '**[打开问题排查]('+base+')** · [English help]('+base+'?lang=en#help) · '+link('zh','','中文指南')+' · '+link('en','','English guides'),
+    ...(snap?['','**[全球比价地图]('+base+'?lang=zh#global)** · [各洲对比]('+base+'?lang=zh#continents) · [World price map]('+base+'?lang=en#global) · [Compare continents]('+base+'?lang=en#continents)']:[]),
     '',
     '| 中文专题 | English guides |','| --- | --- |',
     ...Object.entries(topics).map(([id,t])=>'| '+link('zh',id,t.short[0])+' | '+link('en',id,t.short[1])+' |')
@@ -30,8 +31,9 @@ function readme(md,guides,snap,base=documentBase(md)){
   const n=guides.issues.length,steps=guides.issues.reduce((sum,i)=>sum+i.plans.length,0);
   md=block(md,'SCOPE','中英文排障工具收录 **'+n+' 个问题、'+steps+' 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。\n\n'+
     '**English** · Search '+n+' ChatGPT, Codex and API issues, check subscription prices, and copy bilingual support messages. Select **EN** in the tool. Search runs on your device.');
-  md=block(md,'ONLINE ENTRY',entries(siteURL(base)));
-  const images=snap?'[![全球视角与报价排序](./assets/preview.png)](./PRICES.md)\n\n[![按大洲查看高低报价](./assets/continents.png)](./PRICES.md)':
+  base=siteURL(base);
+  md=block(md,'ONLINE ENTRY',entries(base,snap));
+  const images=snap?'[![全球视角与报价排序](./assets/preview.png)]('+base+'#global)\n\n[![按大洲查看高低报价](./assets/continents.png)]('+base+'#continents)':
     '[![核对官方参考月费和 App Store 各地原币标价](./assets/preview.png)](./PRICES.md)';
   return R.renderReadme(block(md,'PRICE VIEW',images),snap);
 }

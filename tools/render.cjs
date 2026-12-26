@@ -28,7 +28,8 @@ function embed(html,data) {
   const engine = fs.readFileSync(path.join(__dirname,'prices.cjs'),'utf8').replace(/\r\n/g,'\n').trim();
   const sheet='<div id="storeSheet" class="surface"><p><span data-en="'+Samples.webText[1]+'">'+Samples.webText[0]+'</span> <a href="'+Samples.help+'" rel="noopener noreferrer" target="_blank" data-en="Source">来源</a></p>'+Samples.tableHTML()+
     '<p><a href="https://chatgpt.com/pricing/" rel="noopener noreferrer" target="_blank" data-en="Check official plans">查看官方套餐</a></p></div>';
-  html=replace(html,'<!-- STORE SHEET -->','<!-- /STORE SHEET -->',sheet);
+  const stores=data?'<details id="storePricing" class="surface"><summary data-en="Compare App Store prices separately">查看 App Store 各地内购标价</summary>'+sheet+'</details>':sheet;
+  html=replace(html,'<!-- STORE SHEET -->','<!-- /STORE SHEET -->',stores);
   const updated = replace(html,snapStart,'</script>', JSON.stringify(data).replaceAll('<','\\u003c'));
   return replace(updated,'/* BEGIN PRICE ENGINE */','/* END PRICE ENGINE */','\n'+engine+'\n');
 }
@@ -88,6 +89,7 @@ function renderPrices(data) {
     });
     lines.push('| '+[link(code,' '+code),data.regions[code].currency,...values].join(' | ')+' |');
   }
+  lines.push('',Samples.markdown(true).trim());
   return lines.join('\n')+'\n';
 }
 async function screens(browser,file,data) {

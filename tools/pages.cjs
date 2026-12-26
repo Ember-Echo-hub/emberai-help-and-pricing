@@ -1,6 +1,8 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
+const {createHash}=require('node:crypto');
+const {isDeepStrictEqual}=require('node:util');
 const R=require('./render.cjs');
 const G=require('./guides.cjs');
 const Search=require('./guide-search.cjs');
@@ -26,7 +28,8 @@ function siteURL(str){
 const ext=(url,label)=>'<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' <span aria-hidden="true">↗</span></a>';
 function readInputs(){
   const html=read('index.html'),guides=JSON.parse(read('guides.json')),snap=R.readSnapshot(html);
-  if(snap!==null)validateSnapshot(snap);
+  if(snap!==null&&!isDeepStrictEqual(snap,validateSnapshot(snap)))
+    throw Error('快照中有不属于公开报价的额外字段，请重新导入核验数据');
   if(R.embed(html,snap)!==html||G.embed(html,guides)!==html||read('PRICES.md')!==R.renderPrices(snap)||read('GUIDES.md')!==G.manual(guides))
     throw Error('工具、价格或手册未同步，停止构建');
   const lib=Search.bilingual(guides.issues,guides.english);
@@ -34,7 +37,7 @@ function readInputs(){
   if(!logo)throw Error('缺少 EmberAI 标志');
   return {html,guides,snap,lib,logo:Buffer.from(logo[1],'base64')};
 }
-// 首页和离线工具保留全部资源。指南只复用它们的外观、图标和操作，不加载地图和报价逻辑。
+// 指南只复用工具的外观、图标和操作，不加载交互地图。
 function guideAppearance(html){
   function take(re,label){
     const m=re.exec(html);
@@ -58,7 +61,7 @@ function guideAppearance(html){
 }
 const glyph=(name,style='')=>'<svg class="ico'+(style?' '+style:'')+'" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 // 从同一份交互工具生成首页。目录和专题在构建时写入，禁用脚本也可以阅读。
-function renderHome({html,local,snap},metadata){
+function renderHome({html,local,snap,atlasHash},metadata){
   const file=local?'index.html':'';
   const shelf=Object.entries(languages).map(([lang,tag])=>{
     const en=lang==='en',prefix='./'+lang+'/';
@@ -76,8 +79,10 @@ function renderHome({html,local,snap},metadata){
     .replace('id="goDocs" href="#help"','id="goDocs" href="./zh/'+file+'"')
     .replace(/<noscript>[\s\S]*?<\/noscript>/,()=>fallback)
     .replace('</main>',()=>shelf+'</main>');
-  // 商店标价模式不用绘制地图，省去国旗和边界数据。下载版仍是独立 HTML。
-  if(!snap)page=page.replace(/(<script id="(?:flags|geometry)" type="application\/json">)[\s\S]*?<\/script>/g,'$1{}</script>');
+  // 线上仅在首次打开比价时加载同站的底图和旗帜。报价始终保留在 HTML 中。
+  if(!snap||atlasHash)page=page.replace(/(<script id="(?:flags|geometry)" type="application\/json">)[\s\S]*?<\/script>/g,'$1{}</script>');
+  if(atlasHash)page=page.replace("connect-src 'none'", "connect-src 'self'")
+    .replace('id="geometry" type="application/json"','id="geometry" type="application/json" data-integrity="'+atlasHash+'"');
   if(!local){
     page=page.replace('img-src data:;', "img-src 'self' data:;")
       .replace(/<div class="landscape (skyline|valley)"[^>]*>[\s\S]*?<\/div>/g,(block,part)=>
@@ -99,7 +104,8 @@ function renderPage(ctx,locale,id){
   const entry=topics[id],canon=base+here;
   const homeTitle=t('ChatGPT Plus 价格、付款问题与 Codex 报错排查','ChatGPT Prices by Country, Billing Help & Codex Errors');
   const title=isRoot?'ChatGPT 与 Codex 问题排查、全球订阅比价 | EmberAI 万事屋':(entry?tr(entry.title):homeTitle)+' | '+brand;
-  const desc=isRoot?'搜索 ChatGPT 与 Codex 报错，按步骤解决重连、登录和付款问题，复制退款与申诉模板，比较各地订阅价格。Troubleshoot ChatGPT and Codex in English or Chinese.':entry?tr(entry.desc):t('比较 ChatGPT Plus 各地标价与付款渠道。按错误原文查银行卡被拒、扣款未生效、Codex 重连和 Windows 故障，附离线工具和中英文客服模板。','Compare ChatGPT prices and billing channels. Check a declined payment, missing Plus access or a Codex reconnect loop. Includes offline guides and support templates.');
+  const mapDescription=snap&&id==='prices'?t('用全球比价地图查看 ChatGPT Plus 各国网页月价，按人民币或美元比较未税报价，区分估算价与 App Store 标价，可导出 CSV。','Explore the ChatGPT Plus world price map. Compare monthly web prices in USD or CNY, check tax estimates and App Store listings, and export a CSV.'):'';
+  const desc=mapDescription||(isRoot?'搜索 ChatGPT 与 Codex 报错，按步骤解决重连、登录和付款问题，复制退款与申诉模板，比较各地订阅价格。Troubleshoot ChatGPT and Codex in English or Chinese.':entry?tr(entry.desc):t('比较 ChatGPT Plus 各地标价与付款渠道。按错误原文查银行卡被拒、扣款未生效、Codex 重连和 Windows 故障，附离线工具和中英文客服模板。','Compare ChatGPT prices and billing channels. Check a declined payment, missing Plus access or a Codex reconnect loop. Includes offline guides and support templates.'));
   const modified=[entry?.review||review,...(!id||id==='prices'?[listings.reviewed,snap?.date||'']:[])].sort().at(-1);
   const alts=Object.entries(languages).map(([lang,tag])=>[tag,base+slug(lang,id)]);
   alts.push(['x-default',id?base+slug('en',id):base]);
@@ -151,7 +157,7 @@ function renderPage(ctx,locale,id){
       ['codex','terminal',t('Codex 故障','Codex on Windows'),'Codex',['reconnect','transport']]
     ];
     const hints={
-      prices:t('核对网页月费、App Store 标价和税费','Check the web price, App Store listings and taxes.'),
+      prices:snap?t('查看五档订阅地图、未税月价和 App Store 标价','Compare five plans on a world map, plus web and App Store prices.'):t('核对网页月费、App Store 标价和税费','Check the web price, App Store listings and taxes.'),
       plans:t('对比付款方式、续费和取消入口','Compare payment options and find where to cancel.'),
       payment:t('排查拒付、验证失败和扣款限制','Check card limits and verification errors.'),
       paid:t('核对扣款记录，找回已购订阅','Check the charge and restore your subscription.'),
@@ -225,6 +231,17 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   base=siteURL(base);
   const ctx={...inputs,base,local,shared:guideAppearance(inputs.html)};
   const files={};
+  if(!local&&ctx.snap){
+    const graphics={};
+    for(const id of ['geometry','flags']){
+      const raw=ctx.html.split('<script id="'+id+'" type="application/json">')[1]?.split('</script>')[0];
+      if(!raw)throw Error('缺少地图资源 '+id);
+      graphics[id]=JSON.parse(raw);
+    }
+    const data=JSON.stringify(graphics);
+    files['assets/atlas.json']=data;
+    ctx.atlasHash='sha256-'+createHash('sha256').update(data).digest('base64');
+  }
   const entries=[];
   for(const [locale,key] of routes){
     const route=slug(locale,key);

@@ -46,18 +46,20 @@ function articles({t,esc,tool,items,link,external,snap,isEn}){
     const desc=t('同一汇率日下，含估算的样本最低为 ','Including estimates, the lowest sample is ')+low(all[0])+t('。只看明确未税价，最低为 ','. With explicit pre-tax quotes only, it is ')+low(exact[0])+t('。下表使用人民币，按原币未税金额折算。','. Converted from local pre-tax amounts to CNY.');
     const rows=all.map(x=>{
       const r=snap.regions[x.code],raw=r.plans[1],kind=t(P.labels[x.kind],{estimate:'Estimated',channel:'Processor',direct:'Explicit'}[x.kind]);
-      return '<tr data-kind="'+x.kind+'"><td><a href="'+P.source(x.code)+'" target="_blank" rel="noopener noreferrer">'+esc(region.of(x.code))+'</a> '+x.code+'</td><td>'+raw[0].toLocaleString('en-US')+' '+r.currency+' '+(raw[1]==='inclusive'?t('含税','incl. tax'):t('未税','excl. tax'))+'</td><td>'+esc(kind)+'</td><td>'+(x.kind==='estimate'?'≈ ':'')+price(x)+'</td></tr>';
+      return '<tr data-kind="'+x.kind+'"><td><a href="'+P.source(x.code)+'" target="_blank" rel="nofollow noopener noreferrer">'+esc(region.of(x.code))+'</a> '+x.code+'</td><td>'+raw[0].toLocaleString('en-US')+' '+r.currency+' '+(raw[1]==='inclusive'?t('含税','incl. tax'):t('未税','excl. tax'))+'</td><td>'+esc(kind)+'</td><td>'+(x.kind==='estimate'?'≈ ':'')+price(x)+'</td></tr>';
     });
     const info=t('明确未税 ','Explicit ')+exact.length+t(' · 估算 ',' · Estimated ')+estimate+t(' · 无未税依据 ',' · Not comparable ')+(Object.keys(snap.regions).length-all.length);
     return h('web',head,p(esc(desc))+p(esc(info)+' · '+external(P.fxSource(snap.fxDate),t('汇率 ','FX ')+snap.fxDate))+
       '<label hidden class="exact"><input type="checkbox" id="only-explicit"> '+t('只看明确未税报价','Only explicit pre-tax prices')+'</label>'+
       '<details class="prices"><summary>'+t('展开网页月价表','View web prices')+'</summary><div class="tableWrap" tabindex="0"><table id="web-prices"><thead><tr>'+
       t(['地区','原始标价','依据','未税折算'],['Region','Local list','Basis','Pre-tax']).map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>'+
-      button(tool('global'),t('打开五档比价地图与 CSV','Open the map and export CSV')));
+      button(tool('continents'),t('查看各洲高低价','Compare prices by continent')));
   }
   return {
     prices(){
-      return h('basis',t('网页月费怎么看？','Read the web price'),p(esc(t(...S.webText)))+p(official()+' · '+external(S.help,t('Plus 月费说明','Plus pricing')))+billingLimit())+
+      const map=snap?button(tool('global'),t('打开全球比价地图','Open the world price map'))+
+        p(t('地图覆盖 '+P.codes.length+' 个地区，可切换五档套餐、人民币与美元，筛选后可导出 CSV。网页报价日期为 '+snap.date+'。','Switch between five plans and CNY or USD across '+P.codes.length+' regions, then export a filtered CSV. Web prices are from '+snap.date+'.')):'';
+      return map+h('basis',t('网页月费怎么看？','Read the web price'),p(esc(t(...S.webText)))+p(official()+' · '+external(S.help,t('Plus 月费说明','Plus pricing')))+billingLimit())+
         snapshot()+'<section class="chapter" id="stores">'+S.tableHTML(t)+'</section>'+
         h('estimate',t('从含税金额反推未税金额','Estimate the pre-tax amount'),calculator())+
         h('compare',t('付款之前，再核对三项','Before checkout'),p(t('用同一档套餐、同一账期、同一币种比较。汇率和发卡行费用会改变最终入账金额。已有移动端订阅时，先确认原始收据和续费状态。','Compare the same plan, term and currency. Exchange rates and issuer fees can change the statement total. Check existing store subscriptions first.'))+button(link('plans'),t('比较三个订阅入口','Compare billing channels')));

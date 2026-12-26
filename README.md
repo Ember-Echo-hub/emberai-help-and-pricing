@@ -14,11 +14,13 @@ ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，
 
 ## 中英文使用指南
 
-网站首页直接进入问题排查。首次访问跟随浏览器语言，顶部可切换中英文、查看各地标价或打开使用指南。以下在线链接在首次部署成功后可用。本机直接打开 `index.html` 即可离线使用。
+网站首页直接进入问题排查。选择「全球比价」可切换五档套餐、人民币与美元，点击地图查看地区明细，也可筛选后导出 CSV。下方的 App Store 标价单独列示。下载单文件后，打开 `index.html` 即可离线使用地图和手册。
 
 <!-- ONLINE ENTRY -->
 
 **[打开问题排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/)** · [English help](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help) · [中文指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/) · [English guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
+
+**[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · [各洲对比](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#continents) · [World price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Compare continents](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#continents)
 
 | 中文专题 | English guides |
 | --- | --- |
@@ -44,11 +46,26 @@ ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，
 
 在带有「复制完整提示词」的问题里，可以把提示词交给出问题电脑上的 Codex 或其他本机助手。先查看操作范围，再决定是否授权改动。首次打开跟随浏览器语言，切换语言保留当前步骤。客服模板也可单独选择语言。
 
-## ChatGPT Plus 价格与计费口径
+## ChatGPT 全球比价地图与计费口径
 
 <!-- PRICE SNAPSHOT -->
 
-OpenAI 帮助中心列出的 Plus 参考月费为 20 美元。实际金额取决于购买渠道、地区、币种和税费。 核对日期 2026-12-26。[查看各地区商店标价与来源](./PRICES.md)。
+2026-12-25（UTC）网页月付快照，按[同一份汇率](https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026.12.25/v1/currencies/usd.json)折算为人民币。覆盖 208 个地区，**≈ 为按税率反推的估算价**。未税参考金额与本人实际结账金额可能不同。
+
+| 套餐 | 样本最低地区 | 未税月价（元） | 依据 | 美国未税价（元） | 可比地区 |
+| --- | --- | ---: | --- | ---: | ---: |
+| Go | [埃及](https://chatgpt.com/backend-api/checkout_pricing_config/configs/EG) | 23.94 | 渠道未税 | 53.48 | 172 |
+| Plus | [坦桑尼亚](https://chatgpt.com/backend-api/checkout_pricing_config/configs/TZ) | ≈100.58 | 反推估算 | 133.69 | 200 |
+| Pro 100 | [智利](https://chatgpt.com/backend-api/checkout_pricing_config/configs/CL) | 569.55 | 渠道未税 | 668.44 | 194 |
+| Pro 200 | [菲律宾](https://chatgpt.com/backend-api/checkout_pricing_config/configs/PH) | 930.25 | 渠道未税 | 1,336.89 | 200 |
+| Pro 500 | [智利](https://chatgpt.com/backend-api/checkout_pricing_config/configs/CL) | 2,826.25 | 渠道未税 | 3,342.21 | 198 |
+
+Plus 有 192 个明确未税报价、8 个反推估算，另有 8 个地区缺少依据。
+
+- [坦桑尼亚](https://chatgpt.com/backend-api/checkout_pricing_config/configs/TZ) Plus 原始月价为 49,900 TZS（含税）。按 18% 税率反推，49,900 ÷ 1.18 ≈ 42,288.14 TZS，估算为 **100.58 元/月**。
+- [菲律宾](https://chatgpt.com/backend-api/checkout_pricing_config/configs/PH) Plus 原始月价为 1,100 PHP（含税）。支付渠道另列 982.14 PHP 未税价，直接折算为 **102.43 元/月**。
+
+汇率日期为 2026-12-25，每美元兑 6.68442891 元人民币。
 
 <!-- /PRICE SNAPSHOT -->
 
@@ -56,11 +73,15 @@ OpenAI 帮助中心列出的 Plus 参考月费为 20 美元。实际金额取决
 
 <!-- PRICE VIEW -->
 
-[![核对官方参考月费和 App Store 各地原币标价](./assets/preview.png)](./PRICES.md)
+[![全球视角与报价排序](./assets/preview.png)](https://ember-echo-hub.github.io/emberai-help-and-pricing/#global)
+
+[![按大洲查看高低报价](./assets/continents.png)](https://ember-echo-hub.github.io/emberai-help-and-pricing/#continents)
 
 <!-- /PRICE VIEW -->
 
 ## 本地预览和人工维护
+
+比价地图使用注明日期的网页月付快照，维护者手工核对后更新。校验、打开页面和自动部署均不会刷新报价。完整核验记录可用 `npm run refresh -- --import "快照.json"` 在本机导入。导入前备份原文件，确认原币、税别、汇率和时间。地图与地区表共用同一份数据。
 
 - **使用工具**　用浏览器打开 `index.html`。页面包含排障资料、搜索逻辑与核价记录，不需要启动服务器。
 - **检查项目**　Node.js 22 或更新版本可直接运行 `npm test`。校验和静态构建使用内置模块，不需要安装依赖。

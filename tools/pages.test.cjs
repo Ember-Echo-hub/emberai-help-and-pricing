@@ -152,12 +152,54 @@ test('工具首页和价格与渠道指南明确标注推广，排障与账单�
     assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),ad);
   }
 });
+test('比价地图在首页、单文件下载、预览和两种语言的价格专题使用同一份报价',()=>{
+  const snap=inputs.snap;
+  assert.ok(snap,'缺少已核验的地图快照，不能以商店列表覆盖正式版');
+  assert.deepEqual(snap,require('./sources.cjs').validateSnapshot(snap));
+  assert.equal(Object.keys(snap.regions).length,208);
+  for(const page of [files['index.html'],files['tool/index.html'],local['index.html'],local['tool/index.html']]){
+    assert.deepEqual(R.readSnapshot(page),snap);
+    assert.equal((page.match(/<button data-p="/g)||[]).length,5);
+    for(const id of ['mapPanel','goGlobal','goContinents','export','storePricing','storeSheet'])
+      assert.ok(page.includes('id="'+id+'"'),id);
+  }
+  const plus=R.list(snap,1);
+  for(const lang of ['zh','en']){
+    const page=files[slug(lang,'prices')+'index.html'];
+    assert.ok(page.includes('id="web-prices"')&&page.includes('id="stores"')&&page.includes(snap.date));
+    for(const view of ['global','continents'])assert.ok(page.includes('href="../../../?lang='+lang+'#'+view+'"'));
+    assert.equal(extract(page,/<tr data-kind="(\w+)">/g).length,plus.length);
+    assert.equal(extract(page,/<tr data-kind="(estimate)">/g).length,plus.filter(x=>x.kind==='estimate').length);
+  }
+  assert.ok(read('README.md').includes('#global)')&&read('README.md').includes('#continents)'));
+  assert.ok(read('PRICES.md').includes(listings.reviewed)&&read('PRICES.md').includes(snap.date));
+});
+test('仅线上首页按需请求地图图形，离线工具和预览无需任何下载',()=>{
+  const name='assets/atlas.json',raw=files[name],graphics=JSON.parse(raw);
+  const hash='sha256-'+require('node:crypto').createHash('sha256').update(raw).digest('base64');
+  const home=files['index.html'];
+  assert.deepEqual(Object.keys(graphics).sort(),['flags','geometry']);
+  assert.ok(Buffer.byteLength(home)<1024*1024,'首页不应内嵌完整旗帜或地图');
+  assert.ok(home.includes('data-integrity="'+hash+'"')&&home.includes("connect-src 'self'"));
+  assert.equal((home.match(/\bfetch\(/g)||[]).length,1);
+  assert.ok(home.includes("fetch('./assets/atlas.json'")&&home.includes("mode:'same-origin',credentials:'omit'"));
+  assert.ok(!Object.hasOwn(local,name));
+  for(const page of [local['index.html'],files['tool/index.html'],inputs.html]){
+    assert.ok(page.includes("connect-src 'none'")&&!page.includes('data-integrity="'));
+    for(const key of ['flags','geometry']){
+      const v=page.split('<script id="'+key+'" type="application/json">')[1].split('</script>')[0];
+      assert.ok(JSON.stringify(JSON.parse(v))===JSON.stringify(graphics[key]),key);
+    }
+  }
+  for(const code of Object.keys(inputs.snap.regions))assert.ok(graphics.geometry.map[code]&&graphics.flags[code],code);
+});
 test('商店版可独立使用，不带批量价格表，原币、核对日期与来源完整',()=>{
   const publicInputs={...inputs,snap:null,html:R.embed(inputs.html,null)};
   const publicSite=output({inputs:publicInputs,base});
   assert.equal(R.readSnapshot(publicSite['tool/index.html']),null);
   const home=publicSite['index.html'];
   assert.equal(R.readSnapshot(home),null);
+  assert.ok(!Object.hasOwn(publicSite,'assets/atlas.json'));
   assert.ok(!home.includes('data:image/webp;base64,'));
   assert.ok(Buffer.byteLength(home)<1024*1024,'检查是否误把地图或风景大图内嵌到公开首页');
   for(const id of ['flags','geometry'])assert.ok(home.includes('id="'+id+'" type="application/json">{}</script>'));
@@ -202,8 +244,10 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.throws(()=>save(dir,files),/无关文件/);
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
-  assert.equal(Object.keys(files).length,28);
-  for(const name of Object.keys(files))assert.doesNotMatch(name,/\.md$|^\.|\.cjs$|\.json$|node_modules|\.zip$/);
+  const allowed=routesList.map(route=>route+'index.html').concat(
+    '404.html','tool/index.html','sitemap.xml','robots.txt',
+    ['appearance.js','site.css','site.js','ember.svg','help.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
+  assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
 
 test('问题排查的双语客服入口在搜索之后、正文之前，与比价共用推广链接',()=>{

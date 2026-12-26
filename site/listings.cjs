@@ -25,8 +25,9 @@ function tableHTML(t){
     listings.stores.map(([code,zh,en,currency,...values])=>'<tr><td><a href="'+storeURL(code)+'" target="_blank" rel="noopener noreferrer">'+tx(zh,en)+' ↗</a></td><td>'+currency+'</td><td>'+values.join(' · ')+'</td></tr>').join('')+
     '</tbody></table></div><p class="sampleDate">'+tx('标价核对日期','Listings checked')+' '+listings.reviewed+'</p></div>';
 }
-function markdown(){
-  return ['# ChatGPT Plus 订阅价格核对','', '[返回首页](./README.md) · [查看离线工具](./index.html?raw=true)','',
+function markdown(section=false){
+  const intro=section?['## App Store 内购标价','']:['# ChatGPT Plus 订阅价格核对','', '[返回首页](./README.md) · [查看离线工具](./index.html?raw=true)',''];
+  return [...intro,
     '核对日期 '+listings.reviewed+' · [官方参考月费]('+help+') · [本地币种与渠道]('+terms+')','',webText[0],'',note[0],'',note[1],'',
     '| 地区与来源 | 币种 | 同名项目的标价 |','| --- | --- | ---: |',
     ...listings.stores.map(([code,zh,en,currency,...values])=>'| ['+zh+' '+en+']('+storeURL(code)+') | '+currency+' | '+values.join(' · ')+' |'),''].join('\n');
