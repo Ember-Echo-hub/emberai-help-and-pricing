@@ -13,18 +13,11 @@ const {listings}=require('../site/listings.cjs');
 const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\n');
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const defaultSite='https://ember-echo-hub.github.io/emberai-help-and-pricing/';
+const {defaultSite,siteURL}=require('./site-url.cjs');
 const keys=Object.keys(topics);
 const languages={zh:'zh-Hans',en:'en'};
 const slug=(locale,id)=>locale?locale+'/'+(id?topics[id].path+'/':''):'';
 const routes=[['',''],...Object.keys(languages).flatMap(locale=>['',...keys].map(id=>[locale,id]))];
-function siteURL(str){
-  if(!str||!/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9._~-]+)*\/?$/i.test(str)||/\/\.\.?(\/|$)/.test(str))
-    throw Error('需要 HTTPS 站点根地址，可含项目子路径');
-  const u=new URL(str);
-  if(!u.pathname.endsWith('/'))u.pathname+='/';
-  return u.href;
-}
 const ext=(url,label)=>'<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' <span aria-hidden="true">↗</span></a>';
 function readInputs(){
   const html=read('index.html'),guides=JSON.parse(read('guides.json')),snap=R.readSnapshot(html);

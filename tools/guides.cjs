@@ -219,14 +219,14 @@ function embed(html,data){
   const page=replace(html,start,'</script>',dataForBrowser(data));
   return replace(page,'/* BEGIN GUIDE SEARCH */','/* END GUIDE SEARCH */','\n'+search+'\n');
 }
-function manual(data){
+function manual(data,base=require('./site-url.cjs').currentSite()){
   validate(data);
   const anchor=i=>'issue-'+i.id;
   // 用行内代码保护 Windows 路径，避免 Markdown 把反斜杠当成转义符。
   const inline=text=>text.replace(/%[A-Z_]+%(?:\\[\w.-]+)+/g,'`$&`');
   const out=['# ChatGPT 与 Codex 问题排查','',
-    '**English** · [Download the offline guide](./index.html?raw=true), open it in a browser and select **EN** at the top. Troubleshooting, search, support templates and price references are available in English.','',
-    '网页支持直接粘贴报错。在这份文字版里按 Ctrl + F（Mac 用 ⌘ + F）打开搜索框，粘贴错误原文查找。','',
+    '**[打开在线排障 ↗]('+base+'?lang=zh#help)** · [English troubleshooting]('+base+'?lang=en#help) · [下载离线版](./index.html?raw=true)','',
+    '在万事屋的搜索框里粘贴报错，就能查找对应步骤。在这份文字版里按 Ctrl + F（Mac 用 ⌘ + F）打开搜索框，粘贴错误原文查找。','',
     '部分问题提供完整提示词。请先用出问题电脑上的 Codex。Codex 无法工作时，粘贴给 [WorkBuddy](https://www.workbuddy.cn/) 或其他可在本机操作的助手。代操作指引核对于 '+data.agentReviewed+'。','',
     '排障内容核对于 '+data.reviewed+'，客服申诉核对于 '+data.supportReviewed+'。实机案例只说明当时重测的结果。','',
     '遇到退款、续费或账号问题？下方带「客服申诉」的条目有中英文模板。用自己的账号联系官方，别在公开留言中提供账单或个人资料。','',

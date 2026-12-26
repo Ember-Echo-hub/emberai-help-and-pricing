@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 104" width="1520" height="208" role="img" aria-labelledby="title">
+  <title id="title">打开 EmberAI 万事屋 · ChatGPT 全球比价与 Codex 排障 · Open website</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".22">
+      <stop stop-color="#081e26"/><stop offset=".49" stop-color="#073634"/><stop offset="1" stop-color="#06232a"/>
+    </linearGradient>
+    <radialGradient id="aurora">
+      <stop stop-color="#48d3a5" stop-opacity=".72"/><stop offset="1" stop-color="#18a689" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cta" x2="1" y2=".7">
+      <stop stop-color="#97ffce"/><stop offset="1" stop-color="#49e8b2"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="760" height="104" rx="13"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="760" height="104" fill="url(#sky)"/>
+    <ellipse cx="451" cy="82" rx="154" ry="99" fill="url(#aurora)"/>
+    <g fill="#aff6d8">
+      <circle cx="309" cy="22" r="1"/><circle cx="330" cy="45" r=".75"/><circle cx="352" cy="14" r=".75"/>
+      <circle cx="364" cy="32" r="1"/><circle cx="380" cy="8" r=".7"/><circle cx="433" cy="29" r="1"/>
+      <circle cx="450" cy="10" r=".8"/><circle cx="473" cy="20" r=".9"/><circle cx="502" cy="39" r=".7"/>
+      <circle cx="529" cy="18" r="1.2"/><circle cx="522" cy="49" r="1"/>
+      <path d="M390 17q.8 5.4 5 6-4.2.5-5 6-.9-5.5-5-6 4.1-.6 5-6Z"/>
+      <path d="M513 8q.6 3.8 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.2 4-4Z"/>
+    </g>
+    <path d="M462 20a13 13 0 1 1-13 20 15 15 0 1 0 13-20" fill="#fff1ba"/>
+    <path d="m300 87 39-31 12 5 43-26 13 11 12 4 31 22 22-12 17 6 27-26 40 21 30 43H290Z" fill="#2c8475"/>
+    <path d="m349 62 45-27 13 11 12 4 20 15-34-16 7 10-16-14-5 13-2-11-18 10 3-6Z" fill="#90d7b5"/>
+    <path d="m320 87 43-21 16 1 19-9 46 25 34-18 37-7 47-30 58 76H288Z" fill="#135955"/>
+    <path d="M223 104q72-3 109-17l43-14 21 6 41 7 55-18 53 7 60 29Z" fill="#0e4445"/>
+    <path d="m378 104 46-19 20-3 30-14h24l12 6 30-1 80 31Z" fill="#062b30"/>
+    <g transform="translate(474 46)">
+      <path d="M1 22V11h23v11ZM-1 11a13.5 13.5 0 0 1 27 0Z" fill="#092e33" stroke="#b6efd0" stroke-width=".9"/>
+      <path d="M0 12h25M13-2q-6 3-6 13" fill="none" stroke="#a0d9b3"/>
+      <path d="M14-1q5 5 5 12h4q0-9-9-12" fill="#489685"/>
+      <path d="M4 15h3v5H4zm6 0h3v5h-3zm7 0h3v5h-3z" fill="#ffe49d"/>
+    </g>
+    <path d="M386 104q55-18 70-17 14-1-1-4-8-2 22-12-18 9-9 12 21 6-6 7t-48 14Z" fill="#388a76"/>
+    <path d="M393 104q39-14 63-16 21-1 5-5-10-3 16-12" stroke="#a7d7ae" stroke-width=".9" fill="none"/>
+    <path d="m309 104 60-17 34 17m45 0 54-16 32-9 64 25" fill="#081f27"/>
+  </g>
+  <g transform="translate(17 22) scale(.94)" fill="#57e9b0">
+    <path d="M32 1C36.6 6.3 35.2 12.5 30.9 16.2L21.1 25.5C17.4 29 17.4 34.9 21.1 38.5L26.9 44.2L19.5 51.6L13.3 45.5C5.7 38 5.7 26 13.3 18.5Z"/>
+    <path d="M32 1C36.6 6.3 35.2 12.5 30.9 16.2L21.1 25.5C17.4 29 17.4 34.9 21.1 38.5L26.9 44.2L19.5 51.6L13.3 45.5C5.7 38 5.7 26 13.3 18.5Z" transform="rotate(180 32 32)"/>
+    <path fill="#afffe0" d="M32 23.4q2.064 6.536 8.6 8.6q-6.536 2.064 -8.6 8.6q-2.064 -6.536 -8.6 -8.6q6.536 -2.064 8.6 -8.6Z"/>
+  </g>
+  <g font-family="'Segoe UI',Arial,'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif">
+    <text x="85" y="50" font-size="31" font-weight="700" fill="#f4fff9">EmberAI 万事屋</text>
+    <text x="87" y="77" font-size="16" font-weight="500" fill="#b4e5d8">ChatGPT 全球比价 · Codex 排障</text>
+    <rect x="538" y="15" width="202" height="74" rx="14" fill="url(#cta)"/>
+    <text x="563" y="50" font-size="28" font-weight="700" fill="#052d28">打开网站</text>
+    <text x="564" y="73" font-size="16" font-weight="600" letter-spacing=".4" fill="#13483a">Open website</text>
+    <path d="M694 62l21-21m-19 0h19v19" fill="none" stroke="#083d34" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

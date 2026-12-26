@@ -51,10 +51,11 @@ async function run({root=ROOT,input,now=Date.now(),startBrowser=launch,log=conso
     const previous=Object.fromEntries(targets.map(f=>[f,fs.readFileSync(path.join(root,f))]));
     if (previous['index.html'].toString('utf8')!==oldHtml) throw Error('快照已变化，请重新打开。');
     browser=await startBrowser();
+    const sync=require('./sync.cjs'),md=previous['README.md'].toString('utf8');
     const files={
       'index.html': R.embed(oldHtml,data),
-      'PRICES.md': R.renderPrices(data),
-      'README.md': require('./sync.cjs').readme(previous['README.md'].toString('utf8'),JSON.parse(read(root,'guides.json')),data)
+      'PRICES.md': R.renderPrices(data,sync.documentBase(md)),
+      'README.md': sync.readme(md,JSON.parse(read(root,'guides.json')),data)
     };
     tmp=fs.mkdtempSync(path.join(root,'.update-'));
     const preview=path.join(tmp,'index.html');

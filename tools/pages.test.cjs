@@ -221,12 +221,39 @@ test('README、手册与本地 HTML 可重复同步，变更域名不改动原�
   const copy=Sync.readme(md,inputs.guides,inputs.snap,root);
   assert.equal(Sync.documentBase(copy),root);
   assert.ok(copy.includes(root+'zh/')&&copy.includes(root+'en/'));
-  assert.ok(copy.includes('[打开问题排查]('+root+')')&&copy.includes('[English help]('+root+'?lang=en#help)'));
+  assert.ok(copy.includes('[问题排查]('+root+'?lang=zh#help)')&&copy.includes('[English help]('+root+'?lang=en#help)'));
   assert.ok(!copy.includes('prodclub.ai/r/'));
   assert.equal(Sync.readme(copy,inputs.guides,inputs.snap),copy);
   for(const [name,value] of Object.entries(Sync.generate()))assert.ok(read(name)===value,name+' 需要运行 npm run sync');
   const manual=read('GUIDES.md');
   for(const id of extract(md,/GUIDES\.md#([a-z0-9-]+)/g))assert.ok(manual.includes('id="'+id+'"'),id);
+});
+test('仓库横幅和三张预览图直达工具，文字入口在下载之前且随站点地址同步',()=>{
+  const svg=read('assets/visit.svg');
+  assert.match(svg,/<title[^>]*>打开 EmberAI 万事屋/);
+  assert.doesNotMatch(svg,/<script|<foreignObject|\bhref=|\bon\w+=/i);
+  for(const site of [Sync.documentBase(read('README.md')),base]){
+    const docs=Sync.generate(site),md=docs['README.md'];
+    const opening=md.split('<!-- /SITE LAUNCH -->')[0];
+    assert.ok(opening.includes('](./assets/visit.svg)]('+site+')'));
+    assert.ok(opening.includes('[打开网站 ↗]('+site+')'));
+    assert.ok(opening.includes('[查看代充入口 ↗]('+site+'?lang=zh#help)（第三方推广）')&&opening.includes('搜索框下方'));
+    assert.ok(md.indexOf('<!-- /SITE LAUNCH -->')<md.indexOf('./index.html?raw=true'));
+    for(const [image,hash] of [['help','help'],['preview','global'],['continents','continents']])
+      assert.ok(md.includes('](./assets/'+image+'.png)]('+site+'#'+hash+')'));
+    for(const [doc,view] of [['GUIDES.md','help'],['PRICES.md','global']]){
+      const intro=docs[doc].split('\n').slice(0,4).join('\n');
+      for(const lang of ['zh','en']){
+        const url='('+site+'?lang='+lang+'#'+view+')';
+        assert.ok(opening.includes(url)&&intro.includes(url));
+      }
+      assert.ok(docs[doc].indexOf('('+site)<docs[doc].indexOf('./index.html?raw=true'));
+    }
+    for(const doc of [md,docs['PRICES.md'],docs['GUIDES.md']]){
+      assert.doesNotMatch(doc,/prodclub\.ai\/r\//i);
+      if(site===base)assert.ok(!doc.includes(require('./site-url.cjs').defaultSite));
+    }
+  }
 });
 test('校验通过后才部署，工作流不定时执行，不采集价格、不回写代码',()=>{
   const workflow=read('.github/workflows/pages.yml');

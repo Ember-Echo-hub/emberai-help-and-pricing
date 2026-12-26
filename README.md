@@ -1,8 +1,16 @@
+<!-- SITE LAUNCH -->
+
+[![打开 EmberAI 万事屋网站 · Open website](./assets/visit.svg)](https://ember-echo-hub.github.io/emberai-help-and-pricing/)
+
+**[打开网站 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/)** · **[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · **[问题排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [English help](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help)
+
+[查看代充入口 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)（第三方推广）　进入万事屋后，点击搜索框下方的「前往 ProdClub」。
+
+<!-- /SITE LAUNCH -->
+
 # EmberAI 万事屋｜ChatGPT 订阅比价与 Codex 报错排查
 
 ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，都可以从这里查起。
-
-**[下载单文件离线版](./index.html?raw=true) · [查看排障手册](./GUIDES.md) · [查看订阅标价](./PRICES.md)**
 
 <!-- SCOPE -->
 
@@ -12,15 +20,17 @@ ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，
 
 <!-- /SCOPE -->
 
+**[下载单文件离线版](./index.html?raw=true) · [查看排障手册](./GUIDES.md) · [查看订阅标价](./PRICES.md)**
+
 ## 中英文使用指南
 
 网站首页直接进入问题排查。选择「全球比价」可切换五档套餐、人民币与美元，点击地图查看地区明细，也可筛选后导出 CSV。下方的 App Store 标价单独列示。下载单文件后，打开 `index.html` 即可离线使用地图和手册。
 
 <!-- ONLINE ENTRY -->
 
-**[打开问题排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/)** · [English help](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help) · [中文指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/) · [English guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
+[中文指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/) · [English guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
 
-**[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · [各洲对比](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#continents) · [World price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Compare continents](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#continents)
+[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global) · [各洲对比](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#continents) · [World price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Compare continents](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#continents)
 
 | 中文专题 | English guides |
 | --- | --- |
@@ -35,7 +45,11 @@ ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，
 
 ## 问题排查
 
-[![万事屋离线工具，左侧选择报错，右侧查看步骤](./assets/help.png)](./GUIDES.md)
+<!-- HELP VIEW -->
+
+[![打开在线排障，搜索错误原文并查看处理步骤](./assets/help.png)](https://ember-echo-hub.github.io/emberai-help-and-pricing/#help)
+
+<!-- /HELP VIEW -->
 
 - **[付款未获批准](./GUIDES.md#issue-payment-not-approved)**　先看有没有扣款或待入账记录，再区分银行卡被拒、验证失败和通用提示。
 - **[重复扣款](./GUIDES.md#issue-duplicate-charge)**　核对收据、收款方和结算周期。怀疑同时在网页和手机订阅时，先定位原渠道。

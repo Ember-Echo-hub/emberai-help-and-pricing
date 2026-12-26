@@ -1,8 +1,8 @@
 # ChatGPT 与 Codex 问题排查
 
-**English** · [Download the offline guide](./index.html?raw=true), open it in a browser and select **EN** at the top. Troubleshooting, search, support templates and price references are available in English.
+**[打开在线排障 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · [English troubleshooting](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help) · [下载离线版](./index.html?raw=true)
 
-网页支持直接粘贴报错。在这份文字版里按 Ctrl + F（Mac 用 ⌘ + F）打开搜索框，粘贴错误原文查找。
+在万事屋的搜索框里粘贴报错，就能查找对应步骤。在这份文字版里按 Ctrl + F（Mac 用 ⌘ + F）打开搜索框，粘贴错误原文查找。
 
 部分问题提供完整提示词。请先用出问题电脑上的 Codex。Codex 无法工作时，粘贴给 [WorkBuddy](https://www.workbuddy.cn/) 或其他可在本机操作的助手。代操作指引核对于 2026-12-26。
 

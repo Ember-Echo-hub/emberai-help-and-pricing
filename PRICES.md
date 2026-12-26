@@ -1,6 +1,8 @@
 # ChatGPT 网页月付未税参考价
 
-[返回首页](./README.md) · [下载离线比价器](./index.html?raw=true)
+**[打开全球比价地图 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · [各洲对比](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#continents) · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global)
+
+[返回仓库首页](./README.md) · [下载离线比价器](./index.html?raw=true)
 
 **2026-12-25（UTC） · 208 个地区 · 人民币元 / 月**
 

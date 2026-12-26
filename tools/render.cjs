@@ -68,12 +68,13 @@ function summary(data) {
 function renderReadme(text,data) {
   return replace(text,start,end,'\n\n'+summary(data)+'\n\n');
 }
-function renderPrices(data) {
+function renderPrices(data,base=require('./site-url.cjs').currentSite()) {
   if(!data)return Samples.markdown();
   const codes=Object.keys(data.regions);
   const lines=[
     '# ChatGPT 网页月付未税参考价','',
-    '[返回首页](./README.md) · [下载离线比价器](./index.html?raw=true)','',
+    '**[打开全球比价地图 ↗]('+base+'?lang=zh#global)** · [各洲对比]('+base+'?lang=zh#continents) · [Price map]('+base+'?lang=en#global)','',
+    '[返回仓库首页](./README.md) · [下载离线比价器](./index.html?raw=true)','',
     '**'+data.date+'（UTC） · '+codes.length+' 个地区 · 人民币元 / 月**','',
     '按 Plus 未税月价从低到高排列。直接列出的未税金额无标记，**渠** 表示支付渠道列出的未税金额，**≈** 表示根据含税价和税率反推，**—** 表示缺少依据。未纳入年付、优惠或应用商店价格。','',
     '点击地区可查看当前配置。汇率采用 ['+data.fxDate+' 快照]('+P.fxSource(data.fxDate)+')。公开配置可能变化，实际税费与购买资格以本人结账页为准。','',
