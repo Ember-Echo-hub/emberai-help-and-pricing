@@ -14,6 +14,20 @@ const extract=(s,re)=>[...s.matchAll(re)].map(m=>m[1]);
 // 只从实际标签检查 ID 和站内链接，跳过工具脚本中的字符串、内嵌样式和数据。
 const markup=s=>s.replace(/(<(script|style)\b[^>]*>)[\s\S]*?<\/\2>/g,'$1</$2>');
 
+test('站长验证标记只输出在万事屋正式首页的 head 内',()=>{
+  const live=output({inputs}),preview=output({inputs,local:true});
+  const home=live['index.html'].split('</head>')[0];
+  const labels=['google-site-verification'];
+  for(const label of labels){
+    const tag='<meta name="'+label+'" content="';
+    const value=home.split(tag)[1]?.split('"')[0];
+    assert.match(value||'',/^[a-zA-Z0-9_-]{20,80}$/);
+    assert.equal(live['index.html'].split(tag).length,2);
+    for(const [name,html] of Object.entries(live))if(name.endsWith('.html')&&name!=='index.html')assert.ok(!html.includes(tag),name);
+    for(const other of [preview,files,local])assert.ok(!other['index.html'].includes(tag));
+  }
+});
+
 test('HTTPS 地址适配项目目录、独立域名和大小写，拒绝伪造路径',()=>{
   assert.equal(siteURL(base.slice(0,-1)),base);
   assert.equal(siteURL(root),root);

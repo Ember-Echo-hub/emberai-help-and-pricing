@@ -112,7 +112,13 @@ function renderPage(ctx,locale,id){
     alts.map(([tag,u])=>'<link rel="alternate" hreflang="'+tag+'" href="'+u+'">').join('\n')+'\n'+
     '<meta property="og:type" content="'+(entry?'article':'website')+'"><meta property="og:site_name" content="'+brand+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canon+'"><meta property="og:image" content="'+base+'assets/help.png"><meta name="twitter:card" content="summary_large_image">\n'+
     '<script type="application/ld+json">'+JSON.stringify(ld).replaceAll('<','\\u003c')+'</script>\n';
-  if(isRoot)return renderHome(ctx,metadata);
+  if(isRoot){
+    // 站长平台的公开验证标记仅属于这个项目的线上首页。
+    const proof=!local&&base===defaultSite ? [
+      '<meta name="google-site-verification" content="LW--D45YQC8X1r2V0_4XPGnxR6TgeDp1iMDlDOyReQY" />'
+    ].join('\n')+'\n' : '';
+    return renderHome(ctx,proof+metadata);
+  }
   const {shared}=ctx;
   const wordmark=t('EmberAI万事屋','EmberAI');
   const brandLink='<a class="brand" href="'+tool()+'" aria-label="'+t('EmberAI万事屋，返回问题目录','EmberAI, back to the issue list')+'">'+shared.logo+wordmark+'</a>';
