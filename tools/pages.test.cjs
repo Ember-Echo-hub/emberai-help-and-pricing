@@ -17,7 +17,7 @@ const markup=s=>s.replace(/(<(script|style)\b[^>]*>)[\s\S]*?<\/\2>/g,'$1</$2>');
 test('站长验证标记只输出在万事屋正式首页的 head 内',()=>{
   const live=output({inputs}),preview=output({inputs,local:true});
   const home=live['index.html'].split('</head>')[0];
-  const labels=['google-site-verification'];
+  const labels=['google-site-verification','msvalidate.01'];
   for(const label of labels){
     const tag='<meta name="'+label+'" content="';
     const value=home.split(tag)[1]?.split('"')[0];

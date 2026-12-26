@@ -115,7 +115,8 @@ function renderPage(ctx,locale,id){
   if(isRoot){
     // 站长平台的公开验证标记仅属于这个项目的线上首页。
     const proof=!local&&base===defaultSite ? [
-      '<meta name="google-site-verification" content="LW--D45YQC8X1r2V0_4XPGnxR6TgeDp1iMDlDOyReQY" />'
+      '<meta name="google-site-verification" content="LW--D45YQC8X1r2V0_4XPGnxR6TgeDp1iMDlDOyReQY" />',
+      '<meta name="msvalidate.01" content="E90BF7B55162EB601A76EECBD761492A" />'
     ].join('\n')+'\n' : '';
     return renderHome(ctx,proof+metadata);
   }
