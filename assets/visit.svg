@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 104" width="1520" height="208" role="img" aria-labelledby="title">
-  <title id="title">打开 EmberAI 万事屋 · ChatGPT 全球比价与 Codex 排障 · Open website</title>
+  <title id="title">打开 EmberAI 万事屋 · 问题排查、全球比价与 Codex 提示词生成器 · Open website</title>
   <defs>
     <linearGradient id="sky" x2="1" y2=".22">
       <stop stop-color="#081e26"/><stop offset=".49" stop-color="#073634"/><stop offset="1" stop-color="#06232a"/>
@@ -46,7 +46,7 @@
   </g>
   <g font-family="'Segoe UI',Arial,'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif">
     <text x="85" y="50" font-size="31" font-weight="700" fill="#f4fff9">EmberAI 万事屋</text>
-    <text x="87" y="77" font-size="16" font-weight="500" fill="#b4e5d8">ChatGPT 全球比价 · Codex 排障</text>
+    <text x="87" y="77" font-size="16" font-weight="500" fill="#b4e5d8">问题排查 · 全球比价 · Codex 提示词生成器</text>
     <rect x="538" y="15" width="202" height="74" rx="14" fill="url(#cta)"/>
     <text x="563" y="50" font-size="28" font-weight="700" fill="#052d28">打开网站</text>
     <text x="564" y="73" font-size="16" font-weight="600" letter-spacing=".4" fill="#13483a">Open website</text>

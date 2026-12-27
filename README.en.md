@@ -1,0 +1,67 @@
+# EmberAI | ChatGPT and Codex help, global pricing and prompt builder
+
+<!-- SITE LAUNCH -->
+
+[中文说明](./README.md) · **[Open EmberAI ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help)** · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) · [Guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
+
+Search **47 issues and 83 troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.
+
+[Build a Codex prompt](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) from **10 roles, 17 task templates and 96 instructions**. Copy it into a chat or download it for your project. [Create and edit AGENTS.md →](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/)
+
+<!-- /SITE LAUNCH -->
+
+**[Download the single-file version](./index.html?raw=true)** · [Troubleshooting handbook](./GUIDES.md) · [Price tables](./PRICES.md)
+
+## Codex prompt builder
+
+<!-- PROMPT VIEW -->
+
+[![Select a role and preview your Codex instructions](./assets/prompts-en.png)](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents)
+
+<!-- /PROMPT VIEW -->
+
+1. **Choose a starting point.** Select **By role** for a ready-to-use prompt. Turn on **Select multiple** to combine roles, or choose **Build my own** → **By task** to start from a task template.
+2. **Make it yours.** Select **Customize this prompt** to adjust a recommendation. Remove items under **Picked** and add specific instructions under **Write my own**. Switching languages translates the built-in prompts and leaves your own text intact.
+3. **Use it once.** Select **Copy prompt**, paste it into Codex and add your request. On a phone, tap **Preview** to read the full prompt.
+4. **Reuse it in a project.** Select **Download AGENTS.md** and put the file in the top folder of your project. If the file already exists, back it up and merge the instructions you need. Open a new Codex chat in that project.
+
+To make a small change, open `AGENTS.md` in a text editor and save it as UTF-8. To rebuild it, choose **More options** → **Import a file**. Review your changes before replacing the original. **Use & edit** explains how to keep shared preferences separate from project instructions.
+
+## Troubleshooting and price comparison
+
+- **Help center** — Paste the exact error or search for terms such as `Reconnecting 5/5` or `at capacity`. Select the closest situation and follow the steps. Switching languages keeps your place. For billing and account issues, you can copy a support message and fill in the details before sending it yourself.
+- **Global pricing** — Compare five plans in USD or CNY. Pick a country on the world map, switch to a continent, or filter the table and export it as CSV. An ≈ marks an estimated pre-tax amount. Check the currency, billing period and taxes at checkout. App Store listings are shown separately.
+- **Offline use** — Open the downloaded HTML file in a browser to use all three tools. Search and prompt editing run locally. The price table displays the date of its snapshot.
+
+## Selected guides
+
+<!-- ONLINE ENTRY -->
+
+[Reconnecting 1/5 to 5/5 on Windows](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/) · [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) · [Selected model is at capacity](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/selected-model-at-capacity/) · [Codex prompt builder and AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/) · [AGENTS.md rules missing or ignored](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-not-working/)
+
+[ChatGPT Plus prices by country](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/prices/chatgpt-plus-by-country/) · [Web, iPhone or Android?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/plans/web-vs-app/) · [Payment not approved or card declined](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/billing/payment-not-approved/) · [Charged but still on Free](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/billing/charged-still-free/)
+
+<!-- /ONLINE ENTRY -->
+
+## Run and maintain the site
+
+Open `index.html` directly for the single-file version. Tests and static builds use Node.js 22 or later and need no dependency installation.
+
+| Command | Result |
+| --- | --- |
+| `npm run sync` | Rebuilds the embedded prompts and synchronizes both READMEs, the handbook and price tables from local data. |
+| `npm test` | Checks search, pricing, prompts, offline use and bilingual site links. |
+| `npm run preview` | Builds a local preview at `.preview/index.html`. |
+| `npm run build:seo` | Builds the static website in `_site/`. |
+
+Edit the [prompt library](./site/agents-library.json), [roles and task templates](./site/agents-profiles.json) and [bilingual labels](./site/agents-labels.json) together. The [troubleshooting data](./guides.json) and [guide catalog](./site/topics.cjs) supply the help pages. Run the sync command and tests after edits.
+
+GitHub Actions validates changes to the default branch and publishes the static build to GitHub Pages. Deployment leaves the price data unchanged. For another host, use `npm run sync -- --site https://example.org/` and set `SITE_URL` when building.
+
+## Feedback and reuse
+
+When opening an issue, include the steps to reproduce the problem and remove personal details, order numbers, credentials and private paths.
+
+The source files listed in [NOTICE.md](./NOTICE.md) are available under [MPL 2.0](./LICENSE). Run `npm run test:core` for standalone search and pricing examples. The original guides, prompts, illustrations, interface and branding are covered separately. The map uses [Natural Earth](https://www.naturalearthdata.com/) and [flag-icons](https://github.com/lipis/flag-icons).
+
+EmberAI is an independent guide unaffiliated with OpenAI. The site owner promotes ProdClub. Marked third-party links may earn a commission.

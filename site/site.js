@@ -79,12 +79,15 @@
         if(topic&&!results.some(([url])=>url.split('#')[0]===topic[0]))results.push([topic[0]+anchor,topic[1]]);
       };
       if(Object.hasOwn(names,q))add(names[q]);
+      if(/agents?md/.test(q)&&/不生效|没生效|没照做|不遵守|忽略|没读|未加载|截断|缺失|notworking|notload|notread|ignor|truncat|missing/.test(q))add('agents');
+      if(/提示词|职业推荐|自由搭配|prompt|^agents?md$|(?:编辑|写|生成|修改|导入|下载|保存|edit|create|generate|write).*agents?md|agents?md.*(?:生成|修改|怎么写|放哪|编辑|generator|builder|template|location)/.test(q))add('prompts');
       if(/unabletoloadconversation|无法(?:载入|加载)(?:对话|会话)/.test(q))add('history','#load');
       if(/各国|比价|价格|多少钱|月费|含税|税率|未税|pric|monthlycost|howmuch|vat|税费|taxrate|cny|usd|php|inr|philippines|japan|india|菲律宾|印度|日本/.test(q))add('prices');
       if(/怎么订阅|怎么买|购买渠道|怎么开通|webvs|vsapp|howtosubscribe|billingplatform|支付方式|订阅渠道|appl[e]?vs|googleplayvs/.test(q))add('plans');
       const id=matches[0]?.id;
       const anchor={'duplicate-charge':'#twice','payment-auth':'#case-4','card-declined':'#case-3','api-quota':'#quota'}[id];
       if(id)add(main[id],anchor);
+      if(q.includes('agentsmd'))add('prompts');
       if(/webvs|appstore|googleplay|iphone|android|苹果|安卓|官网|subscription|开通/.test(q))add('plans');
       for(const item of matches){
         const index=GuideSearch.suggest(item,raw);

@@ -3,7 +3,7 @@
   "version": "1.3.0",
   "private": true,
   "license": "SEE LICENSE IN NOTICE.md",
-  "description": "EmberAI 万事屋 · ChatGPT 订阅比价与 Codex 报错排查 | Bilingual billing and troubleshooting guides",
+  "description": "EmberAI 万事屋 · 问题排查、全球比价与提示词生成器 | ChatGPT and Codex help, global prices and AGENTS.md prompt builder",
   "engines": {
     "node": ">=22"
   },
@@ -13,8 +13,9 @@
     "guides": "node tools/guides.cjs",
     "pages": "node tools/pages.cjs",
     "build:seo": "node tools/pages.cjs",
-    "preview": "node tools/pages.cjs --preview",
-    "test": "node --test tools/core.test.cjs tools/guides.test.cjs tools/prices.test.cjs tools/pages.test.cjs",
+    "agents": "node tools/agents.cjs",
+    "preview": "node tools/agents.cjs --local && node tools/pages.cjs --preview",
+    "test": "node --test tools/core.test.cjs tools/guides.test.cjs tools/prices.test.cjs tools/pages.test.cjs tools/agents.test.cjs",
     "test:core": "node --test tools/core.test.cjs",
     "sync": "node tools/sync.cjs"
   },

@@ -2,6 +2,8 @@
 // 手工改完 sources 后，在本机生成同一份内容的 HTML 和 Markdown，整个过程不请求网络。
 const fs=require('node:fs'),path=require('node:path');
 const R=require('./render.cjs'),G=require('./guides.cjs');
+const {bundle}=require('./agents.cjs');
+const {profiles,packs,rules}=require('../site/agents-profiles.json');
 const {validateSnapshot}=require('./sources.cjs');
 const {slug}=require('./pages.cjs');
 const {documentBase,siteURL}=require('./site-url.cjs');
@@ -15,16 +17,38 @@ function block(text,id,value){
   return text.slice(0,i+a.length)+'\n\n'+value+'\n\n'+text.slice(j);
 }
 function launch(base,snap){
-  const nav=['**[打开网站 ↗]('+base+')**'];
+  const nav=['**[打开网站 ↗]('+base+')**','**[问题排查]('+base+'?lang=zh#help)**'];
   if(snap)nav.push('**[全球比价地图]('+base+'?lang=zh#global)**');
-  nav.push('**[问题排查]('+base+'?lang=zh#help)**');
-  if(snap)nav.push('[Price map]('+base+'?lang=en#global)');
-  nav.push('[English help]('+base+'?lang=en#help)');
+  nav.push('**[提示词生成器]('+base+'?lang=zh#agents)**','[使用指南]('+base+'zh/)');
+  const en=['**[English README](./README.en.md)**','[English help]('+base+'?lang=en#help)'];
+  if(snap)en.push('[Price map]('+base+'?lang=en#global)');
+  en.push('[Prompt builder]('+base+'?lang=en#agents)','[Guides]('+base+'en/)');
   return [
     '[![打开 EmberAI 万事屋网站 · Open website](./assets/visit.svg)]('+base+')',
     nav.join(' · '),
+    en.join(' · '),
     '[查看代充入口 ↗]('+base+'?lang=zh#help)（第三方推广）　进入万事屋后，点击搜索框下方的「前往 ProdClub」。'
   ].join('\n\n');
+}
+function promptIntro(base,en){
+  const url=base+'?lang='+(en?'en':'zh')+'#agents';
+  const guide=base+slug(en?'en':'zh','prompts');
+  const count=Object.keys(rules).length;
+  return en?
+    '[Build a Codex prompt]('+url+') from **'+profiles.length+' roles, '+packs.length+' task templates and '+count+' instructions**. Copy it into a chat or download it for your project. [Create and edit AGENTS.md →]('+guide+')':
+    '[提示词生成器]('+url+') 提供 **'+profiles.length+' 种职业、'+packs.length+' 个任务模板和 '+count+' 条提示词**。选好后可以直接复制，也可以下载到项目里长期使用。[如何生成和修改 AGENTS.md →]('+guide+')';
+}
+function englishReadme(md,guides,base){
+  const steps=guides.issues.reduce((n,i)=>n+i.plans.length,0);
+  md=block(md,'PROMPT VIEW','[![Select a role and preview your Codex instructions](./assets/prompts-en.png)]('+base+'?lang=en#agents)');
+  md=block(md,'SITE LAUNCH',[
+    '[中文说明](./README.md) · **[Open EmberAI ↗]('+base+'?lang=en#help)** · [Price map]('+base+'?lang=en#global) · [Prompt builder]('+base+'?lang=en#agents) · [Guides]('+base+'en/)',
+    'Search **'+guides.issues.length+' issues and '+steps+' troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.',
+    promptIntro(base,true)
+  ].join('\n\n'));
+  return block(md,'ONLINE ENTRY',[
+    ['reconnect','computer','capacity','prompts','agents'],['prices','plans','payment','paid']
+  ].map(ids=>ids.map(id=>'['+topics[id].short[1]+']('+base+slug('en',id)+')').join(' · ')).join('\n\n'));
 }
 function entries(base,snap){
   const link=(code,id,label)=>'['+label+']('+base+slug(code,id)+')';
@@ -38,10 +62,11 @@ function entries(base,snap){
 }
 function readme(md,guides,snap,base=documentBase(md)){
   const n=guides.issues.length,steps=guides.issues.reduce((sum,i)=>sum+i.plans.length,0);
-  md=block(md,'SCOPE','中英文排障工具收录 **'+n+' 个问题、'+steps+' 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。\n\n'+
-    '**English** · Search '+n+' ChatGPT, Codex and API issues, check subscription prices, and copy bilingual support messages. Select **EN** in the tool. Search runs on your device.');
   base=siteURL(base);
+  md=block(md,'SCOPE','中英文排障工具收录 **'+n+' 个问题、'+steps+' 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。\n\n'+
+    promptIntro(base,false)+'\n\n**English** · Search '+n+' ChatGPT, Codex and API issues or compare subscription prices. '+promptIntro(base,true));
   md=block(md,'SITE LAUNCH',launch(base,snap));
+  md=block(md,'PROMPT VIEW','[![按职业推荐或自由搭配 Codex 提示词](./assets/prompts.png)]('+base+'?lang=zh#agents)');
   md=block(md,'HELP VIEW','[![打开在线排障，搜索错误原文并查看处理步骤](./assets/help.png)]('+base+'#help)');
   md=block(md,'ONLINE ENTRY',entries(base,snap));
   const images=snap?'[![全球视角与报价排序](./assets/preview.png)]('+base+'#global)\n\n[![按大洲查看高低报价](./assets/continents.png)]('+base+'#continents)':
@@ -53,14 +78,14 @@ function generate(base){
   if(snap!==null)validateSnapshot(snap);
   G.validate(guides);
   const md=read('README.md'),site=base===undefined?documentBase(md):siteURL(base);
-  return {'README.md':readme(md,guides,snap,site),'PRICES.md':R.renderPrices(snap,site),
-    'GUIDES.md':G.manual(guides,site),'index.html':R.embed(G.embed(old,guides),snap)};
+  return {'README.md':readme(md,guides,snap,site),'README.en.md':englishReadme(read('README.en.md'),guides,site),
+    'PRICES.md':R.renderPrices(snap,site),'GUIDES.md':G.manual(guides,site),'index.html':R.embed(G.embed(bundle(old),guides),snap)};
 }
 if(require.main===module){
   const args=process.argv.slice(2);
   if(args.length&&(args[0]!=='--site'||args.length!==2))throw Error('可选参数 --site https://example.org/');
   const files=generate(args[1]);
   for(const [name,data] of Object.entries(files))if(data!==read(name))fs.writeFileSync(path.join(root,name),data);
-  console.log('已离线同步排障手册、价格、首页和独立网页。没有访问外部报价接口。');
+  console.log('已离线同步中英文 README、提示词生成器、排障手册、价格和独立网页。');
 }
 module.exports={readme,documentBase,generate};

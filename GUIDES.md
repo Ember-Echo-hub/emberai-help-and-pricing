@@ -2,6 +2,10 @@
 
 **[打开在线排障 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · [English troubleshooting](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help) · [下载离线版](./index.html?raw=true)
 
+**[提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents)**　按职业推荐或自由搭配。点「使用与修改」查看文件放在哪里、怎样合并已有约定。[如何修改 AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/agents-md-generator/)
+
+**[Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents)**　Choose a role or build your own prompt. Select **Use & edit** to save or merge your instructions. [How to edit AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/)
+
 在万事屋的搜索框里粘贴报错，就能查找对应步骤。在这份文字版里按 Ctrl + F（Mac 用 ⌘ + F）打开搜索框，粘贴错误原文查找。
 
 部分问题提供完整提示词。请先用出问题电脑上的 Codex。Codex 无法工作时，粘贴给 [WorkBuddy](https://www.workbuddy.cn/) 或其他可在本机操作的助手。代操作指引核对于 2026-12-26。

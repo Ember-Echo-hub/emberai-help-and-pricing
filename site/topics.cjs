@@ -39,6 +39,15 @@ const topics={
   keywords:'没开通 订阅未生效 恢复购买 扣款没到账 free paid but still free plus not showing in app restore purchases 重复扣款 charged twice duplicate charge',
   refs:['plus','paid','invoices','overlap','refund','support']
  },
+ prompts:{
+  path:'codex/agents-md-generator',icon:'code',review:'2026-12-27',related:['agents','workCli','mcp'],
+  title:['怎么用提示词生成器写好 AGENTS.md？','How to Create and Edit AGENTS.md with the Codex Prompt Builder'],
+  short:['提示词生成器与 AGENTS.md','Codex prompt builder and AGENTS.md'],
+  hint:['按职业选一套提示词，学会保存和修改','Choose a role, save your instructions and edit them later.'],
+  desc:['按职业选取 Codex 提示词，或按任务自由搭配。查看 AGENTS.md 应放在哪个文件夹、如何修改已有内容，以及怎样将个人偏好与项目要求分开保存。','Pick a role or build a custom prompt for Codex. Learn where to save AGENTS.md, how to update an existing file and when to split personal and project instructions.'],
+  lead:['只用一次，复制提示词，接着写下这次的任务。想让 Codex 在同一个项目里沿用这些要求，就把它们存进 AGENTS.md。','For a single task, paste the prompt into Codex and add your request. To reuse the instructions across conversations in a project, save them in AGENTS.md.'],
+  refs:['agents']
+ },
  reconnect:{
   path:'codex/reconnecting-5-5',icon:'loop',tool:'reconnect',related:['computer','capacity','transport'],review:checked,tip:true,
   title:['Codex 一直显示“正在重新连接”？Windows 重试到 5/5 怎么办','Codex Reconnecting 5/5 on Windows — First Message or Every Time?'],

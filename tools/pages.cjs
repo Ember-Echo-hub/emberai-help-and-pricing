@@ -16,9 +16,9 @@ const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const {defaultSite,siteURL}=require('./site-url.cjs');
 const {save}=require('./site-output.cjs');
 const keys=Object.keys(topics);
-const featured=['prices','plans','payment','paid','reconnect','transport','computer','capacity','download'];
+const featured=['prices','plans','payment','paid','reconnect','prompts','computer','capacity','download'];
 const otherGuides=keys.filter(k=>!featured.includes(k));
-const guideByIssue=Object.fromEntries(keys.flatMap(k=>[topics[k].tool,...(topics[k].also||[])].map(id=>[id,k])));
+const guideByIssue=Object.fromEntries(keys.filter(k=>topics[k].tool).flatMap(k=>[topics[k].tool,...(topics[k].also||[])].map(id=>[id,k])));
 // 同一篇指南可能解释多种付款提示。保留原有的已付费订阅入口。
 Object.assign(guideByIssue,{'card-declined':'payment','payment-auth':'payment','duplicate-charge':'paid',subscription:'paid'});
 const languages={zh:'zh-Hans',en:'en'};
@@ -101,13 +101,14 @@ function renderPage(ctx,locale,id){
   const url=(lang,key)=>prefix+slug(lang,key)+file;
   const link=key=>url(locale,key);
   const tool=(key='',choice=0,lang=locale||'zh')=>prefix+file+'?lang='+lang+'#'+(['global','continents'].includes(key)?key:'help'+(key?'/'+key+(choice?'/'+(choice+1):''):''));
+  const builder=prefix+file+'?lang='+locale+'#agents';
   const brand=t('EmberAI 万事屋','EmberAI');
   const topicsHere=lib[locale||'zh'],items=new Map(topicsHere.map(i=>[i.id,i]));
   const entry=topics[id],canon=base+here;
-  const homeTitle=t('ChatGPT 与 Codex 报错排查、API 错误和订阅指南','ChatGPT & Codex Troubleshooting, API Errors and Billing');
-  const title=isRoot?'ChatGPT 与 Codex 问题排查、全球订阅比价 | EmberAI 万事屋':(entry?tr(entry.title):homeTitle)+' | '+brand;
+  const homeTitle=t('ChatGPT 与 Codex 使用指南、AGENTS.md 和常见报错','ChatGPT and Codex Guides, AGENTS.md and Troubleshooting');
+  const title=isRoot?'ChatGPT 与 Codex 排障、全球比价和提示词生成器 | EmberAI 万事屋':(entry?tr(entry.title):homeTitle)+' | '+brand;
   const mapDescription=snap&&id==='prices'?t('用全球比价地图查看 ChatGPT Plus 各国网页月价，按人民币或美元比较未税报价，区分估算价与 App Store 标价，可导出 CSV。','Explore the ChatGPT Plus world price map. Compare monthly web prices in USD or CNY, check tax estimates and App Store listings, and export a CSV.'):'';
-  const desc=mapDescription||(isRoot?'搜索 ChatGPT 与 Codex 报错，按步骤解决重连、登录和付款问题，复制退款与申诉模板，比较各地订阅价格。Troubleshoot ChatGPT and Codex in English or Chinese.':entry?tr(entry.desc):t('比较 ChatGPT Plus 各地标价与付款渠道。按错误原文查银行卡被拒、扣款未生效、Codex 重连和 Windows 故障，附离线工具和中英文客服模板。','Compare ChatGPT prices and billing channels. Check a declined payment, missing Plus access or a Codex reconnect loop. Includes offline guides and support templates.'));
+  const desc=mapDescription||(isRoot?'搜索 ChatGPT 与 Codex 报错，比较全球订阅价格，按职业生成提示词或自定义 AGENTS.md。Troubleshoot ChatGPT, compare prices and build Codex prompts.':entry?tr(entry.desc):t('查找 ChatGPT 订阅价格与付款渠道，排查扣款、登录和 Codex 重连问题，学习如何生成、保存和修改 AGENTS.md。','Compare ChatGPT prices and billing options, troubleshoot sign-in and Codex reconnect loops, or learn how to create and edit AGENTS.md.'));
   const modified=[entry?.review||review,...(!id||id==='prices'?[listings.reviewed,snap?.date||'']:[])].sort().at(-1);
   const alts=Object.entries(languages).map(([lang,tag])=>[tag,base+slug(lang,id)]);
   alts.push(['x-default',id?base+slug('en',id):base]);
@@ -115,10 +116,11 @@ function renderPage(ctx,locale,id){
     {'@type':'ListItem',position:1,name:t('指南','Guides'),item:base+slug(locale)},
     {'@type':'ListItem',position:2,name:tr(entry.short),item:canon}
   ]}:{'@context':'https://schema.org','@type':isRoot?'WebSite':'CollectionPage',name:isRoot?'EmberAI 万事屋':homeTitle,url:canon,inLanguage:isRoot?['zh-Hans','en']:languages[locale]};
+  const shareImage=id==='prompts'?(isEn?'prompts-en':'prompts'):'help';
   const metadata=
     '<title>'+esc(title)+'</title>\n<meta name="description" content="'+esc(desc)+'">\n<link rel="canonical" href="'+canon+'">\n'+
     alts.map(([tag,u])=>'<link rel="alternate" hreflang="'+tag+'" href="'+u+'">').join('\n')+'\n'+
-    '<meta property="og:type" content="'+(entry?'article':'website')+'"><meta property="og:site_name" content="'+brand+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canon+'"><meta property="og:image" content="'+base+'assets/help.png"><meta name="twitter:card" content="summary_large_image">\n'+
+    '<meta property="og:type" content="'+(entry?'article':'website')+'"><meta property="og:site_name" content="'+brand+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canon+'"><meta property="og:image" content="'+base+'assets/'+shareImage+'.png"><meta name="twitter:card" content="summary_large_image">\n'+
     '<script type="application/ld+json">'+JSON.stringify(ld).replaceAll('<','\\u003c')+'</script>\n';
   if(isRoot){
     // 站长平台的公开验证标记仅属于这个项目的线上首页。
@@ -139,6 +141,7 @@ function renderPage(ctx,locale,id){
   const header='<header><div class="wrap topbar bar">'+brandLink+
     '<nav aria-label="'+t('工具','Tools')+'"><a id="goGuide" href="'+tool()+'">'+glyph('wrench')+t('问题排查','Help center')+'</a>'+
     '<a id="goPrices" href="'+tool('global')+'">'+glyph('globe')+t('全球比价','Global pricing')+'</a>'+
+    '<a id="goAgents" href="'+builder+'">'+glyph('code')+t('提示词生成器','Prompts')+'</a>'+
     '<a id="goDocs" href="'+url(locale)+'" aria-current="'+(id?'location':'page')+'">'+glyph('book')+t('使用指南','Guides')+'</a></nav>'+
     '<div class="headLinks"><button id="explain" type="button" aria-haspopup="dialog" aria-label="'+how+'" title="'+how+'">'+glyph('info')+how+'</button>'+
     '<a id="officialAction" href="https://status.openai.com/" rel="noopener noreferrer" target="_blank">'+t('服务状态 ','Service status ')+glyph('out')+'</a></div>'+
@@ -147,7 +150,7 @@ function renderPage(ctx,locale,id){
     themeButton('dark','moon',t('夜间模式','Dark mode'),t('切换到夜间模式','Switch to dark mode'))+'</div></div></header>';
   function home(){
     const fields='<div class="guideSearch">'+glyph('search')+'<input id="search" aria-label="'+t('搜索指南或报错','Find a guide or error')+'" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="'+
-      t('输入付款提示、问题或报错原文','Search for a problem or paste an error')+'" aria-controls="results" aria-describedby="localNote" aria-keyshortcuts="/">'+
+      t('搜索提示词、订阅或报错原文','Search prompts, subscriptions or errors')+'" aria-controls="results" aria-describedby="localNote" aria-keyshortcuts="/">'+
       '<kbd id="helpShortcut" aria-hidden="true">/</kbd><button id="clearHelp" type="button" aria-label="'+t('清空搜索','Clear search')+'" hidden>'+glyph('x')+'</button></div>';
     const records={topics:Object.fromEntries(keys.map(k=>[k,[link(k),tr(topics[k].short)]])),main:guideByIssue,
       names:Object.fromEntries(keys.flatMap(k=>[...topics[k].short,...topics[k].title].map(s=>[Search.clean(s),k]))),
@@ -158,7 +161,7 @@ function renderPage(ctx,locale,id){
       ['all','book',t('全部指南','All guides'),t('全部','All'),keys],
       ['pricing','globe',t('订阅与价格','Plans & pricing'),t('订阅与价格','Pricing'),['prices','plans']],
       ['billing','mail',t('付款与账单','Payments & billing'),t('付款与账单','Billing'),['payment','paid']],
-      ['codex','terminal',t('Codex 故障','Codex troubleshooting'),'Codex',byPath('codex')],
+      ['codex','terminal',t('Codex 使用与排障','Using Codex'),'Codex',byPath('codex')],
       ['chatgpt','box',t('ChatGPT 故障','ChatGPT troubleshooting'),'ChatGPT',byPath('chatgpt')],
       ['api','bolt',t('API 报错','API errors'),'API',byPath('api')]
     ];
@@ -195,7 +198,7 @@ function renderPage(ctx,locale,id){
     const titleText=esc(tr(entry.title));
     // 在能容纳整句的屏幕上，优先按前后两句换行，保留英文报错的连续性。
     const heading=entry.tip&&!isEn?titleText.replace(/^(.+?[，？])(.+)$/u,'<span>$1</span><span>$2</span>'):titleText;
-    const article=articles({t,esc,tool,items,link,external:ext,snap,isEn})[id]();
+    const article=articles({t,esc,tool,builder,items,link,external:ext,snap,isEn})[id]();
     const sections=[...article.matchAll(/<section class="chapter" id="([a-z0-9-]+)">(?:<div class="storeSamples">)?<h2>([^<]+)<\/h2>/g)];
     const toc='<aside id="guideIndex"><div class="toc guideRail"><b>'+t('本页目录','On this page')+'</b>'+sections.map(([,k,label])=>'<a href="#'+k+'">'+label+'</a>').join('')+'<a href="#sources">'+t('参考来源','Sources')+'</a></div></aside>';
     const refs=entry.refs.map(k=>{const [label,href]=guides.sources[k];return ext(isEn?href.replace('/zh-cn/','/').replace('/zh-hans-cn/','/en/').replace('hl=zh-Hans','hl=en'):href,t(label,refEnglish[k]));}).join('');
@@ -224,7 +227,8 @@ function renderPage(ctx,locale,id){
   const dialog='<dialog id="info" class="modal" aria-labelledby="infoTitle"><div class="sectionHead"><h2 id="infoTitle">'+how+'</h2>'+
     '<button class="iconBtn" type="button" data-close aria-label="'+t('关闭','Close')+'">'+glyph('x')+'</button></div><div id="infoBody">'+
     '<p>'+t('在「使用指南」按 / 开始搜索。输入问题或粘贴报错，按回车打开第一条结果，按 Esc 清空。','Press / in Guides to search. Paste an error, press Enter to open the first result or Esc to clear it.')+'</p>'+
-    '<p>'+t('查订阅价格、核对账单或按报错解决问题。下载离线版后，双击文件即可使用排障工具。','Compare subscriptions, trace a charge or diagnose an error. Download the offline file and open it in a browser to troubleshoot without a connection.')+'</p>'+
+    '<p>'+t('下载离线版，双击文件就能排查问题、查看地图或生成提示词。','Open the offline file in a browser to troubleshoot, compare prices or build prompts.')+'</p>'+
+    '<p><a href="'+link('prompts')+'">'+t('如何生成提示词和修改 AGENTS.md','How to build prompts and edit AGENTS.md')+' →</a></p>'+
     '<p class="guideActions">'+download+'<a href="'+tool()+'">'+t('返回问题排查','Back to help')+'</a>'+officialHelp+'</p></div></dialog>';
   // 文件预览内嵌样式，保证未支持原生视图过渡的浏览器也能生成翻页快照。部署后跨专题复用静态缓存。
   const skin=local?'<style id="skin">'+shared.css+'</style>':'<link id="skin" rel="stylesheet" href="'+prefix+'assets/site.css">';
@@ -273,7 +277,10 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['assets/site.js']='/* BEGIN GUIDE SEARCH */\n'+read('tools/guide-search.cjs')+
     '\n/* END GUIDE SEARCH */\n'+read('site/site.js');
   files['assets/ember.svg']=ctx.logo;
-  files['assets/help.png']=fs.readFileSync(path.join(root,'assets/help.png'));
+  for(const img of ['help','prompts','prompts-en']){
+    const name='assets/'+img+'.png';
+    files[name]=fs.readFileSync(path.join(root,name));
+  }
   // 顶部与页尾分别使用两组原画，在线按需加载，离线版仍内嵌在文件里。
   for(const part of ['skyline','valley']){
     const start=ctx.html.indexOf('<div class="landscape '+part+'"');

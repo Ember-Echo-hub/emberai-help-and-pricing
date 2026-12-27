@@ -2,21 +2,25 @@
 
 [![打开 EmberAI 万事屋网站 · Open website](./assets/visit.svg)](https://ember-echo-hub.github.io/emberai-help-and-pricing/)
 
-**[打开网站 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/)** · **[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · **[问题排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [English help](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help)
+**[打开网站 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/)** · **[问题排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · **[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · **[提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents)** · [使用指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/)
+
+**[English README](./README.en.md)** · [English help](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help) · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) · [Guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
 
 [查看代充入口 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)（第三方推广）　进入万事屋后，点击搜索框下方的「前往 ProdClub」。
 
 <!-- /SITE LAUNCH -->
 
-# EmberAI 万事屋｜ChatGPT 订阅比价与 Codex 报错排查
+# EmberAI 万事屋｜问题排查、全球比价与提示词生成器
 
-ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，都可以从这里查起。
+查 ChatGPT Plus 各地价格，解决 Codex 重连到 5/5、付款后还是免费版等常见问题，也可以给 Codex 写一份自己的工作约定。
 
 <!-- SCOPE -->
 
 中英文排障工具收录 **47 个问题、83 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。
 
-**English** · Search 47 ChatGPT, Codex and API issues, check subscription prices, and copy bilingual support messages. Select **EN** in the tool. Search runs on your device.
+[提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents) 提供 **10 种职业、17 个任务模板和 96 条提示词**。选好后可以直接复制，也可以下载到项目里长期使用。[如何生成和修改 AGENTS.md →](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/agents-md-generator/)
+
+**English** · Search 47 ChatGPT, Codex and API issues or compare subscription prices. [Build a Codex prompt](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) from **10 roles, 17 task templates and 96 instructions**. Copy it into a chat or download it for your project. [Create and edit AGENTS.md →](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/)
 
 <!-- /SCOPE -->
 
@@ -24,9 +28,23 @@ ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，
 
 **[下载单文件离线版](./index.html?raw=true) · [查看排障手册](./GUIDES.md) · [查看订阅标价](./PRICES.md)**
 
+## Codex 提示词生成器
+
+<!-- PROMPT VIEW -->
+
+[![按职业推荐或自由搭配 Codex 提示词](./assets/prompts.png)](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents)
+
+<!-- /PROMPT VIEW -->
+
+1. **选一套**　点「按职业推荐」，选一个或多个职业。想自己选，点「自由搭配」，从「按任务选」开始，也可以在「自己写」里补充要求。
+2. **用一次**　点「复制提示词」，粘贴到 Codex，再写下这次要做的事。切换页面语言时，内置提示词会一起切换，手写内容保持原样。
+3. **长期用**　点「下载 AGENTS.md」，放到项目最外层的文件夹。手机上先点「查看提示词」。已有同名文件时先备份，合并需要的条目，再在项目里新开对话。
+
+**以后怎么改？** 用记事本或 VS Code 打开 `AGENTS.md`，改好后以 UTF-8 保存。也可以点「更多操作」→「导入已有文件」，在「已选」和「自己写」中调整，下载后对照原文件。生成器里的「使用与修改」还会教你把个人偏好和项目要求分开保存。
+
 ## 中英文使用指南
 
-网站首页直接进入问题排查。选择「全球比价」可切换五档套餐、人民币与美元，点击地图查看地区明细，也可筛选后导出 CSV。下方的 App Store 标价单独列示。下载单文件后，打开 `index.html` 即可离线使用地图和手册。
+首页默认打开问题排查。选择「全球比价」可切换五档套餐、人民币与美元，点击地图查看地区明细，也可筛选后导出 CSV。App Store 标价单独列示。下载单文件后，打开 `index.html` 即可离线排障、查看地图和生成提示词。
 
 <!-- ONLINE ENTRY -->
 
@@ -40,6 +58,7 @@ ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，
 | [网页、iPhone 和安卓怎么选？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/plans/web-vs-app/) | [Web, iPhone or Android?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/plans/web-vs-app/) |
 | [付款未获批准或银行卡被拒](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/billing/payment-not-approved/) | [Payment not approved or card declined](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/billing/payment-not-approved/) |
 | [扣款了还是免费版](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/billing/charged-still-free/) | [Charged but still on Free](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/billing/charged-still-free/) |
+| [提示词生成器与 AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/agents-md-generator/) | [Codex prompt builder and AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/) |
 | [Windows 反复重连 1/5 到 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/) | [Reconnecting 1/5 to 5/5 on Windows](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/) |
 | [看得到历史，启动新任务却失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/invalid-transport/) | [Invalid transport in mcp_servers.codex_app](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/invalid-transport/) |
 | [正在重新连接到这台电脑](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/) | [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) |
@@ -117,7 +136,8 @@ Plus 有 192 个明确未税报价、8 个反推估算，另有 8 个地区缺�
 
 比价地图使用注明日期的网页月付快照，维护者手工核对后更新。校验、打开页面和自动部署均不会刷新报价。完整核验记录可用 `npm run refresh -- --import "快照.json"` 在本机导入。导入前备份原文件，确认原币、税别、汇率和时间。地图与地区表共用同一份数据。
 
-- **使用工具**　用浏览器打开 `index.html`。页面包含排障资料、搜索逻辑与核价记录，不需要启动服务器。
+- **使用工具**　用浏览器打开 `index.html`。页面内置排障资料、比价地图和提示词生成器，不需要启动服务器。
+- **维护提示词**　[提示词正文与参考资料](./site/agents-library.json)、[职业与任务](./site/agents-profiles.json)、[双语说明](./site/agents-labels.json) 分开维护。修改后运行 `npm run sync`，同步单文件网页、中英文 README 和手册，再运行 `npm test`。
 - **检查项目**　Node.js 22 或更新版本可直接运行 `npm test`。校验和静态构建使用内置模块，不需要安装依赖。
 - **手工核价**　按 [商店记录](./site/listings.json) 中的地区回查原始页面，在实际核对后更新金额、币种和日期。排障内容维护在 [guides.json](./guides.json)，专题标题和来源在 [site/topics.cjs](./site/topics.cjs)。运行 `npm run sync` 同步网页和手册，再运行 `npm test`。仅修改日期不会让旧数据更准确。
 - **本地预览**　运行 `npm run preview`，双击 `.preview/index.html`。运行 `npm run build:seo` 构建可部署的 `_site/`。这两个命令只写本机文件。

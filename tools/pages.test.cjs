@@ -70,7 +70,9 @@ test('每页都有唯一标题、描述、语言、规范链接、分享图与�
     assert.ok(s.includes('<html lang="'+(lang==='en'?'en':'zh-Hans')+'"'+(lang?' data-tool="guides"':'')+'>'));
     assert.deepEqual(extract(s,/<link rel="canonical" href="(.*?)">/g),[base+route]);
     assert.ok(s.includes('property="og:url" content="'+base+route+'"'));
-    assert.ok(s.includes('property="og:image" content="'+base+'assets/help.png"'));
+    const image=id==='prompts'?(lang==='en'?'prompts-en':'prompts'):'help';
+    assert.ok(s.includes('property="og:image" content="'+base+'assets/'+image+'.png"'));
+    assert.ok(files['assets/'+image+'.png'].length>1000);
     const tags=markup(s);
     assert.ok(!/noindex|undefined|\[object Object\]|javascript:|http-equiv="refresh"|<meta name="keywords"/i.test(tags),route);
     assert.equal((tags.match(/<h1\b/g)||[]).length,1);
@@ -158,7 +160,10 @@ test('线上目录和双击预览均能从入口到达所有正文，站内链�
         const key=url.pathname.slice(new URL(base).pathname.length)+(url.pathname.endsWith('/')?'index.html':'');
         assert.ok(Object.hasOwn(bundle,key),name+' → '+key);
         if(isFile)assert.ok(!url.pathname.endsWith('/'));
-        if(url.hash&&['index.html','tool/index.html'].includes(key)&&/^#(help|global|continents)(?:\/|$)/.test(url.hash)){
+        if(url.hash==='#agents'){
+          assert.ok(['index.html','tool/index.html'].includes(key),name);
+          assert.ok(bundle[key].includes('id="agRoot"')&&bundle[key].includes("location.hash==='#agents'"),name);
+        }else if(url.hash&&['index.html','tool/index.html'].includes(key)&&/^#(help|global|continents)(?:\/|$)/.test(url.hash)){
           const [,issue,choice]=url.hash.slice(1).split('/');
           assert.match(url.hash,/^#(global|help|continents)(\/[a-z0-9-]+(\/[1-9][0-9]?)?)?$/);
           if(issue)assert.ok(inputs.guides.issues.find(i=>i.id===issue)?.plans[Number(choice||1)-1],url.hash);
@@ -174,7 +179,7 @@ test('单文件工具与静态站同源，地图旧入口和五档计价逻辑�
   const tool=files['tool/index.html'];
   assert.deepEqual(R.readSnapshot(tool),inputs.snap);
   assert.ok(tool.slice(tool.indexOf('<body'))===inputs.html.slice(inputs.html.indexOf('<body')));
-  for(const name of ['help','global','continents'])assert.ok(tool.includes('href="#'+name+'"'));
+  for(const name of ['help','global','continents','agents'])assert.ok(tool.includes('href="#'+name+'"'));
   assert.doesNotMatch(files['assets/site.js'],/fetch\s*\(|XMLHttpRequest|sendBeacon|innerHTML|setInterval/);
   for(const [bundle,file] of [[files,''],[local,'index.html']]){
     const home=bundle['index.html'];
@@ -191,7 +196,7 @@ test('单文件工具与静态站同源，地图旧入口和五档计价逻辑�
     for(const [lang,id] of routes.filter(([lang])=>lang)){
       const route=slug(lang,id),doc=bundle[route+'index.html'];
       const back='../'.repeat(route.split('/').length-1)+file+'?lang='+lang+'#';
-      assert.ok(doc.includes('href="'+back+'help"')&&doc.includes('href="'+back+'global"'),route);
+      assert.ok(doc.includes('href="'+back+'help"')&&doc.includes('href="'+back+'global"')&&doc.includes('href="'+back+'agents"'),route);
       assert.ok(!doc.includes('/tool/'+file+'?lang='),route);
       assert.ok(home.includes('href="./'+lang+'/'+file+'"'));
     }
@@ -206,7 +211,7 @@ test('小提示只放在新增专题和重连页，链接沿用既有推荐码�
   const referral=inputs.html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)[1];
   for(const [lang,id] of routes){
     const page=files[slug(lang,id)+'index.html'];
-    const tip=!!id&&!['prices','plans','payment','paid','transport'].includes(id);
+    const tip=!!id&&!['prices','plans','payment','paid','transport','prompts'].includes(id);
     const ad=tip||!lang||['prices','plans'].includes(id);
     assert.equal(page.includes('prodclub.ai/r/'),ad,id);
     assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),ad,id);
@@ -325,7 +330,51 @@ test('README、手册与本地 HTML 可重复同步，变更域名不改动原�
   const manual=read('GUIDES.md');
   for(const id of extract(md,/GUIDES\.md#([a-z0-9-]+)/g))assert.ok(manual.includes('id="'+id+'"'),id);
 });
-test('仓库横幅和三张预览图直达工具，文字入口在下载之前且随站点地址同步',()=>{
+test('使用指南将生成教程与未生效排障分开，工具入口、示例和语言互链在双击预览与线上一致',()=>{
+  for(const [bundle,suffix] of [[files,''],[local,'index.html']])for(const lang of ['zh','en']){
+    const tutorial=slug(lang,'prompts'),diagnosis=slug(lang,'agents');
+    const page=bundle[tutorial+'index.html'],old=bundle[diagnosis+'index.html'];
+    const db=JSON.parse(bundle[lang+'/index.html'].match(/id="catalog">(.+?)<\/script>/)[1]);
+    assert.equal(db.main.agents,'agents');
+    assert.ok(!Object.hasOwn(db.main,'undefined'));
+    assert.ok(page.includes('class="primary" href="../../../'+suffix+'?lang='+lang+'#agents"'));
+    assert.ok(page.includes('href="../../../'+diagnosis+suffix+'"'));
+    assert.ok(old.includes('href="../../../'+tutorial+suffix+'"'));
+    assert.ok(page.includes('href="'+inputs.guides.sources.agents[1]+'"'));
+    for(const key of ['choose','save','edit','split'])assert.ok(page.includes('id="'+key+'"')&&page.includes('href="#'+key+'"'));
+    const article=page.match(/<article>([\s\S]*?)<\/article>/)[1];
+    for(const word of ['AGENTS.md','UTF-8','CODEX_HOME','~/.codex/AGENTS.md',...(lang==='zh'?
+      ['按职业推荐','自由搭配','导入已有文件','备份','分成两份文件']:['By role','Build my own','Import a file','Back it up','Split into two files'])])assert.ok(article.includes(word),word);
+    assert.match(article,/<pre><code>- /);
+    assert.doesNotMatch(article,/prodclub/i);
+  }
+});
+test('中英文 README、手册和生成器使用同一套数据、语言、预览图和教程链接',()=>{
+  const {profiles,packs,rules}=require('../site/agents-profiles.json');
+  for(const site of [Sync.documentBase(read('README.md')),base]){
+    const docs=Sync.generate(site);
+    assert.ok(docs['README.md'].includes('](./README.en.md)'));
+    assert.ok(docs['README.en.md'].includes('](./README.md)'));
+    for(const lang of ['zh','en']){
+      const en=lang==='en',doc=docs[en?'README.en.md':'README.md'];
+      const url=site+'?lang='+lang+'#agents';
+      for(const text of [doc,docs['README.md'],docs['GUIDES.md']]){
+        assert.ok(text.includes(']('+url+')'));
+        assert.ok(text.includes(']('+site+slug(lang,'prompts')+')'));
+      }
+      assert.ok(doc.includes('](./assets/prompts'+(en?'-en':'')+'.png)]('+url+')'));
+      assert.ok(doc.includes(profiles.length+(en?' roles':' 种职业')));
+      assert.ok(doc.includes(packs.length+(en?' task templates':' 个任务模板')));
+      assert.ok(doc.includes(Object.keys(rules).length+(en?' instructions':' 条提示词')));
+      assert.doesNotMatch(doc,/prodclub\.ai\/r\//i);
+      for(const link of extract(doc,/\]\((\.\/[^)]+)\)/g)){
+        assert.ok(fs.existsSync(path.resolve(__dirname,'..',link.split(/[?#]/)[0])),link);
+      }
+      if(site===base)assert.ok(!doc.includes(require('./site-url.cjs').defaultSite));
+    }
+  }
+});
+test('仓库横幅和原有三张预览图直达工具，文字入口在下载之前且随站点地址同步',()=>{
   const svg=read('assets/visit.svg');
   assert.match(svg,/<title[^>]*>打开 EmberAI 万事屋/);
   assert.doesNotMatch(svg,/<script|<foreignObject|\bhref=|\bon\w+=/i);
@@ -370,7 +419,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
     '404.html','tool/index.html','sitemap.xml','robots.txt',
-    ['appearance.js','site.css','site.js','ember.svg','help.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
+    ['appearance.js','site.css','site.js','ember.svg','help.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
 
@@ -399,7 +448,7 @@ test('双语目录和每篇指南沿用工具的页眉、主题按钮、翻页�
     assert.ok(bundle['assets/site.css'].includes('--paper:#0b0d0f'));
     for(const [lang,key] of routes.filter(([lang])=>lang)){
       const path=slug(lang,key),page=markup(bundle[path+'index.html']);
-      for(const id of ['goGuide','goPrices','goDocs','languageSwitch','explain','officialAction','toTop','info','siteIcon','skin']){
+      for(const id of ['goGuide','goPrices','goAgents','goDocs','languageSwitch','explain','officialAction','toTop','info','siteIcon','skin']){
         assert.equal(extract(page,new RegExp(' id="('+id+')"','g')).length,1,path+' '+id);
       }
       assert.deepEqual(extract(page,/data-skin="(\w+)"/g),['light','dark']);

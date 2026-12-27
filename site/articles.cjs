@@ -4,7 +4,7 @@ const R=require('../tools/render.cjs');
 const S=require('./listings.cjs');
 const {troubleshooting}=require('./troubleshooting.cjs');
 
-function articles({t,esc,tool,items,link,external,snap,isEn}){
+function articles({t,esc,tool,builder,items,link,external,snap,isEn}){
   const h=(id,name,body)=>'<section class="chapter" id="'+id+'"><h2>'+esc(name)+'</h2>'+body+'</section>';
   const p=s=>'<p>'+s+'</p>';
   const note=(s,cls='notice')=>'<p class="'+cls+'">'+s+'</p>';
@@ -58,6 +58,27 @@ function articles({t,esc,tool,items,link,external,snap,isEn}){
       button(tool('continents'),t('查看各洲高低价','Compare prices by continent')));
   }
   return {
+    prompts(){
+      return button(builder,t('打开提示词生成器','Open the prompt builder'))+
+        h('choose',t('选一套适合你的提示词','Choose a starting point'),
+          p(t('点「按职业推荐」，选择最接近你工作的职业。比如平时做报表，就选「办公人员」。还要分析数据时，打开「多选」，再加上「数据分析师」。',
+            'Choose <b>By role</b> and pick the closest match. For reports, start with <b>Office staff</b>. If you also analyze the data, turn on <b>Select multiple</b> and add <b>Data analyst</b>.'))+
+          p(t('想在推荐的基础上增删要求，点「调整这套提示词」。想从具体任务开始，点「自由搭配」→「按任务选」→「做文档和表格」。在「已选」里取消不需要的条目，在「自己写」里补充具体要求。','To refine the recommendation, choose <b>Customize this prompt</b>. To start with a task, choose <b>Build my own</b> → <b>By task</b> → <b>Prepare documents</b>. Remove items under <b>Picked</b> and add your own instructions under <b>Write my own</b>.'))+
+          copy(t('- 每月汇总销售额时，按订单号去重。把重复订单单独列出，并核对各地区小计之和与总额是否一致。','- For monthly sales reports, count each order ID once. List duplicate orders separately and check that regional subtotals add up to the grand total.'),t('可添加到「自己写」的例子','Example for Write my own'))+
+          p(t('切换中英文时，内置提示词会一起切换，你自己写的文字保持原样。','Switching languages updates the built-in prompts and keeps your own wording intact.')))+
+        h('save',t('复制一次，或保存到项目里','Copy once or save for the project'),
+          p(t('手机上先点「查看提示词」。临时使用时，点「复制提示词」，粘贴到 Codex，再补上本次任务和要处理的文件。','On a phone, tap <b>Preview</b> first. For a one-off task, select <b>Copy prompt</b>, paste it into Codex and add your request and the files to work on.'))+
+          p(t('想长期使用，点「下载 AGENTS.md」。打开 Codex 里的项目文件夹，把文件放在最外层。有 README.md 的项目通常就放在它旁边。','For recurring tasks, choose <b>Download AGENTS.md</b>. Put the file at the top level of the project you open in Codex, usually next to README.md.'))+
+          note(t('<b>已经有 AGENTS.md？</b> 先备份原文件，比较两份内容。只合并需要的条目，保留项目原有约定。','<b>Already have AGENTS.md?</b> Back it up and compare the two files. Merge the lines you need and keep existing project guidance.')))+
+        h('edit',t('以后怎么改 AGENTS.md？','Edit existing instructions'),
+          p(t('<b>只改一两句</b>　用记事本或 VS Code 打开项目里的 AGENTS.md，直接改写对应的句子。比如把「检查表格」改成上面的核对要求，删掉互相矛盾的旧句。','<b>For a small change</b>, open AGENTS.md in a text editor. Replace a vague line such as “Check the spreadsheet” with the specific checks above. Remove any conflicting instructions.'))+
+          p(t('<b>重新搭配</b>　在生成器里点「更多操作」→「导入已有文件」。选择文件或粘贴内容，点「导入」。在「已选」里调整识别出的条目，其余文字可在「自己写」中修改。文件在本机读取，下载后核对内容再替换。','<b>To rebuild a prompt</b>, choose <b>More options</b> → <b>Import a file</b>. Choose a file or paste its contents, then select <b>Import</b>. Adjust recognized items under <b>Picked</b> and edit other text under <b>Write my own</b>. The file is read locally. Compare the download with the original before replacing it.'))+
+          p(t('用 UTF-8 保存，文件名保持 <code>AGENTS.md</code>，检查末尾有没有多出 <code>.txt</code>。在同一项目里新开对话，试着问「做月报时，你会怎么处理重复订单？」','Save as UTF-8 with the exact name <code>AGENTS.md</code>. Check for an extra <code>.txt</code> extension. Start a new conversation in the same project and ask, “How will you handle duplicate orders in the monthly report?”'))+
+          p('<a href="'+link('agents')+'">'+t('修改后没生效？检查文件位置和优先级','Changes missing? Check file locations and precedence')+' →</a>'))+
+        h('split',t('多个项目怎么共用偏好？','Share preferences across projects'),
+          p(t('在「更多操作」中选「分成两份文件」。把语言、回复习惯等通用偏好合并到个人主目录的 <code>~/.codex/AGENTS.md</code>。如果设置了 <code>CODEX_HOME</code>，就用该目录下的 AGENTS.md。','Choose <b>More options</b> → <b>Split into two files</b>. Merge shared preferences, such as response language, into <code>~/.codex/AGENTS.md</code>. If you set <code>CODEX_HOME</code>, use AGENTS.md in that directory.'))+
+          p(t('月报去重方式、交付文件名等只适用于当前项目的要求，留在项目文件夹的 AGENTS.md 里。','Keep requirements specific to the project, such as how to count orders or name reports, in the project’s AGENTS.md.')));
+    },
     prices(){
       const map=snap?button(tool('global'),t('打开全球比价地图','Open the world price map'))+
         p(t('地图覆盖 '+P.codes.length+' 个地区，可切换五档套餐、人民币与美元，筛选后可导出 CSV。网页报价日期为 '+snap.date+'。','Switch between five plans and CNY or USD across '+P.codes.length+' regions, then export a filtered CSV. Web prices are from '+snap.date+'.')):'';
