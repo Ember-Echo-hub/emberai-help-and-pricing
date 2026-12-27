@@ -2,6 +2,8 @@
 
 [![打开 EmberAI 万事屋网站 · Open website](./assets/visit.svg)](https://ember-echo-hub.github.io/emberai-help-and-pricing/)
 
+**[Codex 重连 1/5 → 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/)** · **[正在重新连接到这台电脑](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/)** · **[Codex 降智自测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/)**
+
 **[打开网站 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/)** · **[问题排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · **[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · **[提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents)** · [使用指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/)
 
 **[English README](./README.en.md)** · [English help](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help) · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) · [Guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
@@ -10,9 +12,13 @@
 
 <!-- /SITE LAUNCH -->
 
-# EmberAI 万事屋｜问题排查、全球比价与提示词生成器
+# EmberAI 万事屋｜Codex 重连排查、降智自测与 ChatGPT 全球比价
 
-查 ChatGPT Plus 各地价格，解决 Codex 重连到 5/5、付款后还是免费版等常见问题，也可以给 Codex 写一份自己的工作约定。
+**Codex 一直重连？** 先看消息能不能发出去。发送键变灰，先对照普通聊天和本机任务。发出后从 `Reconnecting 1/5` 重试到 `5/5`，看最后一行是 401、模型满载，还是连接中断。已开始执行的任务，先核对进度再重试。
+
+**感觉 Codex 降智、偷懒或不按指令？** 复制一道固定题，粘贴回答，在本地核对六项要求。再追问一次，检查它能否保留原规则。可在浏览器里保存分数、比较新旧对话，不保存回答，也不需要 API Key。分数只反映这道题的表现。
+
+**English** · Diagnose Codex reconnect loops and test skipped steps or ignored instructions. Follow the [English guide](./README.en.md) for a two-turn check with local scoring.
 
 <!-- SCOPE -->
 
@@ -58,8 +64,9 @@
 | [网页、iPhone 和安卓怎么选？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/plans/web-vs-app/) | [Web, iPhone or Android?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/plans/web-vs-app/) |
 | [付款未获批准或银行卡被拒](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/billing/payment-not-approved/) | [Payment not approved or card declined](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/billing/payment-not-approved/) |
 | [扣款了还是免费版](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/billing/charged-still-free/) | [Charged but still on Free](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/billing/charged-still-free/) |
+| [Codex 降智自测与排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/) | [Codex quality check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/) |
 | [提示词生成器与 AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/agents-md-generator/) | [Codex prompt builder and AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/) |
-| [Windows 反复重连 1/5 到 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/) | [Reconnecting 1/5 to 5/5 on Windows](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/) |
+| [Codex 反复重连 1/5 到 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/) | [Codex Reconnecting 1/5 to 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/) |
 | [看得到历史，启动新任务却失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/invalid-transport/) | [Invalid transport in mcp_servers.codex_app](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/invalid-transport/) |
 | [正在重新连接到这台电脑](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/) | [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) |
 | [所选模型已满，换模型仍失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/selected-model-at-capacity/) | [Selected model is at capacity](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/selected-model-at-capacity/) |

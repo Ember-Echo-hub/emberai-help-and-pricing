@@ -405,7 +405,7 @@
   "issues": [
     {
       "id": "reconnect",
-      "title": "首次发消息时反复重连",
+      "title": "Codex 反复重连，卡在 1/5 到 5/5",
       "products": [
         "Codex"
       ],
@@ -488,10 +488,24 @@
         "正在重新链接",
         "总是重新连接",
         "重新连接五次",
-        "正在重新连接5次"
+        "正在重新连接5次",
+        "重连修复",
+        "来回重连",
+        "重连循环",
+        "每次都重连",
+        "每次都要重连",
+        "一直在重试",
+        "一直断线",
+        "断线重试",
+        "反复断开连接",
+        "10053",
+        "10054",
+        "ECONNRESET",
+        "连接被重置",
+        "流式连接断开"
       ],
-      "lead": "第一条消息发不出去，Codex 在自动重试，常见原因是没用上电脑的代理，或网络拦住了聊天连接。",
-      "warning": "没用系统代理就选「没用系统代理」，不用改配置。",
+      "lead": "先看消息能否发出，再看重试结束时的最后一行。只有第一条慢、每次都失败和回答中断，需要分开排查。",
+      "warning": "先保存未发送的文字。仅在 Windows 确实使用系统代理、当前版本支持对应选项时，才考虑修改配置。",
       "refs": [
         "proxy",
         "proxyEnv",
@@ -511,7 +525,7 @@
           "steps": [
             [
               "用记事本打开配置",
-              "按 Win + R 打开「运行」，粘贴 %USERPROFILE%\\.codex 后按回车。复制一份 config.toml 作备份，右键原文件 → 打开方式 → 记事本。"
+              "先确认使用 Windows 系统代理。安装了 CLI 时可用 codex features list 核对该 CLI 的开关，桌面端可能使用另一版本。若不能确认支持，先选「没用系统代理」做对照。确认后按 Win + R 打开 %USERPROFILE%\\.codex（自定义过 CODEX_HOME 则用实际目录），备份 config.toml，再用记事本打开。"
             ],
             [
               "找到 [features]",
@@ -594,7 +608,23 @@
             "401 unauthorized",
             "401 未登录",
             "unauthorized",
-            "五次后还失败"
+            "五次后还失败",
+            "重试耗尽",
+            "5/5仍然失败",
+            "5/5没有回复",
+            "每次都失败",
+            "10053",
+            "10054",
+            "连接被重置",
+            "每条都失败",
+            "每次都卡在5/5",
+            "卡在5/5",
+            "5/5后失败",
+            "每次发消息都重连",
+            "每次都要重连",
+            "5次还不行",
+            "重连后没反应",
+            "重试五次后仍失败"
           ],
           "refs": [
             "busy",
@@ -624,7 +654,8 @@
           ]
         }
       ],
-      "task": "找最近一次首条请求从 WebSocket 握手到 HTTP 回退的时间线，分清代理端口失效、配置未加载、网关中断和服务返回错误。先核对当前客户端的配置目录、启动方式、实际代理来源和可用开关。只对匹配的情况动手，保留已有配置和其他应用的网络设置。"
+      "task": "找最近一次首条请求从 WebSocket 握手到 HTTP 回退的时间线，分清代理端口失效、配置未加载、网关中断和服务返回错误。先核对当前客户端的配置目录、启动方式、实际代理来源和可用开关。只对匹配的情况动手，保留已有配置和其他应用的网络设置。",
+      "reviewed": "2026-12-27"
     },
     {
       "id": "capacity",
@@ -805,13 +836,13 @@
     },
     {
       "id": "codex-quality",
-      "title": "Codex “降智”或显示 5.6 Luna",
+      "title": "Codex 降智？漏步骤、不听指令",
       "products": [
         "Codex"
       ],
       "icon": "layers",
-      "error": "GPT-5.6 Luna · 0.180.0-alpha",
-      "short": "GPT-5.6 Luna · CLI 0.177.4",
+      "error": "Codex · Instruction following & response quality",
+      "short": "回答质量下降 · 对照自测",
       "aliases": [
         "降智",
         "变笨",
@@ -846,10 +877,69 @@
         "防打断",
         "减少进度消息",
         "恢复新版",
-        "高推理"
+        "高推理",
+        "降质",
+        "降智检测",
+        "降智测试",
+        "自测降智",
+        "变笨了",
+        "变傻",
+        "变蠢",
+        "越来越笨",
+        "越用越笨",
+        "偷懒",
+        "变懒",
+        "不听指令",
+        "不听话",
+        "不按指令",
+        "不遵守指令",
+        "不遵循指令",
+        "不按要求",
+        "忽略指令",
+        "忽略要求",
+        "漏指令",
+        "漏掉步骤",
+        "跳过测试",
+        "没有跑测试",
+        "说改了实际没改",
+        "假装完成",
+        "虚假完成",
+        "任务跑偏",
+        "越改越偏",
+        "质量变差",
+        "质量下降",
+        "能力下降",
+        "回答变差",
+        "回答变短",
+        "推理变差",
+        "推理能力下降",
+        "不思考",
+        "不干活",
+        "不执行任务",
+        "只说不做",
+        "失焦",
+        "忘记要求",
+        "忘记指令",
+        "智力下降",
+        "执行力下降",
+        "答非所问",
+        "不执行指令",
+        "降智自测",
+        "降智排查",
+        "降质检测",
+        "质量检测",
+        "指令遵循",
+        "不按我的要求",
+        "不听我的指令",
+        "越来越傻",
+        "敷衍了事",
+        "不再听话",
+        "漏掉要求",
+        "敷衍我",
+        "说完成了但没改"
       ],
-      "lead": "如果更新后常漏步骤，或新对话显示了没选过的 GPT-5.6 Luna，先查实际选中的模型和推理强度。",
-      "warning": "有用户反馈回退后当次表现改善，长期效果未知。回退客户端不能指定服务器怎么分配模型。",
+      "lead": "先在相同模型、推理强度和工作区里做两次对照。记下漏掉的要求，再比较新旧对话或不同版本。",
+      "warning": "一次答错、回复变短或出现陌生的模型名，都不足以证明后台切换了模型。先自测，无需回退版本。",
       "task": "先核对实际使用的程序和配置，不改账号，不打断正在运行的任务。",
       "question": "你想先做哪一步？",
       "plans": [
@@ -990,7 +1080,7 @@
         "agents",
         "config"
       ],
-      "reviewed": "2026-12-26"
+      "reviewed": "2026-12-27"
     },
     {
       "id": "codex-official",
@@ -6028,7 +6118,7 @@
   },
   "english": {
     "reconnect": {
-      "title": "Codex reconnects five times on the first message",
+      "title": "Codex keeps reconnecting from 1/5 to 5/5",
       "aliases": [
         "first message",
         "keeps reconnecting",
@@ -6046,9 +6136,15 @@
         "stuck reconnecting",
         "reconnects five times",
         "waiting for network",
-        "reconnecting on first prompt"
+        "reconnecting on first prompt",
+        "reconnect loop",
+        "keeps reconnecting",
+        "stuck reconnecting",
+        "reconnect fix",
+        "reconnecting on every prompt",
+        "connection reset by peer"
       ],
-      "lead": "Codex keeps retrying your first message. It may be missing the proxy your computer uses, or the network may be cutting off the connection.",
+      "lead": "Check whether you can send, then read the final error. A slow first reply, repeated failures and an interrupted stream need different checks.",
       "task": "Trace the most recent first request from the WebSocket handshake to the HTTP fallback. Check which client, configuration directory, startup method, proxy source and feature flags are in use. Distinguish an inactive port from an ignored setting, a gateway interruption or a server error. Fix only the confirmed cause and preserve existing settings for other apps.",
       "plans": [
         {
@@ -6056,7 +6152,7 @@
           "steps": [
             [
               "Open the settings file",
-              "Press Win + R to open Run. Paste %USERPROFILE%\\.codex and press Enter. Make a backup copy of config.toml. Right-click the original and choose Open with → Notepad."
+              "Confirm you use a Windows system proxy. If installed, codex features list checks that CLI only. The desktop build may differ. If unsure, compare networks under “No system proxy” first. Press Win + R and open %USERPROFILE%\\.codex or your custom CODEX_HOME. Back up config.toml and open it with Notepad."
             ],
             [
               "Find [features]",
@@ -6147,11 +6243,18 @@
             "after five retries",
             "after 5 attempts",
             "10061",
-            "all retries failed"
+            "all retries failed",
+            "no reply after 5/5",
+            "every message fails",
+            "retries exhausted",
+            "connection reset by peer",
+            "stuck at 5/5",
+            "stuck on 5/5",
+            "every prompt fails"
           ]
         }
       ],
-      "warning": "If you don’t use a system proxy, choose “No system proxy” and skip the configuration changes.",
+      "warning": "Save unsent text first. Only consider changing proxy settings if you use a Windows system proxy and your version supports the options.",
       "question": "What’s your setup?"
     },
     "capacity": {
@@ -6266,7 +6369,7 @@
       "question": "How would you like to continue?"
     },
     "codex-quality": {
-      "title": "Codex misses steps after an update or shows GPT-5.6 Luna",
+      "title": "Codex quality drop or ignored instructions",
       "aliases": [
         "5.6 luna",
         "gpt-5.6-luna",
@@ -6296,10 +6399,30 @@
         "runtimeSource=override",
         "chatgpt.cliExecutable",
         "model_reasoning_effort",
-        "fewer updates"
+        "fewer updates",
+        "quality drop",
+        "quality degradation",
+        "quality test",
+        "quality check",
+        "getting worse",
+        "got worse",
+        "is lazy",
+        "getting lazy",
+        "ignoring instructions",
+        "ignores instructions",
+        "not following instructions",
+        "skips steps",
+        "skips tests",
+        "skipped tests",
+        "forgets instructions",
+        "lost the goal",
+        "loses focus",
+        "gets dumber",
+        "seems dumber",
+        "reasoning regression"
       ],
-      "lead": "If Codex starts skipping steps or a new chat shows GPT-5.6 Luna unexpectedly, check the selected model and reasoning effort first.",
-      "warning": "One user reported an immediate improvement after a rollback. We don’t know if it lasted. Changing the local client can’t force a server-side route.",
+      "lead": "Compare two runs with the same model, effort and workspace. Record missed requirements before comparing chats or versions.",
+      "warning": "A single mistake, shorter reply or unfamiliar label cannot establish a server-side model switch. Test before changing versions.",
       "task": "Check which program and settings are actually in use. Leave my account and running tasks alone.",
       "question": "What would you like to do?",
       "plans": [
@@ -6418,7 +6541,8 @@
             "If only VS Code fails, press Ctrl + Shift + P to open the Command Palette. Select Preferences: Open User Settings (JSON). Restore chatgpt.cliExecutable from the backup, save and reopen VS Code."
           ]
         }
-      ]
+      ],
+      "short": "Skipped steps · Local quality check"
     },
     "codex-official": {
       "title": "Switch Codex from a relay back to ChatGPT sign-in",

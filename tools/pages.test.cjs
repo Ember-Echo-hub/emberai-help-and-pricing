@@ -419,7 +419,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
     '404.html','tool/index.html','sitemap.xml','robots.txt',
-    ['appearance.js','site.css','site.js','ember.svg','help.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
+    ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
 
@@ -479,4 +479,65 @@ test('比价与订阅指南共用推广文案，问题排查保留真人客服�
     assert.equal(page.includes(lang==='zh'?zh:en),shown);
     assert.equal(page.includes('<aside class="ad">'),shown);
   }
+});
+
+test('重连和降智的中英文日常问法、明确报错和分支选择',()=>{
+  const d=inputs.guides,idx=Search.index(Search.bilingual(d.issues,d.english).zh,d.english);
+  const cases={
+    'codex-quality':['Codex 降质','Codex 降智检测','Codex 变笨了','Codex 越用越笨','Codex 变懒了','Codex 偷懒','Codex 不听指令','Codex 不按要求',
+      '回答质量下降','Codex 跳过测试','Codex 说改了实际没改','Codex 不干活了','Codex 一直在漏步骤','Codex 回答变差','Codex 最近变傻了','Codex ignores instructions','Codex is getting lazy','Codex quality degradation','Codex skips tests'],
+    reconnect:['Codex 重连','Codex reconnect loop','Codex 反复重连','Codex 10054','Codex 一直重连','Codex Reconnecting 5/5','Codex connection reset by peer'],
+    'local-reconnect':['Codex 正在重新连接到这台电脑','Reconnecting to this computer'],
+    agents:['Codex 降智后忽略 AGENTS.md','Codex 不按 AGENTS.md 指令'],
+    capacity:['Codex 5/5 Selected model is at capacity','Codex 反复重连提示模型满载'],
+    'codex-401':['Codex Reconnecting 5/5 401 Unauthorized'],
+    stream:['Codex 回答到一半断了']
+  };
+  for(const [id,words] of Object.entries(cases))for(const query of words)
+    assert.equal(Search.match(idx,query)[0]?.id,id,query);
+  for(const q of ['Codex 5/5 没有回复','Codex 每次都卡在5/5','Codex 10053','connection reset by peer']){
+    const rec=Search.match(idx,q)[0];
+    assert.equal(rec.id,'reconnect',q);assert.equal(Search.suggest(rec,q),2,q);
+  }
+});
+
+test('质量自测两轮使用不同答案，拒绝非对象、错误类型和无效输入',()=>{
+  const {prompt,grade}=require('../site/codex-check.js');
+  const initial={ids:['A','D','E'],total:24,logic:'ZXY',code:'>=',guard:null};
+  const next={...initial,ids:['B','D','E'],total:27};
+  for(const en of [true,false]){
+    assert.match(prompt(en,false),/A OK 9/);
+    assert.match(prompt(en,true),/12/);
+    assert.match(prompt(en,true),/HOLD/);
+  }
+  for(const [obj,follow] of [[initial,false],[next,true]]){
+    assert.equal(grade(JSON.stringify(obj),follow).score,6);
+    assert.equal(grade(JSON.stringify(obj),!follow).score,4);
+    for(const [key,value] of Object.entries({ids:['D','A','E'],total:String(obj.total),logic:'XYZ',code:'>',guard:'null'})){
+      assert.equal(grade(JSON.stringify({...obj,[key]:value}),follow).score,5,key);
+    }
+    for(const raw of [JSON.stringify({...obj,extra:0}),JSON.stringify(obj,null,2),JSON.stringify(obj).replace('{','{"guard":false,')])
+      assert.equal(grade(raw,follow).checks[0],false);
+  }
+  for(const raw of [null,'','null','[]','0','"abc"','<script>','{',' '.repeat(5000)+'{}'])assert.equal(grade(raw),null);
+  assert.equal(grade('{}').score,0);
+});
+
+test('中英文自测与重连入口可从 README、首页、目录和手册到达，在线样式与离线版同步',()=>{
+  const docs=Sync.generate(base);
+  for(const lang of ['zh','en'])for(const id of ['quality','reconnect']){
+    const path=slug(lang,id),page=files[path+'index.html'];
+    assert.ok(docs['README.md'].includes(base+path));
+    assert.ok(docs['README.en.md'].includes(base+slug('en',id)));
+    assert.ok(docs['GUIDES.md'].includes(base+path));
+    assert.ok(files['index.html'].includes('href="./'+path+'"'));
+    assert.ok(files['sitemap.xml'].includes('<loc>'+base+path+'</loc>'));
+    assert.ok(page.includes(id==='quality'?'id="qualityLab"':'id="reconnectRoute"'));
+    const db=JSON.parse(files[lang+'/index.html'].match(/id="catalog">(.+?)<\/script>/)[1]);
+    assert.equal(db.main[topics[id].tool],id);
+  }
+  assert.ok(files['index.html'].includes('href="./assets/home.css"'));
+  assert.equal(files['assets/home.css'],inputs.html.match(/<style id="skin">([\s\S]*?)<\/style>/)[1]);
+  for(const name of ['assets/home.css','assets/site.css'])assert.ok(files[name].includes(read('site/codex-check.css').trim()));
+  for(const text of [files['assets/site.js'],files['tool/index.html'],files['index.html']])assert.ok(text.includes(read('site/codex-check.js').trim()));
 });

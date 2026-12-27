@@ -16,7 +16,7 @@ const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const {defaultSite,siteURL}=require('./site-url.cjs');
 const {save}=require('./site-output.cjs');
 const keys=Object.keys(topics);
-const featured=['prices','plans','payment','paid','reconnect','prompts','computer','capacity','download'];
+const featured=['reconnect','quality','computer','capacity','prompts','prices','plans','payment','paid'];
 const otherGuides=keys.filter(k=>!featured.includes(k));
 const guideByIssue=Object.fromEntries(keys.filter(k=>topics[k].tool).flatMap(k=>[topics[k].tool,...(topics[k].also||[])].map(id=>[id,k])));
 // 同一篇指南可能解释多种付款提示。保留原有的已付费订阅入口。
@@ -86,7 +86,10 @@ function renderHome({html,local,snap,atlasHash},metadata){
   if(atlasHash)page=page.replace("connect-src 'none'", "connect-src 'self'")
     .replace('id="geometry" type="application/json"','id="geometry" type="application/json" data-integrity="'+atlasHash+'"');
   if(!local){
-    page=page.replace('img-src data:;', "img-src 'self' data:;")
+    // The offline file keeps its inline skin. The public site can cache it across visits.
+    page=page.replace(/<style id="skin">[\s\S]*?<\/style>/,'<link id="skin" rel="stylesheet" href="./assets/home.css">')
+      .replace("style-src 'unsafe-inline';","style-src 'self' 'unsafe-inline';")
+      .replace('img-src data:;', "img-src 'self' data:;")
       .replace(/<div class="landscape (skyline|valley)"[^>]*>[\s\S]*?<\/div>/g,(block,part)=>
         block.replace(/(<img class="(day|night)Art"[^>]*?) src="data:image\/webp;base64,[^"]+"/g,
           (_,img,mode)=>img+' loading="lazy" src="./assets/'+(part==='valley'?'valley-':'')+mode+'.webp"'));
@@ -106,9 +109,9 @@ function renderPage(ctx,locale,id){
   const topicsHere=lib[locale||'zh'],items=new Map(topicsHere.map(i=>[i.id,i]));
   const entry=topics[id],canon=base+here;
   const homeTitle=t('ChatGPT 与 Codex 使用指南、AGENTS.md 和常见报错','ChatGPT and Codex Guides, AGENTS.md and Troubleshooting');
-  const title=isRoot?'ChatGPT 与 Codex 排障、全球比价和提示词生成器 | EmberAI 万事屋':(entry?tr(entry.title):homeTitle)+' | '+brand;
+  const title=isRoot?'Codex 重连排查、降智自测与 ChatGPT 全球比价 | EmberAI 万事屋':(entry?tr(entry.title):homeTitle)+' | '+brand;
   const mapDescription=snap&&id==='prices'?t('用全球比价地图查看 ChatGPT Plus 各国网页月价，按人民币或美元比较未税报价，区分估算价与 App Store 标价，可导出 CSV。','Explore the ChatGPT Plus world price map. Compare monthly web prices in USD or CNY, check tax estimates and App Store listings, and export a CSV.'):'';
-  const desc=mapDescription||(isRoot?'搜索 ChatGPT 与 Codex 报错，比较全球订阅价格，按职业生成提示词或自定义 AGENTS.md。Troubleshoot ChatGPT, compare prices and build Codex prompts.':entry?tr(entry.desc):t('查找 ChatGPT 订阅价格与付款渠道，排查扣款、登录和 Codex 重连问题，学习如何生成、保存和修改 AGENTS.md。','Compare ChatGPT prices and billing options, troubleshoot sign-in and Codex reconnect loops, or learn how to create and edit AGENTS.md.'));
+  const desc=mapDescription||(isRoot?'排查 Codex 重连 1/5 到 5/5、降智和不按指令，在线自测回答质量，比较 ChatGPT 全球订阅价格，生成 AGENTS.md。Codex reconnect and quality checks, pricing and prompts.':entry?tr(entry.desc):t('查找 ChatGPT 订阅价格与付款渠道，排查扣款、登录和 Codex 重连问题，学习如何生成、保存和修改 AGENTS.md。','Compare ChatGPT prices and billing options, troubleshoot sign-in and Codex reconnect loops, or learn how to create and edit AGENTS.md.'));
   const modified=[entry?.review||review,...(!id||id==='prices'?[listings.reviewed,snap?.date||'']:[])].sort().at(-1);
   const alts=Object.entries(languages).map(([lang,tag])=>[tag,base+slug(lang,id)]);
   alts.push(['x-default',id?base+slug('en',id):base]);
@@ -271,11 +274,12 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['404.html']='<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>404 | EmberAI 万事屋</title><style>body{margin:16vh auto;padding:24px;max-width:560px;font:17px/1.7 system-ui;color:#182724}a{color:#047655}</style><h1>404 · 找不到这个页面</h1><p lang="en">This guide could not be found.</p><a href="'+(local?'./index.html':base)+'">返回首页 / Home</a>　<a href="'+(local?'./zh/index.html':base+'zh/')+'">中文指南</a>　<a lang="en" href="'+(local?'./en/index.html':base+'en/')+'">English guides</a></html>\n';
   // 旧 /tool/ 书签和下载地址继续可用。这个副本不单独收录。
   files['tool/index.html']=ctx.html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="robots" content="noindex,follow"><meta name="ember-guides" content="'+(local?'local':'site')+'">');
+  if(!local)files['assets/home.css']=ctx.html.match(/<style id="skin">([\s\S]*?)<\/style>/)[1];
   files['assets/site.css']=ctx.shared.css;
   files['assets/appearance.js']=ctx.shared.theme;
   // 搜索模块与站点脚本各自保留授权，合并后仍标明源码边界。
   files['assets/site.js']='/* BEGIN GUIDE SEARCH */\n'+read('tools/guide-search.cjs')+
-    '\n/* END GUIDE SEARCH */\n'+read('site/site.js');
+    '\n/* END GUIDE SEARCH */\n'+read('site/codex-check.js')+'\n'+read('site/site.js');
   files['assets/ember.svg']=ctx.logo;
   for(const img of ['help','prompts','prompts-en']){
     const name='assets/'+img+'.png';

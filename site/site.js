@@ -2,6 +2,9 @@
 (()=>{
   const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
   const en=document.documentElement.lang==='en', t=(zh,english)=>en?english:zh;
+  const lab=$('#qualityLab'),route=$('#reconnectRoute');
+  if(lab)CodexCheck.mount(lab,en);
+  if(route)CodexCheck.route(route,en,(id,n)=>route.dataset.help+'/'+id+(n?'/'+(n+1):''));
   // 保留浏览器原生的同题链接和下载。手动换语言时记住选择，并尽量留在同一节。
   const lang=$('#languageSwitch'),info=$('#info');
   const updateLink=()=>{

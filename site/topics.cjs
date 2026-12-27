@@ -39,6 +39,15 @@ const topics={
   keywords:'没开通 订阅未生效 恢复购买 扣款没到账 free paid but still free plus not showing in app restore purchases 重复扣款 charged twice duplicate charge',
   refs:['plus','paid','invoices','overlap','refund','support']
  },
+ quality:{
+  path:'codex/quality-check',icon:'code',tool:'codex-quality',review:checked,tip:true,related:['agents','reconnect','prompts'],
+  title:['Codex 降智了？回答质量下降、漏步骤和不听指令怎么自测','Codex Quality Drop? Test Skipped Steps and Ignored Instructions'],
+  short:['Codex 降智自测与排查','Codex quality check'],
+  hint:['复制测试题，核对六项要求并对比新旧对话','Check six requirements and compare new and existing chats.'],
+  desc:['Codex 变笨了、偷懒、不按指令或越改越偏？用两轮固定题在浏览器本地评分，逐项检查遗漏，对照推理强度、工作区和 AGENTS.md。','Does Codex seem worse, skip tests or ignore instructions? Compare two turns across chats, score six checks locally and inspect effort and AGENTS.md settings.'],
+  lead:['先确认回答完整，再用相同条件复测。工具会逐项列出错误，只在浏览器内核对答案，不需要 API Key。','Start with complete replies and repeat under the same conditions. Check missed requirements in your browser without an API key.'],
+  refs:['agents','config','effort','model','status']
+ },
  prompts:{
   path:'codex/agents-md-generator',icon:'code',review:'2026-12-27',related:['agents','workCli','mcp'],
   title:['怎么用提示词生成器写好 AGENTS.md？','How to Create and Edit AGENTS.md with the Codex Prompt Builder'],
@@ -49,9 +58,9 @@ const topics={
   refs:['agents']
  },
  reconnect:{
-  path:'codex/reconnecting-5-5',icon:'loop',tool:'reconnect',related:['computer','capacity','transport'],review:checked,tip:true,
-  title:['Codex 一直显示“正在重新连接”？Windows 重试到 5/5 怎么办','Codex Reconnecting 5/5 on Windows — First Message or Every Time?'],
-  short:['Windows 反复重连 1/5 到 5/5','Reconnecting 1/5 to 5/5 on Windows'],
+  path:'codex/reconnecting-5-5',icon:'loop',tool:'reconnect',related:['computer','quality','capacity','transport'],review:checked,tip:true,
+  title:['Codex 一直重连怎么办？Reconnecting 1/5 到 5/5 排查','Codex Reconnecting 5/5 on Windows — First Message or Every Time?'],
+  short:['Codex 反复重连 1/5 到 5/5','Codex Reconnecting 1/5 to 5/5'],
   desc:['Codex 在 Windows 上从 Reconnecting 1/5 重试到 5/5？按首条消息延迟、始终无回复或发送键变灰分开检查，附系统代理配置、撤销方法和复测步骤。','If Codex shows Reconnecting 1/5 through 5/5, check whether the first message recovers. Follow Windows proxy or network checks, undo changes and retest.'],
   lead:['消息发出后从 Reconnecting 1/5 数到 5/5，先看最后有没有收到回复。只有第一条慢、每次都失败，以及还没发送就卡住，排查方法各不相同。','If the counter goes from Reconnecting 1/5 to 5/5, check whether a reply eventually arrives. A slow first message, repeated failures and a disabled Send button need different checks.'],
   keywords:'重连五次 reconnecting 5/5 1/5 waiting for network connection Windows 系统代理 WebSocket HTTP',
@@ -68,6 +77,6 @@ const topics={
  },
  ...diagnostics
 };
-const refEnglish={plus:'ChatGPT Plus plan',currency:'Multi-currency billing',countries:'Supported regions',overlap:'Prevent duplicate billing',cancel:'Cancel a subscription',appleCancel:'Apple subscriptions',playCancel:'Google Play subscriptions',refund:'Refund requests',cards:'Declines and verification',paid:'Subscription access',support:'Contact support',invoices:'Find invoices',status:'Service status',net:'Network checks',reconnect:'Codex issue #24045',proxyFlags:'Feature definitions',featureList:'Check available CLI features',transportWindows:'Windows issue #40715',transportWSLExample:'WSL issue #40881',transportWSL:'Resume issue #40819',config:'Configuration basics'};
+const refEnglish={effort:'Reasoning effort settings',plus:'ChatGPT Plus plan',currency:'Multi-currency billing',countries:'Supported regions',overlap:'Prevent duplicate billing',cancel:'Cancel a subscription',appleCancel:'Apple subscriptions',playCancel:'Google Play subscriptions',refund:'Refund requests',cards:'Declines and verification',paid:'Subscription access',support:'Contact support',invoices:'Find invoices',status:'Service status',net:'Network checks',reconnect:'Codex issue #24045',proxyFlags:'Feature definitions',featureList:'Check available CLI features',transportWindows:'Windows issue #40715',transportWSLExample:'WSL issue #40881',transportWSL:'Resume issue #40819',config:'Configuration basics'};
 Object.assign(refEnglish,labels);
 module.exports={review,topics,refEnglish};

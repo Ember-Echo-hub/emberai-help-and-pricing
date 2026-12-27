@@ -23,7 +23,7 @@ const GuideSearch=(()=>{
         translated.push(plan);
       });
       zh.push({...item,plans});
-      en.push({...item,title:t.title,lead:t.lead,warning:t.warning,question:t.question,example:t.example,
+      en.push({...item,title:t.title,short:t.short||item.short,lead:t.lead,warning:t.warning,question:t.question,example:t.example,
         task:t.task,aliases:t.aliases,plans:translated});
     }
     return {zh,en};
@@ -124,7 +124,8 @@ const GuideSearch=(()=>{
         if(startProblem&&issue.id===(extension?'extension-crash':'startup'))score+=390;
         if(reconnecting&&issue.id==='reconnect'&&!/401|429|atcapacity/.test(q))score+=370;
       }
-      if(issue.id==='codex-quality'&&(/降智|变笨|56luna|runtimesourceoverride|codexrollback|downgradecodex/.test(q)||/(?:^|[^0-9])0\.(?:177\.4|180\.0-alpha)(?!\d)/i.test(raw)))score+=750;
+      if(issue.id==='agents'&&/agentsmd/.test(q)&&/忽略|没照做|不听|不按|不生效|不遵|ignor|notfollow/.test(q))score+=1000;
+      if(issue.id==='codex-quality'&&(/降智|降质|变笨|偷懒|不按指令|不听指令|质量下降|56luna|runtimesourceoverride|codexrollback|downgradecodex/.test(q)||/(?:^|[^0-9])0\.(?:177\.4|180\.0-alpha)(?!\d)/i.test(raw)))score+=750;
       if(issue.id==='work-cli'&&q.includes('codexclipath')&&!q.includes('invalidtransport'))score+=520;
       if(issue.id==='extension-crash'&&/3221225477|0xc0000005/.test(q))score+=520;
       if(issue.id==='api-quota'&&/(insufficientquota|spendlimitexceeded|creditbalanceexhausted|organizationusagelimitexceeded)/.test(q))score+=520;

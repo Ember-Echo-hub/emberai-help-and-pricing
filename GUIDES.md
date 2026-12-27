@@ -2,6 +2,8 @@
 
 **[打开在线排障 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · [English troubleshooting](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help) · [下载离线版](./index.html?raw=true)
 
+**[Codex 重连分诊](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/)** · **[Codex 降智自测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/)** · [Reconnect help](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/) · [Quality check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/)
+
 **[提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents)**　按职业推荐或自由搭配。点「使用与修改」查看文件放在哪里、怎样合并已有约定。[如何修改 AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/agents-md-generator/)
 
 **[Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents)**　Choose a role or build your own prompt. Select **Use & edit** to save or merge your instructions. [How to edit AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/)
@@ -14,9 +16,9 @@
 
 遇到退款、续费或账号问题？下方带「客服申诉」的条目有中英文模板。用自己的账号联系官方，别在公开留言中提供账单或个人资料。
 
-- [首次发消息时反复重连](#issue-reconnect) · Codex
+- [Codex 反复重连，卡在 1/5 到 5/5](#issue-reconnect) · Codex
 - [提示所选模型已满](#issue-capacity) · ChatGPT / Codex
-- [Codex “降智”或显示 5.6 Luna](#issue-codex-quality) · Codex
+- [Codex 降智？漏步骤、不听指令](#issue-codex-quality) · Codex
 - [Codex 用过中转站，怎么切回 ChatGPT 登录？](#issue-codex-official) · Codex
 - [回答到一半突然中断](#issue-stream) · ChatGPT / Codex
 - [提示已达到使用上限](#issue-usage) · ChatGPT / Codex
@@ -64,20 +66,22 @@
 
 <a id="issue-reconnect"></a>
 
-## 首次发消息时反复重连
+## Codex 反复重连，卡在 1/5 到 5/5
 
 > Reconnecting 1/5 … Reconnecting 5/5
 
-第一条消息发不出去，Codex 在自动重试，常见原因是没用上电脑的代理，或网络拦住了聊天连接。
+先看消息能否发出，再看重试结束时的最后一行。只有第一条慢、每次都失败和回答中断，需要分开排查。
 
-**注意**　没用系统代理就选「没用系统代理」，不用改配置。
+内容核对 · 2026-12-27
+
+**注意**　先保存未发送的文字。仅在 Windows 确实使用系统代理、当前版本支持对应选项时，才考虑修改配置。
 
 <details><summary>复制完整提示词 · 查代理、修复连接，再测两次</summary>
 
 优先发给本机 Codex。发不出消息时，把同一段发给 WorkBuddy。 复制整段到出问题的电脑上运行，按提示亲自完成登录。
 
 ~~~text
-请在这台电脑上帮我处理「首次发消息时反复重连 · Windows 系统代理」。
+请在这台电脑上帮我处理「Codex 反复重连，卡在 1/5 到 5/5 · Windows 系统代理」。
 问题线索　Reconnecting 1/5 … Reconnecting 5/5
 
 请先检查，按实际情况直接处理。遇到需要我操作的地方，告诉我点哪里、完成后怎么继续。
@@ -101,7 +105,7 @@
 
 ### Windows 系统代理
 
-1. **用记事本打开配置**　按 Win + R 打开「运行」，粘贴 `%USERPROFILE%\.codex` 后按回车。复制一份 config.toml 作备份，右键原文件 → 打开方式 → 记事本。
+1. **用记事本打开配置**　先确认使用 Windows 系统代理。安装了 CLI 时可用 codex features list 核对该 CLI 的开关，桌面端可能使用另一版本。若不能确认支持，先选「没用系统代理」做对照。确认后按 Win + R 打开 `%USERPROFILE%\.codex`（自定义过 CODEX_HOME 则用实际目录），备份 config.toml，再用记事本打开。
 2. **找到 [features]**　在记事本按 Ctrl + F 搜索 [features]。在它下面加入这两行，已有的只改成 true。没找到就先在文件末尾另起一行写 [features]。
 
    第一行让 Codex 读取 Windows 的代理设置，第二行允许它把系统代理当作备用。
@@ -258,23 +262,23 @@ if ($port -ge 1 -and $port -le 65535) {
 
 <a id="issue-codex-quality"></a>
 
-## Codex “降智”或显示 5.6 Luna
+## Codex 降智？漏步骤、不听指令
 
-> GPT-5.6 Luna · 0.180.0-alpha
+> Codex · Instruction following & response quality
 
-如果更新后常漏步骤，或新对话显示了没选过的 GPT-5.6 Luna，先查实际选中的模型和推理强度。
+先在相同模型、推理强度和工作区里做两次对照。记下漏掉的要求，再比较新旧对话或不同版本。
 
-内容核对 · 2026-12-26
+内容核对 · 2026-12-27
 
-**注意**　有用户反馈回退后当次表现改善，长期效果未知。回退客户端不能指定服务器怎么分配模型。
+**注意**　一次答错、回复变短或出现陌生的模型名，都不足以证明后台切换了模型。先自测，无需回退版本。
 
 <details><summary>复制完整提示词 · 一次检查版本、对比效果并准备还原</summary>
 
 优先发给本机 Codex。发不出消息时，把同一段发给 WorkBuddy。 复制整段到出问题的电脑上运行，按提示亲自完成登录。
 
 ~~~text
-请在这台电脑上帮我处理「Codex “降智”或显示 5.6 Luna · 先查模型」。
-问题线索　GPT-5.6 Luna · 0.180.0-alpha
+请在这台电脑上帮我处理「Codex 降智？漏步骤、不听指令 · 先查模型」。
+问题线索　Codex · Instruction following & response quality
 
 请先检查，按实际情况直接处理。遇到需要我操作的地方，告诉我点哪里、完成后怎么继续。
 仅处理我授权的范围。改设置前备份原值，不输出密钥或私人日志。安装、退出账号、对外发送、重启或中断任务前先问我。登录、验证和付款由我自己完成。

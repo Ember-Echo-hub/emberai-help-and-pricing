@@ -220,17 +220,21 @@ function replace(html,a,b,body){
 }
 function embed(html,data){
   const search=read('tools/guide-search.cjs').trim();
-  const page=replace(html,start,'</script>',dataForBrowser(data));
+  const skin=replace(html,'/* BEGIN codex checks */','/* END codex checks */','\n'+read('site/codex-check.css').trim()+'\n');
+  const app=replace(skin,'// BEGIN codex checks','// END codex checks','\n'+read('site/codex-check.js').trim()+'\n');
+  const page=replace(app,start,'</script>',dataForBrowser(data));
   return replace(page,'/* BEGIN GUIDE SEARCH */','/* END GUIDE SEARCH */','\n'+search+'\n');
 }
 function manual(data,base=require('./site-url.cjs').currentSite()){
   validate(data);
-  const prompts=require('../site/topics.cjs').topics.prompts.path+'/';
+  const {topics}=require('../site/topics.cjs');
+  const prompts=topics.prompts.path+'/';
   const anchor=i=>'issue-'+i.id;
   // 用行内代码保护 Windows 路径，避免 Markdown 把反斜杠当成转义符。
   const inline=text=>text.replace(/%[A-Z_]+%(?:\\[\w.-]+)+/g,'`$&`');
   const out=['# ChatGPT 与 Codex 问题排查','',
     '**[打开在线排障 ↗]('+base+'?lang=zh#help)** · [English troubleshooting]('+base+'?lang=en#help) · [下载离线版](./index.html?raw=true)','',
+    '**[Codex 重连分诊]('+base+'zh/'+topics.reconnect.path+'/)** · **[Codex 降智自测]('+base+'zh/'+topics.quality.path+'/)** · [Reconnect help]('+base+'en/'+topics.reconnect.path+'/) · [Quality check]('+base+'en/'+topics.quality.path+'/)','',
     '**[提示词生成器]('+base+'?lang=zh#agents)**　按职业推荐或自由搭配。点「使用与修改」查看文件放在哪里、怎样合并已有约定。[如何修改 AGENTS.md]('+base+'zh/'+prompts+')','',
     '**[Prompt builder]('+base+'?lang=en#agents)**　Choose a role or build your own prompt. Select **Use & edit** to save or merge your instructions. [How to edit AGENTS.md]('+base+'en/'+prompts+')','',
     '在万事屋的搜索框里粘贴报错，就能查找对应步骤。在这份文字版里按 Ctrl + F（Mac 用 ⌘ + F）打开搜索框，粘贴错误原文查找。','',

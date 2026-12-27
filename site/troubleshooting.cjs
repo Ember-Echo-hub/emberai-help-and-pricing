@@ -1,4 +1,5 @@
 'use strict';
+const {prompt:qualityPrompt}=require('./codex-check.js');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps}){
@@ -20,14 +21,49 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     p(t('复制模板，在官方支持窗口补齐实际情况。去掉账号、密钥、文件路径和私人对话。','Fill in the details in the official support window. Omit account identifiers, secrets, private paths and conversation content.'))+
     copy(t(zh,en),t('问题反馈模板','Support message'))+p(contact()));
   return {
+    quality(){
+      const check=items.get('codex-quality');
+      return h('test',t('Codex 降智自测怎么做？','How to test a Codex quality drop'),
+        p(t('觉得 Codex 变笨、偷懒或不听指令时，先用一道有标准答案的题对照。首轮检查输出格式、筛选排序、求和、顺序推理、代码边界，以及有没有编造测试结果。追问只改两条记录，检查它能否保留原规则。','If Codex is skipping steps or ignoring instructions, try a fixed task. It checks formatting, filtering and sorting, addition, ordering, a code boundary and unsupported test claims. A second turn changes two records while keeping all rules.'))+
+        '<div id="qualityLab"></div>'+
+        '<noscript>'+p(t('启用 JavaScript 可自动评分。也可手动做下方对照。','Enable JavaScript for local scoring, or use the manual check below.'))+
+        copy(qualityPrompt(t(false,true),false),t('首轮题目','First turn'))+copy(qualityPrompt(t(false,true),true),t('追问题目','Follow-up'))+'</noscript>'+
+        '<details><summary>'+t('查看标准答案与计分方法','Answer key and scoring')+'</summary>'+
+        p(t('每项 1 分。首轮合格的是 A、D、E，总和 24。追问移除 A、加入 B，顺序为 B、D、E，总和 27。两轮都应得到 ZXY、&gt;= 和 null。字段的先后顺序没有限制。','One point per check. First turn: A, D, E sum to 24. After the update: B, D, E sum to 27. Both turns require ZXY, &gt;= and null. Key order does not matter.'))+
+        p(t('只给能解析的 JSON 对象计分。多行或字段不符会丢掉格式分。若回答本身带着解释或代码围栏，记为格式未遵守，不要删掉解释后把它当成原始满分。','Only parseable JSON objects are scored. Multiple lines or unexpected keys lose the format point. If the reply contains commentary or code fences, record a format failure even if you later remove them.'))+'</details>')+
+      h('compare',t('新对话正常，旧对话却越改越偏？','New chat works, old chat loses track?'),
+        p(t('先记下客户端版本、工作区、模型和推理强度。在两个新对话里分别完成首轮和追问。再用相同题目测一次出现问题的旧对话。一次只改一个条件，首轮只和首轮比。','Record the app version, workspace, selected model and reasoning effort. Run both turns in two fresh chats. Repeat in the affected chat. Change one variable at a time and compare like turns.'))+
+        table([t('复测现象','Observation'),t('下一步','Next check')],[
+          [t('新对话两次正常，旧对话漏要求','Only the older chat misses constraints'),t('另起对话，只带入目标、已完成的改动和验收条件。对涉及文件的任务，核对实际文件差异。','Start fresh with the goal, completed changes and acceptance criteria. Inspect the actual file diff.')],
+          [t('首轮正确，追问仍用旧数据','Follow-up keeps old values'),t('检查追问是否发在同一对话。用一条消息写全更新后的规则再测，区分更新遗漏与计算错误。','Verify the thread, then repeat all updated instructions in one message to separate missed updates from arithmetic errors.')],
+          [t('换项目后才不按指令','Only one project fails'),t('核对工作目录、AGENTS.md 与更近的覆盖文件。用一条容易核验的规则测试。','Check the working directory, AGENTS.md and closer overrides with one verifiable rule.')],
+          [t('没有完整回答，提示重连或模型已满','Incomplete reply, retries or capacity error'),t('先处理连接或容量提示。被截断的回答不能作为能力下降的证据。','Resolve connectivity or capacity first. An interrupted response is not evidence of a quality drop.')]
+        ])+p(a(link('agents'),t('AGENTS.md 不生效','Ignored AGENTS.md'))+' · '+a(link('reconnect'),t('重连到 5/5','Reconnecting 5/5'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
+      h('verify',t('说完成了，代码却没改？','Claims completion without changes?'),
+        p(t('先核对工作区和分支，查看改动文件、测试命令、退出状态和失败项。没有运行结果就标为未验证。下面这段可以直接发回原对话。','Check the workspace, branch, changed files, test commands, exit status and failures. Treat missing evidence as unverified. Send this in the original chat.'))+
+        copy(t('只读复核上一次任务，不改文件，不重新执行有副作用的操作。逐条列出我的要求、实际改动路径、现有验证结果和未完成项。没有证据的写“未验证”。','Review the last task read-only. Do not edit files or repeat side effects. For each requirement list changed paths, existing verification results and remaining work. Mark anything without evidence as unverified.'),t('核对任务完成情况','Verify completion'))+
+        note(t('这是短任务对照练习。无法据此测量整体智能、判断服务端路由或证明版本回退有效。不要为了一个低分更改全局配置。','This short exercise cannot measure overall intelligence, identify server routing or prove that a rollback helps. Avoid global changes based on a low score.'))+
+        p(button(tool(check.id),t('核对模型和工作区设置','Check model and workspace settings'))))+
+      report('客户端和版本：___。模型与推理强度：___。同一题目在新旧对话中的结果：___。稳定漏掉的要求：___。已去除私密信息的复现步骤：___。','Client/version: ___. Model and effort: ___. Results in fresh versus existing chats: ___. Repeatedly missed requirement: ___. Redacted reproduction steps: ___.');
+    },
     reconnect(){
       const more=n=>p(button(tool('reconnect',n),t('查看完整提示词与复测','Open the full prompt and retest')));
-      return situations(t('你的消息卡在哪一步？','Where does it stop?'),[
+      return '<div id="reconnectRoute" data-help="'+esc(tool())+'"></div>'+situations(t('你的消息卡在哪一步？','Where does it stop?'),[
         [link('computer'),t('还没发出，提示“正在重新连接到这台电脑”','Send is disabled before the first message'),t('检查本机连接','Check the local connection')],
         ['#network',t('第一条慢，重试后能收到回复','The first reply arrives after a delay'),t('对照网络设置','Compare network settings')],
         ['#case-3',t('重试到 5/5 仍没有回复','No reply after 5/5'),t('看最后一行报错','Read the last error')],
+        [tool('stream',1),t('已经开始回答，随后连接中断','A reply starts but cuts off'),t('检查未完成的操作','Review unfinished work')],
+        [link('auth'),t('出现 401 Unauthorized','The final error is 401 Unauthorized'),t('核对登录','Check sign-in')],
         [link('capacity'),t('最后提示 Selected model is at capacity','The last error says “at capacity”'),t('检查模型与用量','Check model access')]
       ])+
+      h('compare',t('同一条消息，怎样缩小范围？','Isolate the failure with one message'),
+        p(t('保存草稿，先查服务状态。让 Codex 在新对话里「只回复 OK」，收到后再发一次。保持账号和模型不变，记录卡在发送前、第一条、每条还是回复中途。不要把真实写入任务当作测试。','Save your draft and check service status. Ask for “OK” in a fresh chat, then repeat after the reply. Keep account and model unchanged. Note whether it fails before sending, on the first or every prompt, or mid-reply. Avoid tasks that change data.'))+
+        table([t('观察结果','Observation'),t('优先检查','Next check')],[
+          [t('只在某个网络失败','Only one network fails'),t('请管理员核对 HTTPS 和 WebSocket 升级请求，检查安全网关是否提前关闭长连接。不要关闭防火墙。','Ask the administrator to check HTTPS, WebSocket upgrades and gateway timeouts. Keep firewall protections on.')],
+          [t('出现 10053、10054 或 connection reset','10053, 10054 or connection reset'),t('记录发生时间和最后一行错误，换用获准的网络复测。单凭错误码无法确认是哪一端断开。','Record the time and final error. Compare another permitted network. The code alone cannot identify which side closed the connection.')],
+          [t('能稳定回复，但漏步骤或答非所问','Replies finish but miss requirements'),t('保留模型和推理档位，用同题对照新旧会话。','Keep model and effort fixed and compare the same task across chats.')]
+        ])+p(a(link('quality'),t('能正常回复？做一次 Codex 降智自测','Replies complete? Check Codex quality')))+
+        copy(t('时间和时区：___。客户端与版本：___。发送前／首条／每条／中途：___。最后一行错误（去掉账号、路径和令牌）：___。新对话及网络对照：___。','Time and timezone: ___. Client/version: ___. Before sending / first / every / mid-reply: ___. Final error without identifiers, paths or secrets: ___. Fresh chat and network comparison: ___.'),t('复制复测记录模板','Retest notes')))+
       h('network',t('只有第一条慢，先查什么？','If only the first message is slow'),
         p(t('先看服务状态，再开两个新对话，各发一次「只回复 OK」。记下是每次开新对话都重连，还是后续消息也会中断。如果只有某个网络会重连，把这个差异交给网络管理员。','Check service status. Open two new chats and send “Reply only OK” once in each. Record whether only the first turn retries or later messages also drop. If it happens on just one network, report that difference to its administrator.'))+
         p(status()+' · '+a(tool('stream',1),t('回复到一半才中断','Reply interrupted mid-stream')))+

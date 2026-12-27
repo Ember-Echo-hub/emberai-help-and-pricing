@@ -1,0 +1,39 @@
+.cdxLab,.cdxRoute{
+  color:var(--ink);background:var(--soft);border:1px solid var(--stroke);border-radius:16px;
+  padding:clamp(14px,3vw,22px);margin:16px 0;font-size:14px;line-height:1.65;
+  min-width:0;overflow-wrap:anywhere;container-type:inline-size
+}
+.cdxHead,.cdxBar,.cdxSave,.cdxTabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.cdxHead{justify-content:space-between;margin:0 0 12px;font-size:16px;color:var(--title)}
+.cdxHead span,.cdxLab small,.cdxLab .cdxHistory{font-size:13px;color:var(--sub)}
+.cdxLab small{display:block}
+.cdxLab .cdxHow{font-size:14px;line-height:1.65;margin:10px 0}
+.cdxLab summary,.cdxRoute summary{cursor:pointer;color:var(--accent);font-weight:600}
+.cdxLab pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0;background:var(--panel);padding:12px;border-radius:10px}
+.cdxLab textarea,.cdxLab button,.cdxLab select,.cdxRoute select,.cdxRoute .cdxGo{
+  max-width:100%;min-height:38px;border-radius:9px;border:1px solid var(--stroke);color:var(--title);
+  font:inherit;background:var(--control);padding:7px 12px;cursor:pointer;line-height:1.45
+}
+.cdxLab button,.cdxRoute .cdxGo{font-weight:600}
+.cdxLab .cdxTabs{gap:4px;background:var(--tab);padding:4px;border-radius:12px}
+.cdxLab .cdxTabs button{flex:1 1 auto;border:none;background:none;color:var(--sub)}
+.cdxLab button[aria-pressed=true]{color:var(--accent);background:var(--panel);box-shadow:0 1px 4px var(--stroke)}
+.cdxLab button:is([data-q="grade"],[data-q="copy"]),.cdxRoute .cdxGo{background:var(--accent-fill);color:var(--on-accent)}
+.cdxLab button:hover,.cdxRoute .cdxGo:hover{box-shadow:0 0 0 2px var(--focus-ring)}
+.cdxLab button:disabled{opacity:.65;cursor:default}
+.cdxLab textarea,.cdxRoute select{display:block;width:100%;margin-top:6px;font-size:16px;box-sizing:border-box}
+.cdxLab textarea{cursor:text;resize:vertical;min-height:80px}
+.cdxLab :is(textarea,select,button):focus-visible,.cdxRoute :is(select,a):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cdxLab .cdxResult:not(:empty),.cdxLab .cdxHistory:not(:empty){padding:13px;background:var(--panel);border-radius:12px;margin:12px 0}
+.cdxLab .cdxResult b,.cdxLab .pass,.cdxCopy,.cdxNotice{color:var(--accent)}
+.cdxLab .cdxResult ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:5px;list-style:none;padding:0;margin:9px 0}
+.cdxLab .cdxResult li{font-size:14px;margin:0;line-height:1.55}
+.cdxLab .miss{font-weight:650;color:var(--title)}
+.cdxSave[hidden]{display:none}
+.cdxHistory .cdxBar{margin:0 0 6px;justify-content:space-between}
+.cdxRoute .cdxGo{display:inline-block;margin-top:10px;text-decoration:none}
+.cdxRoute [role=status]{margin-top:10px;color:var(--sub)}
+.cdxRoute select{white-space:normal}
+@container (max-width:350px){.cdxLab .cdxTabs button{font-size:13px;padding:7px}.cdxLab .cdxBar{gap:6px}}
+
+.cdxRoute [hidden]{display:none}

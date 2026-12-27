@@ -1,14 +1,21 @@
-# EmberAI | ChatGPT and Codex help, global pricing and prompt builder
+# EmberAI | Codex reconnect troubleshooting, quality checks and ChatGPT pricing
 
 <!-- SITE LAUNCH -->
 
 [中文说明](./README.md) · **[Open EmberAI ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help)** · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) · [Guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
+
+**[Codex Reconnecting 1/5 to 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/)** · [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) · **[Codex quality check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/)**
 
 Search **47 issues and 83 troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.
 
 [Build a Codex prompt](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) from **10 roles, 17 task templates and 96 instructions**. Copy it into a chat or download it for your project. [Create and edit AGENTS.md →](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/)
 
 <!-- /SITE LAUNCH -->
+
+## Codex reconnect loops and quality drops
+
+- **Stuck on Reconnecting 5/5?** Check whether Send is disabled, the first turn eventually succeeds or a reply stops mid-stream. Read the last error before changing settings. Check existing changes before retrying an interrupted write.
+- **Skipping steps or ignoring instructions?** Paste the test reply into the quality check to see which of six requirements failed. Repeat in the same chat with two changed inputs, then compare fresh chats. Scores can be saved locally without storing your reply. This exercise cannot identify a backend model.
 
 **[Download the single-file version](./index.html?raw=true)** · [Troubleshooting handbook](./GUIDES.md) · [Price tables](./PRICES.md)
 
@@ -37,7 +44,7 @@ To make a small change, open `AGENTS.md` in a text editor and save it as UTF-8. 
 
 <!-- ONLINE ENTRY -->
 
-[Reconnecting 1/5 to 5/5 on Windows](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/) · [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) · [Selected model is at capacity](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/selected-model-at-capacity/) · [Codex prompt builder and AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/) · [AGENTS.md rules missing or ignored](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-not-working/)
+[Codex Reconnecting 1/5 to 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/) · [Codex quality check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/) · [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) · [Selected model is at capacity](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/selected-model-at-capacity/) · [Codex prompt builder and AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/) · [AGENTS.md rules missing or ignored](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-not-working/)
 
 [ChatGPT Plus prices by country](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/prices/chatgpt-plus-by-country/) · [Web, iPhone or Android?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/plans/web-vs-app/) · [Payment not approved or card declined](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/billing/payment-not-approved/) · [Charged but still on Free](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/billing/charged-still-free/)
 
