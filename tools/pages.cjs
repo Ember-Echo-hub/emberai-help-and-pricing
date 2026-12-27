@@ -22,6 +22,18 @@ const guideByIssue=Object.fromEntries(keys.filter(k=>topics[k].tool).flatMap(k=>
 // 同一篇指南可能解释多种付款提示。保留原有的已付费订阅入口。
 Object.assign(guideByIssue,{'card-declined':'payment','payment-auth':'payment','duplicate-charge':'paid',subscription:'paid'});
 const languages={zh:'zh-Hans',en:'en'};
+// Keep one canonical guide per problem. The smaller sitemap lets the owner inspect these pages as a group.
+const codexFocus={
+  reconnect:{published:'2026-12-26',links:[
+    ['compare','复测步骤','Retest'],['windows-flags','代理开关实测','Windows flags'],['case-3','最后一行报错','Final error']
+  ]},
+  computer:{published:'2026-12-27',links:[
+    ['case-1','本机对照','Local test'],['compare','结果解读','Results'],['evidence','公开案例','Reports']
+  ]},
+  quality:{published:'2026-12-27',links:[
+    ['test','开始自测','Start test'],['scoring','分数解读','Scores'],['instructions','指令加载实测','Instruction loading']
+  ]}
+};
 const slug=(locale,id)=>locale?locale+'/'+(id?topics[id].path+'/':''):'';
 const routes=[['',''],...Object.keys(languages).flatMap(locale=>['',...keys].map(id=>[locale,id]))];
 const ext=(url,label)=>'<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' <span aria-hidden="true">↗</span></a>';
@@ -120,11 +132,24 @@ function renderPage(ctx,locale,id){
     {'@type':'ListItem',position:2,name:tr(entry.short),item:canon}
   ]}:{'@context':'https://schema.org','@type':isRoot?'WebSite':'CollectionPage',name:isRoot?'EmberAI 万事屋':homeTitle,url:canon,inLanguage:isRoot?['zh-Hans','en']:languages[locale]};
   const shareImage=(id==='prompts'||id==='quality'?id:'help')+(isEn?'-en':'');
+  const focus=codexFocus[id];
+  const referenceUrl=key=>{
+    const href=guides.sources[key][1];
+    return isEn?href.replace('/zh-cn/','/').replace('/zh-hans-cn/','/en/').replace('hl=zh-Hans','hl=en'):href;
+  };
+  const jsonLd=value=>'<script type="application/ld+json">'+JSON.stringify(value).replaceAll('<','\\u003c')+'</script>\n';
+  const structured=focus?{
+    '@context':'https://schema.org','@type':'Article','@id':canon+'#article',
+    url:canon,mainEntityOfPage:canon,headline:tr(entry.title),description:desc,inLanguage:languages[locale],
+    datePublished:focus.published,dateModified:modified,author:{'@type':'Organization',name:brand,url:base},
+    ...(id==='computer'?{}:{image:base+'assets/'+shareImage+'.png'}),
+    citation:entry.refs.map(referenceUrl)
+  }:null;
   const metadata=
     '<title>'+esc(title)+'</title>\n<meta name="description" content="'+esc(desc)+'">\n<link rel="canonical" href="'+canon+'">\n'+
     alts.map(([tag,u])=>'<link rel="alternate" hreflang="'+tag+'" href="'+u+'">').join('\n')+'\n'+
     '<meta property="og:type" content="'+(entry?'article':'website')+'"><meta property="og:site_name" content="'+brand+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canon+'"><meta property="og:image" content="'+base+'assets/'+shareImage+'.png"><meta name="twitter:card" content="summary_large_image">\n'+
-    '<script type="application/ld+json">'+JSON.stringify(ld).replaceAll('<','\\u003c')+'</script>\n';
+    jsonLd(ld)+(structured?jsonLd(structured):'');
   if(isRoot){
     // 站长平台的公开验证标记仅属于这个项目的线上首页。
     const proof=!local&&base===defaultSite ? [
@@ -201,10 +226,16 @@ function renderPage(ctx,locale,id){
     const titleText=esc(tr(entry.title));
     // 在能容纳整句的屏幕上，优先按前后两句换行，保留英文报错的连续性。
     const heading=entry.tip&&!isEn?titleText.replace(/^(.+?[，？])(.+)$/u,'<span>$1</span><span>$2</span>'):titleText;
-    const article=articles({t,esc,tool,builder,items,link,external:ext,snap,isEn})[id]();
+    function source(key,label){
+      if(!entry.refs.includes(key))throw Error('Missing source for '+id+': '+key);
+      return ext(referenceUrl(key),label);
+    }
+    const article=articles({t,esc,tool,builder,items,link,external:ext,snap,isEn,source,asset:name=>prefix+'assets/'+name})[id]();
     const sections=[...article.matchAll(/<section class="chapter" id="([a-z0-9-]+)">(?:<div class="storeSamples">)?<h2>([^<]+)<\/h2>/g)];
     const toc='<aside id="guideIndex"><div class="toc guideRail"><b>'+t('本页目录','On this page')+'</b>'+sections.map(([,k,label])=>'<a href="#'+k+'">'+label+'</a>').join('')+'<a href="#sources">'+t('参考来源','Sources')+'</a></div></aside>';
-    const refs=entry.refs.map(k=>{const [label,href]=guides.sources[k];return ext(isEn?href.replace('/zh-cn/','/').replace('/zh-hans-cn/','/en/').replace('hl=zh-Hans','hl=en'):href,t(label,refEnglish[k]));}).join('');
+    const refs=entry.refs.map(k=>source(k,t(guides.sources[k][0],refEnglish[k]))).join('');
+    const shortcuts=focus?'<nav class="jumpLinks" aria-label="'+t('直接查看','Jump to')+'">'+
+      focus.links.map(([name,zh,en])=>'<a href="#'+name+'">'+t(zh,en)+'</a>').join('')+'</nav>':'';
     const related=entry.related.map(k=>'<a href="'+link(k)+'">'+esc(tr(topics[k].short))+glyph('right')+'</a>').join('');
     const adURL=html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)?.[1];
     const tip=adURL&&entry.tip?'<div class="partnerTip" data-nosnippet><small>'+t('推广','Ad')+'</small>'+
@@ -213,8 +244,8 @@ function renderPage(ctx,locale,id){
       '<a href="'+adURL+'" target="_blank" rel="sponsored nofollow noopener noreferrer">'+t('前往 ProdClub','Visit ProdClub')+glyph('out')+'</a></aside>':'';
     const crumbs='<div class="crumbs"><div><a href="'+url(locale)+'">'+glyph('left')+t('全部指南','All guides')+'</a>'+glyph('right')+
       '<span>'+esc(tr(entry.short))+'</span></div>'+download+'</div>';
-    return crumbs+'<div id="guidePanel" class="reader">'+toc+'<div id="guideReader"><article><h1>'+heading+'</h1>'+
-      '<p class="date">'+glyph('clock')+t('内容核对','Reviewed')+' <time datetime="'+modified+'">'+modified+'</time> · '+brand+'</p><p class="lead">'+esc(tr(entry.lead))+'</p>'+tip+article+
+    return crumbs+'<div id="guidePanel" class="reader">'+toc+'<div id="guideReader"><article><h1'+(focus?' id="article"':'')+'>'+heading+'</h1>'+
+      '<p class="date">'+glyph('clock')+t('内容核对','Reviewed')+' <time datetime="'+modified+'">'+modified+'</time> · <span class="byline">'+brand+'</span></p><p class="lead">'+esc(tr(entry.lead))+'</p>'+shortcuts+tip+article+
       '<section class="chapter" id="sources"><h2>'+t('参考来源','Sources')+'</h2><div class="refs">'+refs+'</div></section><div class="related"><b>'+t('继续阅读','Related guides')+'</b>'+related+'</div>'+callout+'</article></div></div>';
   }
   const content=entry?detail():home();
@@ -270,6 +301,9 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
     entries.push('  <url><loc>'+base+route+'</loc><lastmod>'+lastmod+'</lastmod></url>');
   }
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
+  files['sitemap-codex.txt']=routes.filter(([,id])=>Object.hasOwn(codexFocus,id))
+    .map(([lang,id])=>base+slug(lang,id)+'\n').join('');
+  files['assets/codex-checks.json']=read('site/codex-checks.json');
   files['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n';
   files['404.html']='<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>404 | EmberAI 万事屋</title><style>body{margin:16vh auto;padding:24px;max-width:560px;font:17px/1.7 system-ui;color:#182724}a{color:#047655}</style><h1>404 · 找不到这个页面</h1><p lang="en">This guide could not be found.</p><a href="'+(local?'./index.html':base)+'">返回首页 / Home</a>　<a href="'+(local?'./zh/index.html':base+'zh/')+'">中文指南</a>　<a lang="en" href="'+(local?'./en/index.html':base+'en/')+'">English guides</a></html>\n';
   // 旧 /tool/ 书签和下载地址继续可用。这个副本不单独收录。

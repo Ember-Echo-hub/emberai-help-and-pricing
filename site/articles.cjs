@@ -4,7 +4,7 @@ const R=require('../tools/render.cjs');
 const S=require('./listings.cjs');
 const {troubleshooting}=require('./troubleshooting.cjs');
 
-function articles({t,esc,tool,builder,items,link,external,snap,isEn}){
+function articles({t,esc,tool,builder,items,link,external,snap,isEn,source,asset}){
   const h=(id,name,body)=>'<section class="chapter" id="'+id+'"><h2>'+esc(name)+'</h2>'+body+'</section>';
   const p=s=>'<p>'+s+'</p>';
   const note=(s,cls='notice')=>'<p class="'+cls+'">'+s+'</p>';
@@ -120,7 +120,7 @@ function articles({t,esc,tool,builder,items,link,external,snap,isEn}){
         branches('subscription',i=>p(button(tool('subscription',i),t('在工具里核对这条路径','Open this path in the tool'))))+
         h('twice',t('同月扣了两次怎么办？','ChatGPT charged me twice'),steps('duplicate-charge',0)+button(tool('duplicate-charge'),t('打开重复扣款排查','Open duplicate billing checks')));
     },
-    ...troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps}),
+    ...troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}),
     transport(){
       const it=items.get('invalid-transport');
       return h('check',t('对照启动入口','Compare launch paths'),p('<code>Invalid transport · mcp_servers.codex_app</code>')+steps(it.id,0))+

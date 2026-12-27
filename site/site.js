@@ -145,6 +145,27 @@
       setTimeout(()=>btn.textContent=t('复制','Copy'),2600);
     });
   }
+  // Only share the published article and its stable section ID. Do not copy URL parameters or local paths.
+  for(const button of all('.citeSection')){
+    const group=button.closest('.citeGuide'),section=button.closest('.chapter');
+    const status=group.querySelector('[role="status"]');
+    const page=document.querySelector('link[rel=canonical]').href;
+    const citation=$('article .byline').textContent+' · '+$('article h1').textContent+
+      ' — '+section.querySelector('h2').textContent+' ('+$('article time').dateTime+')\n'+page+'#'+section.id;
+    group.hidden=false;
+    button.addEventListener('click',async()=>{
+      try{
+        await navigator.clipboard.writeText(citation);
+        status.textContent=t('已复制标题、核对日期和本节链接','Copied the title, review date and section link.');
+      }catch{
+        status.textContent=citation;
+        const range=document.createRange();
+        range.selectNodeContents(status);
+        const selection=window.getSelection();
+        selection.removeAllRanges();selection.addRange(range);
+      }
+    });
+  }
   const calc=$('.calc');
   if(calc){
     const a=$('#gross'),r=$('#tax-rate');

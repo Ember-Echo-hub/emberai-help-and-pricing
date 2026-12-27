@@ -41,11 +41,11 @@ const topics={
  },
  quality:{
   path:'codex/quality-check',icon:'code',tool:'codex-quality',review:checked,tip:true,related:['agents','reconnect','prompts'],
-  title:['Codex 降智了？回答质量下降、漏步骤和不听指令怎么自测','Codex Quality Drop? Test Skipped Steps and Ignored Instructions'],
+  title:["Codex 降智怎么办？用两轮自测排查漏步骤和不听指令","Codex quality drop? Test ignored instructions and missed updates"],
   short:['Codex 降智自测与排查','Codex quality check'],
   hint:['复制测试题，核对六项要求并对比新旧对话','Check six requirements and compare new and existing chats.'],
-  desc:['Codex 变笨了、偷懒、不按指令或越改越偏？用两轮固定题在浏览器本地评分，逐项检查遗漏，对照推理强度、工作区和 AGENTS.md。','Does Codex seem worse, skip tests or ignore instructions? Compare two turns across chats, score six checks locally and inspect effort and AGENTS.md settings.'],
-  lead:['先确认回答完整，再用相同条件复测。工具会逐项列出错误，只在浏览器内核对答案，不需要 API Key。','Start with complete replies and repeat under the same conditions. Check missed requirements in your browser without an API key.'],
+  desc:["Codex 突然降智、越用越笨，还是旧对话漏了新要求？两轮固定题、本地六项评分和新旧会话对照，附追问漏改实例及两版 CLI 的 AGENTS.md 加载实测。","Is Codex skipping steps or ignoring instructions in long chats? Compare the same two prompts, score six checks locally and verify which AGENTS.md files loaded."],
+  lead:["觉得 Codex 降智了，先确认回复没有中断。保持模型、推理强度和工作目录不变，把同一道题发到新旧对话，再各追问一次。只有旧对话漏要求，先带着目标和验收条件新开对话。只在一个项目出错，先查项目指令。","If Codex skips instructions, first check that the reply finished. Keep the model, reasoning effort and folder fixed. Run both turns in a fresh chat and the affected chat. If only the old thread misses updates, start fresh with the goal and acceptance criteria. If only one project fails, check its instructions."],
   refs:['agents','config','effort','model','status']
  },
  prompts:{
@@ -59,10 +59,10 @@ const topics={
  },
  reconnect:{
   path:'codex/reconnecting-5-5',icon:'loop',tool:'reconnect',related:['computer','quality','capacity','transport'],review:checked,tip:true,
-  title:['Codex 一直重连怎么办？Reconnecting 1/5 到 5/5 排查','Codex Reconnecting 5/5 on Windows — First Message or Every Time?'],
+  title:["Codex 一直重连怎么办？Reconnecting 1/5 到 5/5 排查","Codex keeps reconnecting on Windows (1/5 to 5/5)"],
   short:['Codex 反复重连 1/5 到 5/5','Codex Reconnecting 1/5 to 5/5'],
-  desc:['Codex 在 Windows 上从 Reconnecting 1/5 重试到 5/5？按首条消息延迟、始终无回复或发送键变灰分开检查，附系统代理配置、撤销方法和复测步骤。','If Codex shows Reconnecting 1/5 through 5/5, check whether the first message recovers. Follow Windows proxy or network checks, undo changes and retest.'],
-  lead:['消息发出后从 Reconnecting 1/5 数到 5/5，先看最后有没有收到回复。只有第一条慢、每次都失败，以及还没发送就卡住，排查方法各不相同。','If the counter goes from Reconnecting 1/5 to 5/5, check whether a reply eventually arrives. A slow first message, repeated failures and a disabled Send button need different checks.'],
+  desc:["Codex 一直显示正在重新连接，Reconnecting 1/5 到 5/5 后又恢复，或每次都没回复？用两次新对话区分首条延迟、WebSocket 中断和登录错误，附 Windows 两版 CLI 代理开关实测。","Codex keeps showing Reconnecting 1/5 through 5/5? Compare new chats, check the last error and see Windows proxy flags observed in two Codex CLI builds."],
+  lead:["Codex 重连到 5/5 后又能回复，先在两个新对话里各试两次“只回复 OK”，看是否只有首条慢。每次都失败，先看最后一行报错。若发送键一直是灰色，先查这台电脑的本机连接。","If Codex replies after Reconnecting 5/5, send “Reply only OK” twice in each of two new chats. Does only the first turn stall? If every attempt fails, read the final error. If Send stays disabled, check the local connection first."],
   keywords:'重连五次 reconnecting 5/5 1/5 waiting for network connection Windows 系统代理 WebSocket HTTP',
   refs:['status','net','reconnect','proxyFlags','featureList','proxyPolicy']
  },

@@ -83,6 +83,14 @@ article .routeList a{display:flex;align-items:baseline;justify-content:space-bet
 .routeList a:hover{text-decoration:none}
 .routeList a:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:.25em}
 .literal code{display:block;padding:10px 14px;color:var(--ink);border-radius:7px}
+article .jumpLinks,.citeGuide:not([hidden]){display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;font-size:14px;line-height:1.55;margin-top:10px}
+article .jumpLinks a{padding:5px 0;font-weight:600;text-underline-offset:4px;text-decoration:underline;text-decoration-color:var(--rule)}
+article .jumpLinks a:hover{text-decoration-color:currentColor}
+.citeGuide{color:var(--sub)}
+.citeSection{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--accent);min-height:36px}
+.citeSection::before{content:'“';font:600 26px/1 Georgia,serif;align-self:center;transform:translateY(4px)}
+.citeSection:hover{text-decoration:underline;text-underline-offset:4px}
+.citeGuide span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .partnerTip{display:flex;align-items:center;gap:9px;margin-top:10px;color:var(--sub);font-size:13px;line-height:1.6}
 .partnerTip small{font-size:11px;flex:none;line-height:1.65;padding:0 5px;border:1px solid var(--rule);border-radius:4px}
 article .partnerTip a{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--sub)}

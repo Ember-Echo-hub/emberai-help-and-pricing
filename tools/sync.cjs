@@ -26,10 +26,17 @@ function launch(base,snap){
   return [
     '[![打开 EmberAI 万事屋网站 · Open website](./assets/visit.svg)]('+base+')',
     '**[Codex 重连 1/5 → 5/5]('+base+slug('zh','reconnect')+')** · **[正在重新连接到这台电脑]('+base+slug('zh','computer')+')** · **[Codex 降智自测]('+base+slug('zh','quality')+')**',
+    fieldChecks(base,false),
     nav.join(' · '),
     en.join(' · '),
     '[查看代充入口 ↗]('+base+'?lang=zh#help)（第三方推广）　进入万事屋后，点击搜索框下方的「前往 ProdClub」。'
   ].join('\n\n');
+}
+function fieldChecks(base,en){
+  const href=(id,section)=>base+slug(en?'en':'zh',id)+'#'+section;
+  return en?
+    'See the [Windows proxy comparison]('+href('reconnect','windows-flags')+'), [worked follow-up scores]('+href('quality','scoring')+') and [AGENTS.md loading test]('+href('quality','instructions')+').':
+    '[Windows 代理开关实测]('+href('reconnect','windows-flags')+') · [为什么追问只得 4/6]('+href('quality','scoring')+') · [换目录后 AGENTS.md 还在吗]('+href('quality','instructions')+')';
 }
 function diagnosticPreview(base,en){
   const locale=en?'en':'zh',suffix=en?'-en':'';
@@ -53,6 +60,7 @@ function englishReadme(md,guides,base){
   md=block(md,'SITE LAUNCH',[
     '[中文说明](./README.md) · **[Open EmberAI ↗]('+base+'?lang=en#help)** · [Price map]('+base+'?lang=en#global) · [Prompt builder]('+base+'?lang=en#agents) · [Guides]('+base+'en/)',
     '**[Codex Reconnecting 1/5 to 5/5]('+base+slug('en','reconnect')+')** · [Reconnecting to this computer]('+base+slug('en','computer')+') · **[Codex quality check]('+base+slug('en','quality')+')**',
+    fieldChecks(base,true),
     'Search **'+guides.issues.length+' issues and '+steps+' troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.',
     promptIntro(base,true)
   ].join('\n\n'));

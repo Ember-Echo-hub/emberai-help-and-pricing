@@ -529,7 +529,7 @@
             ],
             [
               "找到 [features]",
-              "在记事本按 Ctrl + F 搜索 [features]。在它下面加入这两行，已有的只改成 true。没找到就先在文件末尾另起一行写 [features]。"
+              "搜索 [features]。只对已确认支持且尚未开启的选项做对照，已是 true 的不用再写。已有同名键就修改原值，不要重复。缺少分区时在文件末尾另起一行写 [features]。"
             ],
             [
               "保存后重开 Codex",
@@ -539,13 +539,13 @@
           "snippet": {
             "after": 2,
             "type": "config.toml",
-            "purpose": "第一行让 Codex 读取 Windows 的代理设置，第二行允许它把系统代理当作备用。",
+            "purpose": "这是 [features] 下的两个独立选项。先核对 respect_system_proxy 是否读取系统代理。system_proxy_fallback 若已开启就保持原样。每次只试一项，无改善则还原。",
             "value": "respect_system_proxy = true\nsystem_proxy_fallback = true"
           },
           "check": "连续新建两个对话，各发一次「只回复 OK」，两次都直接收到 OK，没有再从 1/5 数到 5/5。",
           "extra": [
             "如果这个版本提示「未知功能」或不支持某一项，就撤回该项。装过命令行的用户可按 Win + R，输入 powershell 后回车，再输入 codex features list 并回车，只核对当前命令行支持的开关。",
-            "文件夹里没有配置文件时，打开记事本，先写 [features] 再另起一行粘贴上面两行。点「文件 → 另存为」，在刚才的文件夹选「所有文件」，文件名填 config.toml。",
+            "没有 config.toml 时，在记事本首行写 [features]，下一行只填本次要验证的选项。「文件 → 另存为」选「所有文件」，以 config.toml 保存到已确认的配置目录。",
             "自定义过 CODEX_HOME 的话，在文件资源管理器地址栏粘贴实际目录后按回车。若新配置报错，换回备份，按原安装渠道更新客户端。"
           ],
           "alternative": {
@@ -6156,7 +6156,7 @@
             ],
             [
               "Find [features]",
-              "In Notepad, press Ctrl + F and search for [features]. Add the two lines below under that heading. If either exists, change its value to true. If the heading is missing, add [features] on its own line at the end first."
+              "Find [features]. Test only supported flags that are off. Leave flags already set to true alone. Edit an existing key in place. If the section is missing, add [features] on its own line at the end."
             ],
             [
               "Save and restart",
@@ -6166,7 +6166,7 @@
           "check": "Start two new chats and ask each to “Reply only with OK.” Both should answer without counting up to 5/5.",
           "extra": [
             "Remove an unsupported flag if your version reports an unknown feature. With an installed CLI, press Win + R, enter powershell, press Enter and run codex features list. This describes that CLI only.",
-            "No config.toml yet? In Notepad, type [features] on its own line, then paste the two settings below it. Choose File → Save As, select All files and save it as config.toml in the folder you opened.",
+            "No config.toml? In Notepad, put [features] on the first line and only the setting you want to test below it. Use File → Save As, select All files and save as config.toml in the verified folder.",
             "If you set CODEX_HOME, paste that folder into the File Explorer address bar and press Enter. If Codex rejects the changes, restore the backup and update it through the original installer or store."
           ],
           "hints": [
@@ -6175,7 +6175,7 @@
             "respect_system_proxy"
           ],
           "snippet": {
-            "purpose": "The first line tells Codex to read the Windows proxy settings. The second lets it use the system proxy as a fallback."
+            "purpose": "These are separate [features] entries. Check respect_system_proxy first. Leave system_proxy_fallback alone if it is already enabled. Test one change at a time and restore the backup if it does not help."
           },
           "alternative": {
             "title": "Only the terminal reconnects, and you run a local proxy",

@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','robots.txt',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -540,4 +540,94 @@ test('中英文自测与重连入口可从 README、首页、目录和手册到�
   assert.equal(files['assets/home.css'],inputs.html.match(/<style id="skin">([\s\S]*?)<\/style>/)[1]);
   for(const name of ['assets/home.css','assets/site.css'])assert.ok(files[name].includes(read('site/codex-check.css').trim()));
   for(const text of [files['assets/site.js'],files['tool/index.html'],files['index.html']])assert.ok(text.includes(read('site/codex-check.js').trim()));
+});
+
+const focusIds=['reconnect','quality','computer'];
+test('六个首选专题的 Article、标题、日期、引用来源与可读正文逐项对应',()=>{
+  for(const [lang,id] of routes){
+    const url=base+slug(lang,id),page=files[slug(lang,id)+'index.html'];
+    const schemas=extract(page,/<script type="application\/ld\+json">(.+?)<\/script>/g).map(s=>JSON.parse(s));
+    const focused=focusIds.includes(id);
+    assert.equal(schemas.length,focused?2:1,url);
+    if(!focused)continue;
+    const data=schemas[1],body=page.split('<article>')[1].split('</article>')[0];
+    const title=body.match(/<h1 id="article">(.+?)<\/h1>/)[1].replace(/<\/?span>/g,'');
+    assert.equal(data['@type'],'Article');assert.equal(data['@id'],url+'#article');
+    assert.equal(data.mainEntityOfPage,url);assert.equal(data.url,url);
+    assert.equal(data.headline,title);
+    assert.equal(data.inLanguage,lang==='en'?'en':'zh-Hans');
+    assert.equal(data.description,page.match(/name="description" content="([^"]*)"/)[1]);
+    assert.equal(data.dateModified,body.match(/<time datetime="([^"]+)"/)[1]);
+    assert.ok(data.datePublished<=data.dateModified);
+    assert.equal(data.author.name,body.match(/class="byline">([^<]+)<\/span>/)[1]);
+    assert.equal(data.author.url,base);
+    assert.equal(data.citation.length,topics[id].refs.length);
+    for(const source of data.citation){
+      assert.ok(body.includes('href="'+source.replaceAll('&','&amp;')+'"'),source);
+      assert.ok(['learn.chatgpt.com','help.openai.com','status.openai.com','github.com'].includes(new URL(source).hostname));
+    }
+    assert.doesNotMatch(JSON.stringify(data),/ProdClub|#help|utm_|[?]lang=|localhost|file:\/\/|data-nosnippet/i);
+    if(data.image)assert.ok(files[data.image.slice(base.length)]);
+    const quick=body.match(/<nav class="jumpLinks"[^>]*>(.+?)<\/nav>/)[1];
+    const sections=extract(quick,/href="#([a-z0-9-]+)"/g);
+    assert.equal(new Set(sections).size,3);
+    for(const name of sections)assert.ok(body.includes('class="chapter" id="'+name+'"'),name);
+  }
+});
+test('Codex 文本地图只含六个中英文规范地址，和整站 XML 同步，支持项目子目录和独立域名',()=>{
+  for(const [origin,set] of [[base,files],[root,output({base:root,inputs})]]){
+    const txt=set['sitemap-codex.txt'];assert.ok(txt.endsWith('\n'));
+    const addresses=txt.trimEnd().split('\n');
+    const expected=['zh','en'].flatMap(lang=>focusIds.map(id=>origin+slug(lang,id)));
+    assert.deepEqual(addresses.slice().sort(),expected.sort());
+    for(const url of addresses){
+      assert.ok(set['sitemap.xml'].includes('<loc>'+url+'</loc>'));
+      assert.ok(set[url.slice(origin.length)+'index.html'].includes('rel="canonical" href="'+url+'"'));
+    }
+    assert.doesNotMatch(txt,/[#?\r ]|index\.html|\/tool\/|404/);
+  }
+});
+test('CLI 核验数据只发布观测值，网页引用的版本和标记与记录相符',()=>{
+  const source=read('site/codex-checks.json'),evidence=JSON.parse(source);
+  assert.equal(files['assets/codex-checks.json'],source);
+  assert.deepEqual(Object.keys(evidence).sort(),['checkedOn','commands','observations','platform','setup']);
+  assert.doesNotMatch(source,/[A-Za-z]:\\|\/Users\/|\/home\/|file:|@|Bearer |sk-[a-z0-9]|api_key|session_id/i);
+  assert.equal(evidence.platform,'Windows');
+  assert.equal(new Set(evidence.observations.map(b=>b.version)).size,2);
+  for(const b of evidence.observations){
+    assert.deepEqual(Object.keys(b).sort(),['flags','inputs','version']);
+    assert.match(b.version,/^\d+\.\d+\.\d+[-a-z.0-9]*$/);
+    assert.deepEqual(b.inputs,{root:['ROOT_RULE_71'],subdirectory:['ROOT_RULE_71','APP_RULE_82'],override:['ROOT_RULE_71','ALT_RULE_93']});
+    assert.deepEqual(b.flags.respect_system_proxy,{stage:'experimental',enabled:false});
+    assert.deepEqual(b.flags.system_proxy_fallback,{stage:'stable',enabled:true});
+    for(const name of ['responses_websockets','responses_websockets_v2'])assert.deepEqual(b.flags[name],{stage:'removed',enabled:false});
+    for(const lang of ['zh','en'])for(const id of ['quality','reconnect']){
+      const doc=files[slug(lang,id)+'index.html'];
+      assert.ok(doc.includes('assets/codex-checks.json" download='));
+      const body=doc.split('<article>')[1].split('</article>')[0].replace(/<noscript>[\s\S]*?<\/noscript>/g,'');
+      assert.ok(body.includes(b.version)&&body.includes(evidence.checkedOn));
+      for(const label of id==='reconnect'?Object.keys(b.flags):Object.values(b.inputs).flat())assert.ok(body.includes(label),label);
+    }
+  }
+});
+test('自测评分示例可按原题复算，仓库直达链接可用且不依赖脚本',()=>{
+  const {grade}=require('../site/codex-check.js');
+  const docs=Sync.generate(base);
+  for(const lang of ['zh','en']){
+    const page=files[slug(lang,'quality')+'index.html'];
+    const visible=page.replace(/<(script|noscript)\b[^>]*>[\s\S]*?<\/\1>/g,'');
+    assert.ok(visible.includes('A OK 9')&&visible.includes('ROOT_RULE_71'));
+    const cases=visible.split('id="scoring">')[1].split('</section>')[0];
+    const replies=extract(cases,/<pre><code>(.*?)<\/code><\/pre>/g).map(s=>s.replaceAll('&quot;','"').replaceAll('&gt;','>'));
+    assert.deepEqual(replies.map(s=>grade(s,true)?.score),[4,6]);
+    const mid={...JSON.parse(replies[1]),total:24};
+    assert.equal(grade(JSON.stringify(mid),true).score,5);
+    for(const score of [4,5,6])assert.ok(cases.includes('>'+score+'/6</td>'));
+    const md=docs[lang==='zh'?'README.md':'README.en.md'];
+    for(const [id,anchor]of [['quality','scoring'],['quality','instructions'],['reconnect','windows-flags']]){
+      const route=slug(lang,id);
+      assert.ok(md.includes(']('+base+route+'#'+anchor+')'));
+      assert.ok(files[route+'index.html'].includes('class="chapter" id="'+anchor+'"'));
+    }
+  }
 });

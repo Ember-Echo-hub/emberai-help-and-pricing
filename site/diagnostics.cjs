@@ -8,7 +8,7 @@ const diagnostics={
     short:['正在重新连接到这台电脑','Reconnecting to this computer'],
     hint:['发送键变灰，普通聊天却能用','Send is disabled in Work, but regular chat works.'],
     desc:['ChatGPT Work 或 Codex 借助本机工作时，发送键灰色且一直显示“正在重新连接到这台电脑”？对照普通聊天、新旧本地任务与运行位置，附反馈模板。','If Send stays disabled in a local task, compare regular Chat, Work and Codex on Windows. Check new and existing tasks, then copy a report for support.'],
-    lead:['先看消息有没有发出去。如果发送键一直是灰色的，先确认任务选的是这台电脑，再用同一账号对照普通聊天和新建的本地任务。','If Send stays grey before your message leaves, check that the task is set to run on this computer. Compare a regular chat with a fresh local task under the same account.'],
+    lead:["看到“正在重新连接到这台电脑”，能输入却发不出去，先复制草稿，确认任务选中了这台电脑。用同一账号分别试普通聊天和新建本机任务。若消息已经发出，之后才重试到 5/5，按发送后的重连排查。","If “Reconnecting to this computer” leaves Send disabled, copy your draft and confirm the task targets this computer. Compare regular chat and a new local task on the same account. For retries that start after sending, use the 5/5 guide."],
     refs:['local','windows','app','net','workLocal','workSend','support']
   },
   capacity:{
@@ -30,7 +30,7 @@ const diagnostics={
     refs:['workPath','local','windows','app']
   },
   agents:{
-    path:'codex/agents-md-not-working',tool:'agents',icon:'book',related:['prompts','mcp','sandbox','model'],
+    path:'codex/agents-md-not-working',tool:'agents',icon:'book',related:['quality','prompts','mcp','sandbox','model'],
     title:['Codex 没有遵守 AGENTS.md？检查读取路径、覆盖和截断','Codex Ignoring AGENTS.md? Check Paths, Overrides and Truncation'],
     short:['AGENTS.md 不生效或末尾缺失','AGENTS.md rules missing or ignored'],
     hint:['检查指令文件顺序和实际读到的最后一条','Check file precedence and the final instruction loaded.'],
@@ -66,7 +66,7 @@ const diagnostics={
     refs:['mcp','app','featureList']
   },
   model:{
-    path:'codex/model-not-showing',tool:'missing-model',icon:'layers',related:['capacity','auth','workCli'],
+    path:'codex/model-not-showing',tool:'missing-model',icon:'layers',related:['quality','capacity','auth','workCli'],
     title:['Codex 里找不到新模型？对照桌面端、网页和 CLI','New Model Missing in Codex? Compare Desktop, Web and CLI'],
     short:['列表里找不到新模型','A model is missing from the picker'],
     hint:['核对工作区、客户端版本和登录方式','Check your workspace, app version and sign-in method.'],

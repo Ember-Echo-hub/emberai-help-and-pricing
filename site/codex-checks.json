@@ -1,0 +1,80 @@
+{
+  "checkedOn": "2026-12-27",
+  "platform": "Windows",
+  "setup": "Fresh CODEX_HOME per CLI, no config.toml, empty Git repository, UTF-8 marker files",
+  "commands": [
+    "codex --version",
+    "codex features list",
+    "codex debug prompt-input \"Check context\""
+  ],
+  "observations": [
+    {
+      "version": "0.177.3",
+      "flags": {
+        "respect_system_proxy": {
+          "stage": "experimental",
+          "enabled": false
+        },
+        "responses_websockets": {
+          "stage": "removed",
+          "enabled": false
+        },
+        "responses_websockets_v2": {
+          "stage": "removed",
+          "enabled": false
+        },
+        "system_proxy_fallback": {
+          "stage": "stable",
+          "enabled": true
+        }
+      },
+      "inputs": {
+        "root": [
+          "ROOT_RULE_71"
+        ],
+        "subdirectory": [
+          "ROOT_RULE_71",
+          "APP_RULE_82"
+        ],
+        "override": [
+          "ROOT_RULE_71",
+          "ALT_RULE_93"
+        ]
+      }
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "flags": {
+        "respect_system_proxy": {
+          "stage": "experimental",
+          "enabled": false
+        },
+        "responses_websockets": {
+          "stage": "removed",
+          "enabled": false
+        },
+        "responses_websockets_v2": {
+          "stage": "removed",
+          "enabled": false
+        },
+        "system_proxy_fallback": {
+          "stage": "stable",
+          "enabled": true
+        }
+      },
+      "inputs": {
+        "root": [
+          "ROOT_RULE_71"
+        ],
+        "subdirectory": [
+          "ROOT_RULE_71",
+          "APP_RULE_82"
+        ],
+        "override": [
+          "ROOT_RULE_71",
+          "ALT_RULE_93"
+        ]
+      }
+    }
+  ]
+}

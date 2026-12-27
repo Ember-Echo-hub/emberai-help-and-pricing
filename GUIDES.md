@@ -106,9 +106,9 @@
 ### Windows 系统代理
 
 1. **用记事本打开配置**　先确认使用 Windows 系统代理。安装了 CLI 时可用 codex features list 核对该 CLI 的开关，桌面端可能使用另一版本。若不能确认支持，先选「没用系统代理」做对照。确认后按 Win + R 打开 `%USERPROFILE%\.codex`（自定义过 CODEX_HOME 则用实际目录），备份 config.toml，再用记事本打开。
-2. **找到 [features]**　在记事本按 Ctrl + F 搜索 [features]。在它下面加入这两行，已有的只改成 true。没找到就先在文件末尾另起一行写 [features]。
+2. **找到 [features]**　搜索 [features]。只对已确认支持且尚未开启的选项做对照，已是 true 的不用再写。已有同名键就修改原值，不要重复。缺少分区时在文件末尾另起一行写 [features]。
 
-   第一行让 Codex 读取 Windows 的代理设置，第二行允许它把系统代理当作备用。
+   这是 [features] 下的两个独立选项。先核对 respect_system_proxy 是否读取系统代理。system_proxy_fallback 若已开启就保持原样。每次只试一项，无改善则还原。
 
    ~~~
    respect_system_proxy = true
@@ -122,7 +122,7 @@
 **还没解决？**
 
 - 如果这个版本提示「未知功能」或不支持某一项，就撤回该项。装过命令行的用户可按 Win + R，输入 powershell 后回车，再输入 codex features list 并回车，只核对当前命令行支持的开关。
-- 文件夹里没有配置文件时，打开记事本，先写 [features] 再另起一行粘贴上面两行。点「文件 → 另存为」，在刚才的文件夹选「所有文件」，文件名填 config.toml。
+- 没有 config.toml 时，在记事本首行写 [features]，下一行只填本次要验证的选项。「文件 → 另存为」选「所有文件」，以 config.toml 保存到已确认的配置目录。
 - 自定义过 CODEX_HOME 的话，在文件资源管理器地址栏粘贴实际目录后按回车。若新配置报错，换回备份，按原安装渠道更新客户端。
 
 #### 只在命令行里重连，已装本机代理

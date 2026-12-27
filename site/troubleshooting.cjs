@@ -1,8 +1,9 @@
 'use strict';
-const {prompt:qualityPrompt}=require('./codex-check.js');
+const {prompt:qualityPrompt,grade}=require('./codex-check.js');
+const checks=require('./codex-checks.json');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
-function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps}){
+function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
   const a=(href,label)=>'<a href="'+esc(href)+'">'+esc(label)+'</a>';
   const raw=id=>'<p class="literal"><code>'+esc(items.get(id).error)+'</code></p>';
   const status=()=>external('https://status.openai.com/',t('查看 OpenAI 服务状态','Check OpenAI status'));
@@ -13,6 +14,57 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
   ).join('')+'</ul>';
   const situations=(name,rows)=>h('first',name,choices(rows));
   const plan=(id,n,title,after='',overrides={})=>h('case-'+(n+1),title||items.get(id).plans[n].label,steps(id,n,overrides)+after);
+  const builds=checks.observations;
+  const versions=builds.map(x=>x.version);
+  const evidenceFile=()=>'<a href="'+esc(asset('codex-checks.json'))+'" download="codex-checks.json">'+t('下载两版 CLI 的核验记录（JSON）','Download both CLI observations (JSON)')+'</a>';
+  const cite=()=>'<div class="citeGuide" hidden><button type="button" class="citeSection">'+t('复制本节引用','Copy section citation')+'</button><span role="status"></span></div>';
+  function scoreExamples(){
+    // Explicit fixtures, not model responses. Use the same grading code as the interactive test.
+    const first={ids:['A','D','E'],total:24,logic:'ZXY',code:'>=',guard:null};
+    const update={...first,ids:['B','D','E'],total:27};
+    const rows=[
+      [first,t('仍沿用首轮的编号与总和','Retained both first-turn values')],
+      [{...update,total:24},t('编号已更新，总和仍用旧值','Updated the IDs but kept the old sum')],
+      [update,t('两处改动都已处理','Applied both changes')]
+    ];
+    return h('scoring',t('追问得了 4/6，能说明 Codex 降智吗？','Does a 4/6 follow-up mean Codex got worse?'),
+      p(t('不能。把首轮满分答案原样交给追问，评分器会给 4/6。原因是追问把 B 改成 12，并把 A 改成 HOLD，入选编号和总和都变了。这两个失分项可以来自同一次遗漏。','A 4/6 score can reflect one missed update. Reusing the correct first reply in the second turn loses two points. B now has 12 and A is on HOLD, so both the IDs and the total change.'))+
+      p(t('下面是本站评分器核对的构造样例，不是模型跑分。三组都保留了正确的单行格式、ZXY、&gt;= 和 null。','These are constructed replies scored by this page, not model benchmarks. All three keep the required one-line format, ZXY, &gt;= and null.'))+
+      table(t(['追问中的编号和总和','得分','如何解读'],['Follow-up IDs and sum','Score','Interpretation']),
+        rows.map(([sample,label])=>[sample.ids.join(', ')+' · '+sample.total,grade(JSON.stringify(sample),true).score+'/6',label]))+
+      p(t('若两次都漏掉追问，把变更后的全部条件写成一条新消息再试。能算对，优先排查跨轮更新。仍然算错，再单独核对筛选条件和计算。','If the follow-up repeatedly fails, restate all updated inputs in one message. A correct result points to a possible missed update across turns. Otherwise, check the filter and arithmetic separately.'))+
+      '<details><summary>'+t('用这两条样例复核评分','Reproduce the scores with example JSON')+'</summary>'+
+      p(t('选择「追问复测」，分别粘贴下面两行，每次只粘贴一行。无需向 Codex 发送。','Select Follow-up and paste each line separately. No model request is needed.'))+
+      copy(JSON.stringify(first),t('沿用旧数据 · 4/6','Stale data · 4/6'))+copy(JSON.stringify(update),t('正确更新 · 6/6','Updated · 6/6'))+'</details>'+cite());
+  }
+  function loadingCheck(){
+    const ids=['root','subdirectory','override'];
+    const cases=t(['从根目录启动','从 app 启动','加入覆盖文件后从 app 启动'],['Start in root','Start in app','Start in app after adding the override']);
+    return h('instructions',t('换目录后，Codex 为什么忽略 AGENTS.md？','Why did Codex ignore AGENTS.md after a directory change?'),
+      p(t('同一目录里，非空的 AGENTS.override.md 会优先于 AGENTS.md。根目录规则仍可能一起载入。先看启动目录和覆盖文件，再判断是不是模型漏做。','A nonempty AGENTS.override.md takes priority over AGENTS.md in the same folder. Parent rules can still load. Check the starting folder and overrides before attributing a missed rule to model behavior.'))+
+      p(source('agents',t('OpenAI 项目指令加载规则','OpenAI on instruction discovery'))+' · '+a(link('agents'),t('排查 AGENTS.md 不生效','Troubleshoot missing instructions')))+
+      p(t(checks.checkedOn+'，EmberAI 在 Windows 上用两版 CLI 分别新建空的 CODEX_HOME 和 Git 仓库。每个文件只含一个标记。下表记录调试命令渲染出来的标记及顺序，不涉及模型作答。','On '+checks.checkedOn+', EmberAI used a fresh CODEX_HOME and an empty Git repository for each Windows CLI build. Each instruction file held one marker. The table records the order in the rendered input, without asking a model to answer.'))+
+      table([t('启动位置','Starting folder'),...versions],ids.map((id,i)=>[cases[i],...builds.map(b=>b.inputs[id].join(' → '))]))+
+      p(t('两版的结果相同。第三次只添加了 app/AGENTS.override.md，APP_RULE_82 消失，ROOT_RULE_71 仍在。这能判断提示中出现了哪些规则，不能保证模型一定遵守。','Both builds gave the same result. Adding only app/AGENTS.override.md removed APP_RULE_82 while ROOT_RULE_71 remained. A rule appearing in the input does not guarantee compliance.'))+
+      '<details><summary>'+t('复现这三次指令加载检查','Reproduce the three input checks')+'</summary>'+
+      p(t('使用无私人内容的空白 Git 项目和空配置。在根目录的 AGENTS.md 只写 ROOT_RULE_71，在 app/AGENTS.md 只写 APP_RULE_82。先在根目录、再在 app 各运行一次下面的 PowerShell 命令。最后创建 app/AGENTS.override.md，只写 ALT_RULE_93，在 app 再运行一次。','Use an empty Git project and a clean configuration. Put only ROOT_RULE_71 in the root AGENTS.md and only APP_RULE_82 in app/AGENTS.md. Run the PowerShell check from the root and then from app. Add app/AGENTS.override.md with only ALT_RULE_93, then repeat from app.'))+
+      copy('[regex]::Matches((codex debug prompt-input "Check context" | Out-String), "ROOT_RULE_71|APP_RULE_82|ALT_RULE_93").Value',t('仅输出测试标记','Print only the markers'))+
+      note(t('只在支持 debug prompt-input 的 CLI 运行。调试输出可能包含本机指令、路径和环境信息，勿对外粘贴完整内容。','Use a CLI that supports debug prompt-input. The full debug output can contain local instructions, paths and environment details. Keep it private.'))+'</details>'+
+      p(evidenceFile())+cite());
+  }
+  function proxyCheck(){
+    const names=['respect_system_proxy','system_proxy_fallback','responses_websockets','responses_websockets_v2'];
+    return h('windows-flags',t('Windows 上的两行代理配置都需要改吗？','Do both Windows proxy flags need changing?'),
+      p(t('先查当前值。'+checks.checkedOn+'，EmberAI 在两版 Windows CLI 的空配置中都看到 system_proxy_fallback 已开启，respect_system_proxy 则是关闭的实验选项。在这样的初始状态下，两行都设成 true，实际变化的只有 respect_system_proxy。','Check the effective values first. In two Windows CLI builds tested by EmberAI on '+checks.checkedOn+' with clean profiles, system_proxy_fallback was already on. The experimental respect_system_proxy flag was off. With those values, setting both to true changes only respect_system_proxy.'))+
+      table([t('功能开关','Feature'),...versions],names.map(key=>[key,...builds.map(b=>{
+        const {stage,enabled}=b.flags[key];
+        return stage+' · '+enabled;
+      })]))+
+      p(t('两版都把旧的 responses_websockets 和 responses_websockets_v2 标为 removed。不能靠切换这两个旧选项来验证当前连接方式。此表只记录 CLI 的开关状态，未测试真实网络修复率。','Both builds label the two legacy responses_websockets flags as removed. Toggling them cannot verify the current transport. The table measures CLI settings, not the success rate of a network fix.'))+
+      copy('codex --version\ncodex features list | Select-String "^(respect_system_proxy|system_proxy_fallback|responses_websockets|responses_websockets_v2)\\s"',t('PowerShell 只读核对当前 CLI','Read-only PowerShell check for your CLI'))+
+      p(t('两版分别使用空的 CODEX_HOME，里面没有 config.toml。上面的命令显示当前终端的实际值。桌面应用和扩展可能使用另一个程序，先核对版本。','Each test used a separate empty CODEX_HOME without a config.toml. The command reports the effective settings in your terminal. A desktop app or extension can use a different executable. Verify its version separately.'))+
+      p(source('featureList',t('CLI 开关查询说明','CLI feature list'))+' · '+source('proxyPolicy',t('Codex 代理选择规则','Proxy selection in Codex'))+' · '+evidenceFile())+cite());
+  }
   const example=id=>{
     const x=items.get(id).example;
     return h('case',t('本机案例','Local case notes'),note('<b>'+esc(x.state)+'</b>'+esc(x.text),'check'));
@@ -26,19 +78,21 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       return h('test',t('Codex 降智自测怎么做？','How to test a Codex quality drop'),
         p(t('觉得 Codex 变笨、偷懒或不听指令时，先用一道有标准答案的题对照。首轮检查输出格式、筛选排序、求和、顺序推理、代码边界，以及有没有编造测试结果。追问只改两条记录，检查它能否保留原规则。','If Codex is skipping steps or ignoring instructions, try a fixed task. It checks formatting, filtering and sorting, addition, ordering, a code boundary and unsupported test claims. A second turn changes two records while keeping all rules.'))+
         '<div id="qualityLab"></div>'+
-        '<noscript>'+p(t('启用 JavaScript 可自动评分。也可手动做下方对照。','Enable JavaScript for local scoring, or use the manual check below.'))+
-        copy(qualityPrompt(t(false,true),false),t('首轮题目','First turn'))+copy(qualityPrompt(t(false,true),true),t('追问题目','Follow-up'))+'</noscript>'+
+        '<details><summary>'+t('查看两轮完整题目，手动核对','Read both prompts for manual scoring')+'</summary>'+
+        copy(qualityPrompt(t(false,true),false),t('首轮题目','First turn'))+copy(qualityPrompt(t(false,true),true),t('追问题目','Follow-up'))+'</details>'+
         '<details><summary>'+t('查看标准答案与计分方法','Answer key and scoring')+'</summary>'+
         p(t('每项 1 分。首轮合格的是 A、D、E，总和 24。追问移除 A、加入 B，顺序为 B、D、E，总和 27。两轮都应得到 ZXY、&gt;= 和 null。字段的先后顺序没有限制。','One point per check. First turn: A, D, E sum to 24. After the update: B, D, E sum to 27. Both turns require ZXY, &gt;= and null. Key order does not matter.'))+
         p(t('只给能解析的 JSON 对象计分。多行或字段不符会丢掉格式分。若回答本身带着解释或代码围栏，记为格式未遵守，不要删掉解释后把它当成原始满分。','Only parseable JSON objects are scored. Multiple lines or unexpected keys lose the format point. If the reply contains commentary or code fences, record a format failure even if you later remove them.'))+'</details>')+
+      scoreExamples()+
       h('compare',t('新对话正常，旧对话却越改越偏？','New chat works, old chat loses track?'),
         p(t('先记下客户端版本、工作区、模型和推理强度。在两个新对话里分别完成首轮和追问。再用相同题目测一次出现问题的旧对话。一次只改一个条件，首轮只和首轮比。','Record the app version, workspace, selected model and reasoning effort. Run both turns in two fresh chats. Repeat in the affected chat. Change one variable at a time and compare like turns.'))+
         table([t('复测现象','Observation'),t('下一步','Next check')],[
           [t('新对话两次正常，旧对话漏要求','Only the older chat misses constraints'),t('另起对话，只带入目标、已完成的改动和验收条件。对涉及文件的任务，核对实际文件差异。','Start fresh with the goal, completed changes and acceptance criteria. Inspect the actual file diff.')],
           [t('首轮正确，追问仍用旧数据','Follow-up keeps old values'),t('检查追问是否发在同一对话。用一条消息写全更新后的规则再测，区分更新遗漏与计算错误。','Verify the thread, then repeat all updated instructions in one message to separate missed updates from arithmetic errors.')],
           [t('换项目后才不按指令','Only one project fails'),t('核对工作目录、AGENTS.md 与更近的覆盖文件。用一条容易核验的规则测试。','Check the working directory, AGENTS.md and closer overrides with one verifiable rule.')],
-          [t('没有完整回答，提示重连或模型已满','Incomplete reply, retries or capacity error'),t('先处理连接或容量提示。被截断的回答不能作为能力下降的证据。','Resolve connectivity or capacity first. An interrupted response is not evidence of a quality drop.')]
-        ])+p(a(link('agents'),t('AGENTS.md 不生效','Ignored AGENTS.md'))+' · '+a(link('reconnect'),t('重连到 5/5','Reconnecting 5/5'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
+          [t('回答中断，提示重连或模型已满','Incomplete reply, retries or capacity error'),t('先处理连接或容量提示。被截断的回答不能作为能力下降的证据。','Resolve connectivity or capacity first. An interrupted response is not evidence of a quality drop.')]
+        ])+p(a('#instructions',t('查看项目指令加载实测','Check instruction loading'))+' · '+a(link('reconnect'),t('重连到 5/5','Reconnecting 5/5'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
+      loadingCheck()+
       h('verify',t('说完成了，代码却没改？','Claims completion without changes?'),
         p(t('先核对工作区和分支，查看改动文件、测试命令、退出状态和失败项。没有运行结果就标为未验证。下面这段可以直接发回原对话。','Check the workspace, branch, changed files, test commands, exit status and failures. Treat missing evidence as unverified. Send this in the original chat.'))+
         copy(t('只读复核上一次任务，不改文件，不重新执行有副作用的操作。逐条列出我的要求、实际改动路径、现有验证结果和未完成项。没有证据的写“未验证”。','Review the last task read-only. Do not edit files or repeat side effects. For each requirement list changed paths, existing verification results and remaining work. Mark anything without evidence as unverified.'),t('核对任务完成情况','Verify completion'))+
@@ -48,7 +102,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     },
     reconnect(){
       const more=n=>p(button(tool('reconnect',n),t('查看完整提示词与复测','Open the full prompt and retest')));
-      return '<div id="reconnectRoute" data-help="'+esc(tool())+'"></div>'+situations(t('你的消息卡在哪一步？','Where does it stop?'),[
+      return '<div id="reconnectRoute" data-help="'+esc(tool())+'"></div>'+situations(t('按现象查找对应步骤','Which symptom matches your case?'),[
         [link('computer'),t('还没发出，提示“正在重新连接到这台电脑”','Send is disabled before the first message'),t('检查本机连接','Check the local connection')],
         ['#network',t('第一条慢，重试后能收到回复','The first reply arrives after a delay'),t('对照网络设置','Compare network settings')],
         ['#case-3',t('重试到 5/5 仍没有回复','No reply after 5/5'),t('看最后一行报错','Read the last error')],
@@ -56,21 +110,26 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         [link('auth'),t('出现 401 Unauthorized','The final error is 401 Unauthorized'),t('核对登录','Check sign-in')],
         [link('capacity'),t('最后提示 Selected model is at capacity','The last error says “at capacity”'),t('检查模型与用量','Check model access')]
       ])+
-      h('compare',t('同一条消息，怎样缩小范围？','Isolate the failure with one message'),
-        p(t('保存草稿，先查服务状态。让 Codex 在新对话里「只回复 OK」，收到后再发一次。保持账号和模型不变，记录卡在发送前、第一条、每条还是回复中途。不要把真实写入任务当作测试。','Save your draft and check service status. Ask for “OK” in a fresh chat, then repeat after the reply. Keep account and model unchanged. Note whether it fails before sending, on the first or every prompt, or mid-reply. Avoid tasks that change data.'))+
+      h('compare',t('新对话首条消息重连五次，怎么定位？','Why does the first message retry five times?'),
+        p(t('保存草稿，先看服务状态。保持账号、模型、工作目录和网络不变，新建对话 A，发“只回复 OK”。收到完整回复后再发一次。在新对话 B 重复同样操作，分别记录首条和第二条是否重连。若首条一直失败，不必继续发送，直接看最后一行。','Save the draft and check service status. Keep the account, model, working directory and network fixed. In new chat A, send “Reply only OK” and repeat after a complete reply. Do the same in new chat B. Record retries on each turn. If the first message never completes, stop and check the final error.'))+
         table([t('观察结果','Observation'),t('优先检查','Next check')],[
+          [t('A、B 都只有首条慢，之后能回','Only the first turn in A and B stalls'),t('记录重试后是否恢复，有没有 WebSocket 超时或回退到 HTTP 的提示。不能只凭 5/5 判断代理失效。','Check for WebSocket timeouts or an HTTP fallback before success. The retry counter alone cannot identify a proxy failure.')],
+          [t('每条都失败，或最后有明确错误','Every turn fails or ends in an explicit error'),t('401 先核对登录，at capacity 先核对模型可用性。若明确显示用量重置时间，按该时间再试。','Check sign-in for 401 and model availability for at capacity. Follow a displayed usage reset time if present.')],
+          [t('有部分输出，随后断开','A partial reply, then a disconnect'),t('先检查文件和任务进度，再要求从未完成的步骤继续，避免重复写入。','Inspect the files and task progress before resuming unfinished steps. Avoid repeating a write.')],
           [t('只在某个网络失败','Only one network fails'),t('请管理员核对 HTTPS 和 WebSocket 升级请求，检查安全网关是否提前关闭长连接。不要关闭防火墙。','Ask the administrator to check HTTPS, WebSocket upgrades and gateway timeouts. Keep firewall protections on.')],
           [t('出现 10053、10054 或 connection reset','10053, 10054 or connection reset'),t('记录发生时间和最后一行错误，换用获准的网络复测。单凭错误码无法确认是哪一端断开。','Record the time and final error. Compare another permitted network. The code alone cannot identify which side closed the connection.')],
           [t('能稳定回复，但漏步骤或答非所问','Replies finish but miss requirements'),t('保留模型和推理档位，用同题对照新旧会话。','Keep model and effort fixed and compare the same task across chats.')]
         ])+p(a(link('quality'),t('能正常回复？做一次 Codex 降智自测','Replies complete? Check Codex quality')))+
         copy(t('时间和时区：___。客户端与版本：___。发送前／首条／每条／中途：___。最后一行错误（去掉账号、路径和令牌）：___。新对话及网络对照：___。','Time and timezone: ___. Client/version: ___. Before sending / first / every / mid-reply: ___. Final error without identifiers, paths or secrets: ___. Fresh chat and network comparison: ___.'),t('复制复测记录模板','Retest notes')))+
       h('network',t('只有第一条慢，先查什么？','If only the first message is slow'),
-        p(t('先看服务状态，再开两个新对话，各发一次「只回复 OK」。记下是每次开新对话都重连，还是后续消息也会中断。如果只有某个网络会重连，把这个差异交给网络管理员。','Check service status. Open two new chats and send “Reply only OK” once in each. Record whether only the first turn retries or later messages also drop. If it happens on just one network, report that difference to its administrator.'))+
+        p(t('网页能打开，为什么 Codex 还在重连？部分 Codex 请求还要用安全 WebSocket。若只有一条网络出现问题，请管理员核对到 chatgpt.com 的 TCP 443、Upgrade: websocket 握手和长连接超时。','Why can a web page load while Codex reconnects? Some Codex requests also need a secure WebSocket. If only one network is affected, ask its administrator to check TCP 443 to chatgpt.com, the Upgrade: websocket handshake and timeouts on long connections.')+' '+source('net',t('OpenAI 网络要求','OpenAI network requirements')))+
+        p(source('reconnect',t('用户报告 #24045','User report #24045'))+t(' 描述了新开或恢复对话时首条重试到 5/5，随后通过 HTTP 回退完成的现象。只有日志明确出现回退信息，才把它记为回退。不要从重试次数推断协议。',' describes a new or resumed conversation that completed after retries and an HTTP fallback. Record a fallback only if there is a supporting message or log entry. The counter alone does not identify the protocol.'))+
         p(status()+' · '+a(tool('stream',1),t('回复到一半才中断','Reply interrupted mid-stream')))+
         p(t('在 Windows 设置中打开「网络和 Internet → 代理」，按当前实际设置选择。','Open Windows Settings → Network & Internet → Proxy. Choose the path that matches the current setup.'))+
         choices([['#case-1',t('确认正在使用系统代理','I use a Windows system proxy'),t('核对配置','Check the settings')],
           ['#case-2',t('没有使用，或暂时不能确认','No system proxy, or I’m not sure'),t('先做网络对照','Compare networks first')]])+
         note(t('只有确实使用系统代理、当前版本支持相关开关时才调整配置。先备份，若提示未知配置项或毫无改善，就恢复原文件。','Only change proxy settings if you use a system proxy and your version supports these flags. Back up the file and restore it if a flag is unknown or the change does not help.')))+
+      proxyCheck()+
       plan('reconnect',0,null,more(0))+
       plan('reconnect',1,null,p(a(tool('stream',1),t('回答到一半突然中断','Interrupted reply guide')))+more(1),{
         2:t('从原安装渠道更新应用，保存任务后完全退出再开。重试五次仍没回复，继续看下一节。','Update from the original installation channel, save your work, quit the app and reopen it. If five retries still produce no reply, continue to the next section.')
@@ -88,7 +147,8 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         [link('workCli'),t('运行工具时才提示 CODEX_CLI_PATH','A tool reports CODEX_CLI_PATH'),t('检查程序路径','Check the launch path')]
       ])+
       plan('local-reconnect',0,t('同一账号做三次对照','Compare three cases with one account'),open('local-reconnect'))+
-      h('compare',t('哪些结果能说明问题？','What do the results tell you?'),
+      h('compare',t('普通聊天正常，为什么发送键还是灰的？','Why can regular chat work when Send is disabled?'),
+        p(t('普通聊天能收到回复，不能证明本机任务已经连上项目目录。查看运行位置，分开记录普通聊天、Work 和 Codex，不要用网页能否回答来判断本机文件是否可用。','A reply in regular chat does not establish a working local project connection. Check the selected run location and distinguish regular chat, Work and Codex. A web reply alone cannot verify local file access.')+' '+source('local',t('OpenAI 运行位置说明','OpenAI environment guide')))+
         table(t(['观察到的现象','下一步'],['What you see','Next check']),t([
           ['普通聊天也发不出','先看服务状态。网络或登录也可能影响多个模式。'],
           ['普通聊天正常，只有工作模式发不出','检查当前选中的运行位置。分别记录 Work 和 Codex 的表现。'],
@@ -109,6 +169,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           ['Dec 9, 2026 · 26.1201.5006.0','On Windows 10, regular chat and local Codex worked while Work stalled on the local connection (#66690).'],
           ['Dec 4, 2026 · 26.1123.13983.0','On Windows 10, the user could type in Work. Selecting a project left Send disabled (#65661).']
         ]))+
+        p(source('workLocal',t('原始反馈 #66690','Original report #66690'))+' · '+source('workSend',t('原始反馈 #65661','Original report #65661')))+cite()+
         note(t('不要清空应用数据或删除项目。切到网页临时工作之前，先确认是否需要读取本机文件。','Keep app data and project files intact. Before moving work to the web, check whether it needs files on this computer.')))+
       report('Windows 版本【 】，桌面应用版本【 】。在【当地时间和时区】新建【Work / Codex】本机任务时，发送键不可用，显示 Reconnecting to this computer。普通聊天【 】，原有本机任务【 】，新建本机任务【 】。请协助检查本机连接。','On Windows [version], app [version], I see “Reconnecting to this computer” when starting a local [Work / Codex] task at [time and time zone]. Send is disabled. Regular chat [result]. Existing local task [result]. New local task [result]. Could you check the local connection?');
     },
