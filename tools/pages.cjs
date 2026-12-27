@@ -25,7 +25,7 @@ const languages={zh:'zh-Hans',en:'en'};
 // Keep one canonical guide per problem. The smaller sitemap lets the owner inspect these pages as a group.
 const codexFocus={
   reconnect:{published:'2026-12-26',links:[
-    ['compare','复测步骤','Retest'],['windows-flags','代理开关实测','Windows flags'],['case-3','最后一行报错','Final error']
+    ['compare','复测步骤','Retest'],['retry-test','5/5 会换模型吗','Does 5/5 switch models?'],['windows-flags','代理开关实测','Windows flags'],['case-3','最后一行报错','Final error']
   ]},
   computer:{published:'2026-12-27',links:[
     ['case-1','本机对照','Local test'],['compare','结果解读','Results'],['evidence','公开案例','Reports']
@@ -257,7 +257,7 @@ function renderPage(ctx,locale,id){
     '<div class="footerMeta"><p id="footText">'+t('独立指南，与 OpenAI 无隶属关系。站内查询只在本机处理。','Independent guide, unaffiliated with OpenAI. Search stays on your device.')+'</p>'+
     '<!-- The site copyright notice excludes MPL-2.0 modules and third-party works. -->'+
     '<small>© 2026 '+wordmark+t('　·　保留所有权利','  ·  All rights reserved')+'</small></div></div>'+
-    '<div class="landscape valley" aria-hidden="true">'+['day','night'].map(mode=>'<img class="'+mode+'Art" draggable="false" alt="" loading="lazy" src="'+prefix+'assets/valley-'+mode+'.webp">').join('')+'</div></footer>';
+    '<div class="landscape valley" aria-hidden="true"></div></footer>';
   const dialog='<dialog id="info" class="modal" aria-labelledby="infoTitle"><div class="sectionHead"><h2 id="infoTitle">'+how+'</h2>'+
     '<button class="iconBtn" type="button" data-close aria-label="'+t('关闭','Close')+'">'+glyph('x')+'</button></div><div id="infoBody">'+
     '<p>'+t('在「使用指南」按 / 开始搜索。输入问题或粘贴报错，按回车打开第一条结果，按 Esc 清空。','Press / in Guides to search. Paste an error, press Enter to open the first result or Esc to clear it.')+'</p>'+
@@ -265,7 +265,9 @@ function renderPage(ctx,locale,id){
     '<p><a href="'+link('prompts')+'">'+t('如何生成提示词和修改 AGENTS.md','How to build prompts and edit AGENTS.md')+' →</a></p>'+
     '<p class="guideActions">'+download+'<a href="'+tool()+'">'+t('返回问题排查','Back to help')+'</a>'+officialHelp+'</p></div></dialog>';
   // 文件预览内嵌样式，保证未支持原生视图过渡的浏览器也能生成翻页快照。部署后跨专题复用静态缓存。
-  const skin=local?'<style id="skin">'+shared.css+'</style>':'<link id="skin" rel="stylesheet" href="'+prefix+'assets/site.css">';
+  // In a local preview the stylesheet is inline, so resolve the art from the page instead.
+  const skin=local?'<style id="skin">'+shared.css.replaceAll('url(valley-','url('+prefix+'assets/valley-')+'</style>':
+    '<link id="skin" rel="stylesheet" href="'+prefix+'assets/site.css">';
   const early='<script>(()=>{let mode;try{mode=localStorage.getItem("jiaprice:theme")}catch{}document.documentElement.dataset.theme=mode==="dark"||mode!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"})()</script>';
   return '<!doctype html>\n<html lang="'+languages[locale]+'" data-tool="guides"><head>\n'+
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">\n'+
@@ -303,7 +305,7 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
   files['sitemap-codex.txt']=routes.filter(([,id])=>Object.hasOwn(codexFocus,id))
     .map(([lang,id])=>base+slug(lang,id)+'\n').join('');
-  files['assets/codex-checks.json']=read('site/codex-checks.json');
+  for(const file of ['codex-checks.json','codex-retries.json'])files['assets/'+file]=read('site/'+file);
   files['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n';
   files['404.html']='<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>404 | EmberAI 万事屋</title><style>body{margin:16vh auto;padding:24px;max-width:560px;font:17px/1.7 system-ui;color:#182724}a{color:#047655}</style><h1>404 · 找不到这个页面</h1><p lang="en">This guide could not be found.</p><a href="'+(local?'./index.html':base)+'">返回首页 / Home</a>　<a href="'+(local?'./zh/index.html':base+'zh/')+'">中文指南</a>　<a lang="en" href="'+(local?'./en/index.html':base+'en/')+'">English guides</a></html>\n';
   // 旧 /tool/ 书签和下载地址继续可用。这个副本不单独收录。

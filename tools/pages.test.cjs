@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -453,7 +453,14 @@ test('双语目录和每篇指南沿用工具的页眉、主题按钮、翻页�
       }
       assert.deepEqual(extract(page,/data-skin="(\w+)"/g),['light','dark']);
       assert.ok(page.includes('class="wrap topbar bar"')&&page.includes('class="landscape valley"'));
-      assert.ok(page.includes('assets/valley-day.webp')&&page.includes('assets/valley-night.webp'));
+      const valley=page.match(/<div class="landscape valley"[^>]*>.*?<\/div>/)?.[0]||'';
+      assert.ok(valley.includes('aria-hidden="true"')&&!valley.includes('<img'),path);
+      for(const mode of ['day','night']){
+        const prefix=localMode?'../'.repeat(path.split('/').filter(Boolean).length)+'assets/':'';
+        const css=localMode?bundle[path+'index.html']:bundle['assets/site.css'];
+        assert.ok(css.includes('url('+prefix+'valley-'+mode+'.webp)'),path);
+        assert.ok(bundle['assets/valley-'+mode+'.webp'].length>0);
+      }
       assert.ok(page.includes('assets/appearance.js')&&page.includes('assets/site.js'));
       assert.ok(!page.includes('class="hero"')&&!page.includes('class="landscape skyline"'));
       assert.equal(page.includes('<style id="skin">'),localMode);
@@ -570,7 +577,7 @@ test('六个首选专题的 Article、标题、日期、引用来源与可读正
     if(data.image)assert.ok(files[data.image.slice(base.length)]);
     const quick=body.match(/<nav class="jumpLinks"[^>]*>(.+?)<\/nav>/)[1];
     const sections=extract(quick,/href="#([a-z0-9-]+)"/g);
-    assert.equal(new Set(sections).size,3);
+    assert.equal(new Set(sections).size,id==='reconnect'?4:3);
     for(const name of sections)assert.ok(body.includes('class="chapter" id="'+name+'"'),name);
   }
 });
@@ -624,10 +631,82 @@ test('自测评分示例可按原题复算，仓库直达链接可用且不依�
     assert.equal(grade(JSON.stringify(mid),true).score,5);
     for(const score of [4,5,6])assert.ok(cases.includes('>'+score+'/6</td>'));
     const md=docs[lang==='zh'?'README.md':'README.en.md'];
-    for(const [id,anchor]of [['quality','scoring'],['quality','instructions'],['reconnect','windows-flags']]){
+    for(const [id,anchor]of [['quality','scoring'],['quality','instructions'],['reconnect','windows-flags'],['reconnect','retry-test']]){
       const route=slug(lang,id);
       assert.ok(md.includes(']('+base+route+'#'+anchor+')'));
       assert.ok(files[route+'index.html'].includes('class="chapter" id="'+anchor+'"'));
     }
+  }
+});
+
+test('每个 CLI 的每种重试场景有三轮记录，逐次设置、重连序列与完成状态可复核',()=>{
+  const source=read('site/codex-retries.json'),lab=JSON.parse(source);
+  assert.equal(files['assets/codex-retries.json'],source);
+  assert.equal(local['assets/codex-retries.json'],source);
+  assert.doesNotMatch(source,/[A-Za-z]:\\|\/Users\/|\/home\/|file:|@|Bearer |sk-[a-z0-9]|api_key|session_id|thread_id|EMBER_CHECK|127\.0\.0\.1/i);
+  assert.deepEqual(lab.fieldsPerRequest,['model','reasoning.effort']);
+  assert.deepEqual(lab.requested,['gpt-5.4','high']);
+  const previous=JSON.parse(read('site/codex-checks.json'));
+  assert.deepEqual(lab.versions.map(v=>v.version),previous.observations.map(v=>v.version));
+  const counts={'control':1,'http-503-x4':5,'sse-cut-x5':6,'sse-cut-all':6};
+  const steps=['1/5','2/5','3/5','4/5','5/5'];
+  let requests=0,runs=0;
+  for(const version of lab.versions){
+    assert.equal(version.trials.length,12);
+    for(const name of Object.keys(counts)){
+      const rows=version.trials.filter(t=>t.scenario===name);
+      assert.deepEqual(rows.map(t=>t.round),[1,2,3]);
+      for(const t of rows){
+        assert.deepEqual(Object.keys(t).sort(),['exitCode','fallbackMetadata','receivedMockOK','reconnecting','requests','round','scenario','terminal']);
+        assert.equal(t.requests.length,counts[name]);
+        for(const record of t.requests)assert.deepEqual(record,lab.requested);
+        assert.deepEqual(t.reconnecting,name.startsWith('sse-')?steps:[]);
+        const failed=name==='sse-cut-all';
+        assert.equal(t.exitCode,failed?1:0);
+        assert.equal(t.terminal,failed?'turn.failed':'turn.completed');
+        assert.equal(t.receivedMockOK,!failed);
+        assert.equal(t.fallbackMetadata,true);
+        requests+=t.requests.length;runs++;
+      }
+    }
+  }
+  assert.equal(runs,24);assert.equal(requests,108);
+  const md=Sync.generate(base);
+  for(const lang of ['zh','en']){
+    const article=files[slug(lang,'reconnect')+'index.html'];
+    const summary=article.split('id="retry-test">')[1].split('</section>')[0];
+    assert.equal((summary.match(/<tbody>(.*?)<\/tbody>/s)||[]).length,2);
+    const body=summary.split('<tbody>')[1].split('</tbody>')[0];
+    assert.deepEqual(extract(body,/<tr>.*?<\/td><td [^>]*>(\d+)<\/td>/g),['1','5','6','6']);
+    assert.equal((body.match(/1\/5 → 5\/5/g)||[]).length,2);
+    for(const key of [lab.checkedOn,...lab.versions.map(v=>v.version),...lab.requested,lab.source,runs,requests,'assets/codex-retries.json','stream_max_retries','request_max_retries','response.completed','class="citeSection"']){
+      assert.ok(summary.includes(String(key)),String(key));
+    }
+    assert.ok(summary.includes(lang==='zh'?'没有调用真实模型':'without invoking a real model'));
+    assert.ok(summary.includes(lang==='zh'?'备用模型元数据':'fallback model metadata'));
+    assert.ok(files[slug(lang,'quality')+'index.html'].includes('/'+slug(lang,'reconnect')+'#retry-test'));
+    const intro=md[lang==='zh'?'README.md':'README.en.md'].split('#retry-test)')[1].split('\n')[0];
+    assert.ok(intro.includes(String(runs))&&intro.includes(String(requests)));
+  }
+});
+
+test('本机重试脚本输出可控的 HTTP 503、提前结束的 SSE 或固定 OK，不运行外部命令',()=>{
+  const {cases,mockReply}=require('./codex-retry-check.cjs');
+  assert.deepEqual(cases,['control','http-503-x4','sse-cut-x5','sse-cut-all']);
+  for(const name of cases)for(let n=1;n<=6;n++){
+    const res={body:'',ended:false,writeHead(s){this.status=s;return this},write(s){this.body+=s},end(s=''){this.write(s);this.ended=true}};
+    mockReply(res,name,n);assert.ok(res.ended);
+    if(name==='http-503-x4'&&n<=4){
+      assert.equal(res.status,503);assert.doesNotMatch(res.body,/response\.created/);continue;
+    }
+    assert.equal(res.status,200);
+    const sequence=res.body.split('\n').filter(l=>l.startsWith('data: ')).map(l=>JSON.parse(l.slice(6)).type);
+    if(name==='sse-cut-all'||(name==='sse-cut-x5'&&n<=5)){
+      assert.deepEqual(sequence,['response.created']);assert.doesNotMatch(res.body,/"text":"OK"/);
+    }else{
+      assert.deepEqual(sequence,['response.created','response.output_item.done','response.completed']);
+      assert.match(res.body,/"text":"OK"/);
+    }
+    assert.doesNotMatch(res.body,/tool_call|function_call|shell_command/);
   }
 });

@@ -35,7 +35,9 @@ function launch(base,snap){
 function fieldChecks(base,en){
   const href=(id,section)=>base+slug(en?'en':'zh',id)+'#'+section;
   return en?
+    '[Does Codex switch models after Reconnecting 5/5?]('+href('reconnect','retry-test')+') Two CLI builds, 24 local runs and 108 requests.\n\n'+
     'See the [Windows proxy comparison]('+href('reconnect','windows-flags')+'), [worked follow-up scores]('+href('quality','scoring')+') and [AGENTS.md loading test]('+href('quality','instructions')+').':
+    '[Codex 重连到 5/5 会换模型、降智吗？]('+href('reconnect','retry-test')+') 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。\n\n'+
     '[Windows 代理开关实测]('+href('reconnect','windows-flags')+') · [为什么追问只得 4/6]('+href('quality','scoring')+') · [换目录后 AGENTS.md 还在吗]('+href('quality','instructions')+')';
 }
 function diagnosticPreview(base,en){

@@ -1,0 +1,395 @@
+{
+  "checkedOn": "2026-12-27",
+  "platform": "Windows",
+  "source": "tools/codex-retry-check.cjs",
+  "transport": "Local HTTP Responses API fixture, SSE, WebSocket support disabled. No actual model. No partial assistant text. Default retry counts.",
+  "fieldsPerRequest": [
+    "model",
+    "reasoning.effort"
+  ],
+  "requested": ["gpt-5.4", "high"],
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {
+          "round": 1,
+          "scenario": "control",
+          "requests": [
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "http-503-x4",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "sse-cut-x5",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "sse-cut-all",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 1,
+          "terminal": "turn.failed",
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "control",
+          "requests": [
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "http-503-x4",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "sse-cut-x5",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "sse-cut-all",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 1,
+          "terminal": "turn.failed",
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "control",
+          "requests": [
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "http-503-x4",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "sse-cut-x5",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "sse-cut-all",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 1,
+          "terminal": "turn.failed",
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        }
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {
+          "round": 1,
+          "scenario": "control",
+          "requests": [
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "http-503-x4",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "sse-cut-x5",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "sse-cut-all",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 1,
+          "terminal": "turn.failed",
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "control",
+          "requests": [
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "http-503-x4",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "sse-cut-x5",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "sse-cut-all",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 1,
+          "terminal": "turn.failed",
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "control",
+          "requests": [
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "http-503-x4",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": [],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "sse-cut-x5",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 0,
+          "terminal": "turn.completed",
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "sse-cut-all",
+          "requests": [
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"],
+            ["gpt-5.4", "high"]
+          ],
+          "reconnecting": ["1/5", "2/5", "3/5", "4/5", "5/5"],
+          "exitCode": 1,
+          "terminal": "turn.failed",
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        }
+      ]
+    }
+  ]
+}

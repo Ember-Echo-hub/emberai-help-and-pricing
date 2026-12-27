@@ -4,6 +4,8 @@
 
 **[Codex 重连 1/5 → 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/)** · **[正在重新连接到这台电脑](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/)** · **[Codex 降智自测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/)**
 
+[Codex 重连到 5/5 会换模型、降智吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#retry-test) 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。
+
 [Windows 代理开关实测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#windows-flags) · [为什么追问只得 4/6](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#scoring) · [换目录后 AGENTS.md 还在吗](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#instructions)
 
 **[打开网站 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/)** · **[问题排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · **[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · **[提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents)** · [使用指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/)

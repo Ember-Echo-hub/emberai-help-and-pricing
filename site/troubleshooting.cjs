@@ -1,6 +1,7 @@
 'use strict';
 const {prompt:qualityPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
+const replay=require('./codex-retries.json');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -52,6 +53,38 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       note(t('只在支持 debug prompt-input 的 CLI 运行。调试输出可能包含本机指令、路径和环境信息，勿对外粘贴完整内容。','Use a CLI that supports debug prompt-input. The full debug output can contain local instructions, paths and environment details. Keep it private.'))+'</details>'+
       p(evidenceFile())+cite());
   }
+  function retryCheck(){
+    const results=replay.versions.flatMap(v=>v.trials);
+    const posts=results.reduce((sum,row)=>sum+row.requests.length,0);
+    const [model,effort]=replay.requested;
+    const scenarios=[
+      ['control',t('直接返回完整回复','Complete response')],
+      ['http-503-x4',t('先返回 4 次 HTTP 503','Four HTTP 503 errors first')],
+      ['sse-cut-x5',t('前 5 次回复流提前结束','First five streams cut short')],
+      ['sse-cut-all',t('每次回复流都提前结束','Every stream cut short')]
+    ];
+    const rows=scenarios.map(([key,label])=>{
+      const sample=results.find(x=>x.scenario===key);
+      return [label,sample.requests.length,sample.reconnecting.length?
+        sample.reconnecting[0]+' → '+sample.reconnecting.at(-1):t('没有','None'),
+        sample.receivedMockOK?t('收到 OK','Got OK'):t('失败','Failed')];
+    });
+    const data='<a href="'+esc(asset('codex-retries.json'))+'" download="codex-retries.json">'+t('下载逐次请求记录（JSON）','Download per-request results (JSON)')+'</a>';
+    const code=external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/tools/codex-retry-check.cjs',t('查看复现实验的源码','Review the replay script'));
+    return h('retry-test',t('Codex 重连到 5/5 会换模型、降智吗？','Does Reconnecting 5/5 mean Codex changed models?'),
+      p(t('不能凭 Reconnecting 5/5 判断模型降级。两版 Windows CLI 在 '+results.length+' 轮本机模拟中共发出 '+posts+' 次请求，model 始终是 '+model+'，reasoning.effort 始终是 '+effort+'。','Reconnecting 5/5 alone does not show a model downgrade. Across '+results.length+' local simulations, two Windows CLI builds sent '+posts+' requests. Every request specified '+model+' for model and '+effort+' for reasoning.effort.'))+
+      p(t('测试服务只在本机返回固定内容，没有调用真实模型。这里只验证了客户端发出的字段，无法判断线上服务的路由、推理质量或 WebSocket 行为。','The local server returned fixed events without invoking a real model. This checks outgoing client fields only. It cannot establish live routing, answer quality or WebSocket behavior.'))+
+      p(t('EmberAI 于 '+replay.checkedOn+' 在 '+versions.join(' 和 ')+' 上分别做了下列四组测试，每组各跑 3 轮。表中数字为单轮结果，包含首次请求。','On '+replay.checkedOn+', EmberAI ran each case three times per CLI build ('+versions.join(' and ')+'). Counts are per run and include the initial request.'))+
+      table([t('本机模拟条件','Local fixture'),t('请求数','Requests'),t('重连提示','Retry counter'),t('最终结果','Outcome')],rows)+
+      p(t('同样显示 5/5，第六次请求可能收到完整回复，也可能以 <code>stream disconnected before completion</code> 结束。先看最后一行和回复是否完整。HTTP 503 这一组也重试了，但没有出现重连计数。','The same 5/5 counter preceded both a complete sixth response and a final <code>stream disconnected before completion</code> error. Check the last line and whether the reply finished. The HTTP 503 case also retried, without a reconnect counter.'))+
+      p(data+' · '+code)+
+      '<details><summary>'+t('如何复现 5/5 和 HTTP 503 的区别？','How to reproduce the stream and HTTP 503 cases')+'</summary>'+
+      p(t('使用 Node.js 24，在仓库根目录运行下方命令。把示例路径换成本机可信的 codex.exe。最后的 3 表示每种情况各跑三轮。只需查看记录时，可直接下载上面的 JSON。','With Node.js 24, run this command from the repository root. Replace the sample path with your trusted codex.exe. The last argument requests three rounds per case. You can also inspect the JSON without running the script.'))+
+      copy('node tools/codex-retry-check.cjs "D:\\Codex\\codex.exe" 3',t('本机模拟命令','Local replay command'))+
+      p(t('脚本为每轮创建空目录和临时 CODEX_HOME，设定本机 HTTP 服务，保留默认重试次数。断流测试使用服务器发送事件（SSE），在 response.created 后、输出文字前结束响应，省略 response.completed。两版都提示使用备用模型元数据。这个提示本身不能证明模型切换。','Each run uses a fresh directory, a temporary CODEX_HOME, a loopback HTTP provider and default retry counts. The server ends the server-sent events (SSE) stream after response.created, before any answer text or response.completed. Both builds reported fallback model metadata. That warning alone does not demonstrate a model switch.'))+
+      p(source('effort',t('官方配置参考中的 HTTP 和 SSE 重试次数','HTTP and SSE retry counts in the configuration reference'))+' · <code>request_max_retries</code> · <code>stream_max_retries</code>')+'</details>'+
+      p(a(link('quality')+'#test',t('回复完整却漏要求？用同一道题对照新旧会话','Complete reply but skipped steps? Compare the same task in two chats')))+cite());
+  }
   function proxyCheck(){
     const names=['respect_system_proxy','system_proxy_fallback','responses_websockets','responses_websockets_v2'];
     return h('windows-flags',t('Windows 上的两行代理配置都需要改吗？','Do both Windows proxy flags need changing?'),
@@ -91,7 +124,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           [t('首轮正确，追问仍用旧数据','Follow-up keeps old values'),t('检查追问是否发在同一对话。用一条消息写全更新后的规则再测，区分更新遗漏与计算错误。','Verify the thread, then repeat all updated instructions in one message to separate missed updates from arithmetic errors.')],
           [t('换项目后才不按指令','Only one project fails'),t('核对工作目录、AGENTS.md 与更近的覆盖文件。用一条容易核验的规则测试。','Check the working directory, AGENTS.md and closer overrides with one verifiable rule.')],
           [t('回答中断，提示重连或模型已满','Incomplete reply, retries or capacity error'),t('先处理连接或容量提示。被截断的回答不能作为能力下降的证据。','Resolve connectivity or capacity first. An interrupted response is not evidence of a quality drop.')]
-        ])+p(a('#instructions',t('查看项目指令加载实测','Check instruction loading'))+' · '+a(link('reconnect'),t('重连到 5/5','Reconnecting 5/5'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
+        ])+p(a('#instructions',t('查看项目指令加载实测','Check instruction loading'))+' · '+a(link('reconnect')+'#retry-test',t('重连 5/5 会切换模型吗？','Can retries change the model?'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
       loadingCheck()+
       h('verify',t('说完成了，代码却没改？','Claims completion without changes?'),
         p(t('先核对工作区和分支，查看改动文件、测试命令、退出状态和失败项。没有运行结果就标为未验证。下面这段可以直接发回原对话。','Check the workspace, branch, changed files, test commands, exit status and failures. Treat missing evidence as unverified. Send this in the original chat.'))+
@@ -107,6 +140,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         ['#network',t('第一条慢，重试后能收到回复','The first reply arrives after a delay'),t('对照网络设置','Compare network settings')],
         ['#case-3',t('重试到 5/5 仍没有回复','No reply after 5/5'),t('看最后一行报错','Read the last error')],
         [tool('stream',1),t('已经开始回答，随后连接中断','A reply starts but cuts off'),t('检查未完成的操作','Review unfinished work')],
+        ['#retry-test',t('重连后怀疑模型变了','Worried the model changed after a retry'),t('看两版 CLI 断流实测','See the retry experiment')],
         [link('auth'),t('出现 401 Unauthorized','The final error is 401 Unauthorized'),t('核对登录','Check sign-in')],
         [link('capacity'),t('最后提示 Selected model is at capacity','The last error says “at capacity”'),t('检查模型与用量','Check model access')]
       ])+
@@ -121,6 +155,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           [t('能稳定回复，但漏步骤或答非所问','Replies finish but miss requirements'),t('保留模型和推理档位，用同题对照新旧会话。','Keep model and effort fixed and compare the same task across chats.')]
         ])+p(a(link('quality'),t('能正常回复？做一次 Codex 降智自测','Replies complete? Check Codex quality')))+
         copy(t('时间和时区：___。客户端与版本：___。发送前／首条／每条／中途：___。最后一行错误（去掉账号、路径和令牌）：___。新对话及网络对照：___。','Time and timezone: ___. Client/version: ___. Before sending / first / every / mid-reply: ___. Final error without identifiers, paths or secrets: ___. Fresh chat and network comparison: ___.'),t('复制复测记录模板','Retest notes')))+
+      retryCheck()+
       h('network',t('只有第一条慢，先查什么？','If only the first message is slow'),
         p(t('网页能打开，为什么 Codex 还在重连？部分 Codex 请求还要用安全 WebSocket。若只有一条网络出现问题，请管理员核对到 chatgpt.com 的 TCP 443、Upgrade: websocket 握手和长连接超时。','Why can a web page load while Codex reconnects? Some Codex requests also need a secure WebSocket. If only one network is affected, ask its administrator to check TCP 443 to chatgpt.com, the Upgrade: websocket handshake and timeouts on long connections.')+' '+source('net',t('OpenAI 网络要求','OpenAI network requirements')))+
         p(source('reconnect',t('用户报告 #24045','User report #24045'))+t(' 描述了新开或恢复对话时首条重试到 5/5，随后通过 HTTP 回退完成的现象。只有日志明确出现回退信息，才把它记为回退。不要从重试次数推断协议。',' describes a new or resumed conversation that completed after retries and an HTTP fallback. Record a fallback only if there is a supporting message or log entry. The counter alone does not identify the protocol.'))+

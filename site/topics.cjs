@@ -61,10 +61,10 @@ const topics={
   path:'codex/reconnecting-5-5',icon:'loop',tool:'reconnect',related:['computer','quality','capacity','transport'],review:checked,tip:true,
   title:["Codex 一直重连怎么办？Reconnecting 1/5 到 5/5 排查","Codex keeps reconnecting on Windows (1/5 to 5/5)"],
   short:['Codex 反复重连 1/5 到 5/5','Codex Reconnecting 1/5 to 5/5'],
-  desc:["Codex 一直显示正在重新连接，Reconnecting 1/5 到 5/5 后又恢复，或每次都没回复？用两次新对话区分首条延迟、WebSocket 中断和登录错误，附 Windows 两版 CLI 代理开关实测。","Codex keeps showing Reconnecting 1/5 through 5/5? Compare new chats, check the last error and see Windows proxy flags observed in two Codex CLI builds."],
+  desc:["Codex 一直显示正在重新连接，Reconnecting 1/5 到 5/5 后又恢复，或每次都没回复？用两次新对话排查首条延迟、WebSocket 中断和登录错误。附两版 Windows CLI 断流重试与代理开关实测。","Codex stuck on Reconnecting 1/5 to 5/5? Check the final error, compare first turns and see which model and effort two Windows CLI builds sent on retries."],
   lead:["Codex 重连到 5/5 后又能回复，先在两个新对话里各试两次“只回复 OK”，看是否只有首条慢。每次都失败，先看最后一行报错。若发送键一直是灰色，先查这台电脑的本机连接。","If Codex replies after Reconnecting 5/5, send “Reply only OK” twice in each of two new chats. Does only the first turn stall? If every attempt fails, read the final error. If Send stays disabled, check the local connection first."],
-  keywords:'重连五次 reconnecting 5/5 1/5 waiting for network connection Windows 系统代理 WebSocket HTTP',
-  refs:['status','net','reconnect','proxyFlags','featureList','proxyPolicy']
+  keywords:'重连五次 reconnecting 5/5 1/5 waiting for network connection Windows 系统代理 WebSocket HTTP stream disconnected before completion 重连后降智 重连换模型',
+  refs:['status','net','reconnect','proxyFlags','featureList','proxyPolicy','effort']
  },
  transport:{
   path:'codex/invalid-transport',icon:'terminal',tool:'invalid-transport',related:['reconnect'],

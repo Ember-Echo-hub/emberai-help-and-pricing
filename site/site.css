@@ -1,4 +1,10 @@
 /* 使用指南。颜色、字号、导航、搜索、两栏、翻页与页脚沿用工具的 skin。 */
+/* The footer is decorative. Defer its child background until near the viewport. */
+.valley{content-visibility:auto}
+.valley::before{content:"";position:absolute;inset:0;background:url(valley-day.webp) 50% 70%/cover no-repeat}
+:root[data-theme=dark] .valley::before{background-image:url(valley-night.webp)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .valley::before{background-image:url(valley-night.webp)}}
+@media(max-width:700px){.valley::before{background-position:53% 63%}}
 .topbar .actions{display:contents}
 .skip{position:fixed;top:-90px;left:12px;z-index:150;padding:9px 15px;background:var(--panel);border-radius:7px}
 .skip:focus{top:6px}
@@ -62,6 +68,7 @@
 .guideRail a{margin:3px 0;min-height:45px}
 article{min-width:0;color:var(--body-copy);font-size:16px;line-height:1.8;overflow-wrap:anywhere}
 article h1{font-size:clamp(25px,2.12vw,33px);letter-spacing:-.45px;text-wrap:balance;font-weight:700;color:var(--title);line-height:1.35}
+article .chapter h2{text-wrap:balance}
 article h1>span{display:inline-block;max-width:100%;vertical-align:top}
 @media(max-width:599px){body:not([data-guide=capacity]) article h1>span{display:inline}}
 article p,article .calc,article .tableWrap,article details,article .copyBox,article .refs,article .primary{margin-top:14px}
