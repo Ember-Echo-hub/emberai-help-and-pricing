@@ -33,7 +33,7 @@
 .cdxHistory .cdxBar{margin:0 0 6px;justify-content:space-between}
 .cdxRoute .cdxGo{display:inline-block;margin-top:10px;text-decoration:none}
 .cdxRoute [role=status]{margin-top:10px;color:var(--sub)}
-.cdxRoute select{white-space:normal}
+.cdxRoute select,.cdxLab select{appearance:auto;white-space:normal;padding-inline-end:8px}
 @container (max-width:350px){.cdxLab .cdxTabs button{font-size:13px;padding:7px}.cdxLab .cdxBar{gap:6px}}
 
 .cdxRoute [hidden]{display:none}

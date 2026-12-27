@@ -70,7 +70,7 @@ test('每页都有唯一标题、描述、语言、规范链接、分享图与�
     assert.ok(s.includes('<html lang="'+(lang==='en'?'en':'zh-Hans')+'"'+(lang?' data-tool="guides"':'')+'>'));
     assert.deepEqual(extract(s,/<link rel="canonical" href="(.*?)">/g),[base+route]);
     assert.ok(s.includes('property="og:url" content="'+base+route+'"'));
-    const image=id==='prompts'?(lang==='en'?'prompts-en':'prompts'):'help';
+    const image=({prompts:'prompts',quality:'quality'}[id]||'help')+(lang==='en'?'-en':'');
     assert.ok(s.includes('property="og:image" content="'+base+'assets/'+image+'.png"'));
     assert.ok(files['assets/'+image+'.png'].length>1000);
     const tags=markup(s);
@@ -419,7 +419,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
     '404.html','tool/index.html','sitemap.xml','robots.txt',
-    ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
+    ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
 

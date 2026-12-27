@@ -119,7 +119,7 @@ function renderPage(ctx,locale,id){
     {'@type':'ListItem',position:1,name:t('指南','Guides'),item:base+slug(locale)},
     {'@type':'ListItem',position:2,name:tr(entry.short),item:canon}
   ]}:{'@context':'https://schema.org','@type':isRoot?'WebSite':'CollectionPage',name:isRoot?'EmberAI 万事屋':homeTitle,url:canon,inLanguage:isRoot?['zh-Hans','en']:languages[locale]};
-  const shareImage=id==='prompts'?(isEn?'prompts-en':'prompts'):'help';
+  const shareImage=(id==='prompts'||id==='quality'?id:'help')+(isEn?'-en':'');
   const metadata=
     '<title>'+esc(title)+'</title>\n<meta name="description" content="'+esc(desc)+'">\n<link rel="canonical" href="'+canon+'">\n'+
     alts.map(([tag,u])=>'<link rel="alternate" hreflang="'+tag+'" href="'+u+'">').join('\n')+'\n'+
@@ -281,7 +281,7 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['assets/site.js']='/* BEGIN GUIDE SEARCH */\n'+read('tools/guide-search.cjs')+
     '\n/* END GUIDE SEARCH */\n'+read('site/codex-check.js')+'\n'+read('site/site.js');
   files['assets/ember.svg']=ctx.logo;
-  for(const img of ['help','prompts','prompts-en']){
+  for(const img of ['help','help-en','quality','quality-en','prompts','prompts-en']){
     const name='assets/'+img+'.png';
     files[name]=fs.readFileSync(path.join(root,name));
   }

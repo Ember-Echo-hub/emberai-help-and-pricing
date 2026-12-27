@@ -20,6 +20,18 @@
 
 **English** · Diagnose Codex reconnect loops and test skipped steps or ignored instructions. Follow the [English guide](./README.en.md) for a two-turn check with local scoring.
 
+<!-- DIAGNOSTIC VIEW -->
+
+<details><summary>查看重连排查和降智自测界面</summary>
+
+[![按现象选择重连步骤](./assets/help.png)](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/)
+
+[![复制题目，在本机核对回答](./assets/quality.png)](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/)
+
+</details>
+
+<!-- /DIAGNOSTIC VIEW -->
+
 <!-- SCOPE -->
 
 中英文排障工具收录 **47 个问题、83 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。

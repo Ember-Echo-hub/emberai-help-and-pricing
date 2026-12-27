@@ -31,6 +31,13 @@ function launch(base,snap){
     '[查看代充入口 ↗]('+base+'?lang=zh#help)（第三方推广）　进入万事屋后，点击搜索框下方的「前往 ProdClub」。'
   ].join('\n\n');
 }
+function diagnosticPreview(base,en){
+  const locale=en?'en':'zh',suffix=en?'-en':'';
+  const preview=(id,image,label)=>'[!['+label+'](./assets/'+image+suffix+'.png)]('+base+slug(locale,id)+')';
+  return '<details><summary>'+(en?'Preview the reconnect guide and quality check':'查看重连排查和降智自测界面')+'</summary>\n\n'+
+    preview('reconnect','help',en?'Choose a reconnect symptom':'按现象选择重连步骤')+'\n\n'+
+    preview('quality','quality',en?'Test two turns locally':'复制题目，在本机核对回答')+'\n\n</details>';
+}
 function promptIntro(base,en){
   const url=base+'?lang='+(en?'en':'zh')+'#agents';
   const guide=base+slug(en?'en':'zh','prompts');
@@ -41,6 +48,7 @@ function promptIntro(base,en){
 }
 function englishReadme(md,guides,base){
   const steps=guides.issues.reduce((n,i)=>n+i.plans.length,0);
+  md=block(md,'DIAGNOSTIC VIEW',diagnosticPreview(base,true));
   md=block(md,'PROMPT VIEW','[![Select a role and preview your Codex instructions](./assets/prompts-en.png)]('+base+'?lang=en#agents)');
   md=block(md,'SITE LAUNCH',[
     '[中文说明](./README.md) · **[Open EmberAI ↗]('+base+'?lang=en#help)** · [Price map]('+base+'?lang=en#global) · [Prompt builder]('+base+'?lang=en#agents) · [Guides]('+base+'en/)',
@@ -68,6 +76,7 @@ function readme(md,guides,snap,base=documentBase(md)){
   md=block(md,'SCOPE','中英文排障工具收录 **'+n+' 个问题、'+steps+' 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。\n\n'+
     promptIntro(base,false)+'\n\n**English** · Search '+n+' ChatGPT, Codex and API issues or compare subscription prices. '+promptIntro(base,true));
   md=block(md,'SITE LAUNCH',launch(base,snap));
+  md=block(md,'DIAGNOSTIC VIEW',diagnosticPreview(base,false));
   md=block(md,'PROMPT VIEW','[![按职业推荐或自由搭配 Codex 提示词](./assets/prompts.png)]('+base+'?lang=zh#agents)');
   md=block(md,'HELP VIEW','[![打开在线排障，搜索错误原文并查看处理步骤](./assets/help.png)]('+base+'#help)');
   md=block(md,'ONLINE ENTRY',entries(base,snap));

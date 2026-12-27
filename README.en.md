@@ -19,6 +19,18 @@ Search **47 issues and 83 troubleshooting paths** for ChatGPT, Codex and the API
 
 **[Download the single-file version](./index.html?raw=true)** · [Troubleshooting handbook](./GUIDES.md) · [Price tables](./PRICES.md)
 
+<!-- DIAGNOSTIC VIEW -->
+
+<details><summary>Preview the reconnect guide and quality check</summary>
+
+[![Choose a reconnect symptom](./assets/help-en.png)](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/)
+
+[![Test two turns locally](./assets/quality-en.png)](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/)
+
+</details>
+
+<!-- /DIAGNOSTIC VIEW -->
+
 ## Codex prompt builder
 
 <!-- PROMPT VIEW -->
