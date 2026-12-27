@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 EmberAI 万事屋
+// SPDX-License-Identifier: MPL-2.0
+// Mozilla Public License 2.0 — https://www.mozilla.org/MPL/2.0/
+// Module source included here in full | tools/guide-search.cjs
 'use strict';
 
 // 只索引事先写好的标题、错误和别名。不会把输入拼到 HTML、网址或复制内容中。

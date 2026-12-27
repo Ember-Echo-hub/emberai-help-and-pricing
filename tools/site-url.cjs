@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EmberAI 万事屋
+// SPDX-License-Identifier: MPL-2.0
+// Mozilla Public License 2.0 — https://www.mozilla.org/MPL/2.0/
 'use strict';
 // 仓库文档共享同一个发布地址。换域名时由 npm run sync -- --site 一起更新。
 const fs=require('node:fs'),path=require('node:path');

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 EmberAI 万事屋
+// SPDX-License-Identifier: MPL-2.0
+// Mozilla Public License 2.0 — https://www.mozilla.org/MPL/2.0/
+// Module source included here in full | tools/prices.cjs
 'use strict';
 // 此段也内嵌进 index.html，地图、分洲排行和地区表共用一个算法。
 const Prices = (() => {

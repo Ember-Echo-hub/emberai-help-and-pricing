@@ -14,6 +14,7 @@ const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\n');
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const {defaultSite,siteURL}=require('./site-url.cjs');
+const {save}=require('./site-output.cjs');
 const keys=Object.keys(topics);
 const featured=['prices','plans','payment','paid','reconnect','transport','computer','capacity','download'];
 const otherGuides=keys.filter(k=>!featured.includes(k));
@@ -217,6 +218,7 @@ function renderPage(ctx,locale,id){
     '<a href="https://openai.com/policies/terms-of-use/" target="_blank" rel="noopener noreferrer">'+t('查看 OpenAI 使用条款 ','OpenAI terms ')+glyph('out')+'</a>'+
     '<button id="toTop" type="button">'+t('回到顶部 ','Back to top ')+glyph('arrow')+'</button></div></div>'+
     '<div class="footerMeta"><p id="footText">'+t('独立指南，与 OpenAI 无隶属关系。站内查询只在本机处理。','Independent guide, unaffiliated with OpenAI. Search stays on your device.')+'</p>'+
+    '<!-- The site copyright notice excludes MPL-2.0 modules and third-party works. -->'+
     '<small>© 2026 '+wordmark+t('　·　保留所有权利','  ·  All rights reserved')+'</small></div></div>'+
     '<div class="landscape valley" aria-hidden="true">'+['day','night'].map(mode=>'<img class="'+mode+'Art" draggable="false" alt="" loading="lazy" src="'+prefix+'assets/valley-'+mode+'.webp">').join('')+'</div></footer>';
   const dialog='<dialog id="info" class="modal" aria-labelledby="infoTitle"><div class="sectionHead"><h2 id="infoTitle">'+how+'</h2>'+
@@ -267,7 +269,9 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['tool/index.html']=ctx.html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="robots" content="noindex,follow"><meta name="ember-guides" content="'+(local?'local':'site')+'">');
   files['assets/site.css']=ctx.shared.css;
   files['assets/appearance.js']=ctx.shared.theme;
-  files['assets/site.js']=read('tools/guide-search.cjs')+'\n'+read('site/site.js');
+  // 搜索模块与站点脚本各自保留授权，合并后仍标明源码边界。
+  files['assets/site.js']='/* BEGIN GUIDE SEARCH */\n'+read('tools/guide-search.cjs')+
+    '\n/* END GUIDE SEARCH */\n'+read('site/site.js');
   files['assets/ember.svg']=ctx.logo;
   files['assets/help.png']=fs.readFileSync(path.join(root,'assets/help.png'));
   // 顶部与页尾分别使用两组原画，在线按需加载，离线版仍内嵌在文件里。
@@ -282,24 +286,6 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
     }
   }
   return files;
-}
-function save(dir,files){
-  // 禁止跟随链接，避免无关内容混入静态发布目录。
-  function check(name){
-    const abs=path.join(dir,name),stat=fs.lstatSync(abs,{throwIfNoEntry:false});
-    if(!stat)return;
-    if(stat.isSymbolicLink())throw Error('不允许链接 '+name);
-    if(stat.isDirectory()){
-      if(name&&!Object.keys(files).some(f=>f.startsWith(name+'/')))throw Error('无关目录 '+name);
-      for(const child of fs.readdirSync(abs))check(name?name+'/'+child:child);
-    }else if(!stat.isFile()||!Object.hasOwn(files,name)||stat.nlink!==1)throw Error('无关文件 '+name);
-  }
-  check('');
-  for(const [name,content] of Object.entries(files)){
-    const dest=path.join(dir,name);
-    fs.mkdirSync(path.dirname(dest),{recursive:true});
-    fs.writeFileSync(dest,content);
-  }
 }
 function build({local=false,base=process.env.PAGES_BASE_URL||process.env.SITE_URL||defaultSite,dir=path.join(root,local?'.preview':'_site')}={}){
   const files=output({local,base});

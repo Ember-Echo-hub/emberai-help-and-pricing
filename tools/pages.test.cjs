@@ -15,6 +15,29 @@ const extract=(s,re)=>[...s.matchAll(re)].map(m=>m[1]);
 // 只从实际标签检查 ID 和站内链接，跳过工具脚本中的字符串、内嵌样式和数据。
 const markup=s=>s.replace(/(<(script|style)\b[^>]*>)[\s\S]*?<\/\2>/g,'$1</$2>');
 
+test('源码许可清单与模块声明一致，站点、离线版和预览保留源码边界',()=>{
+  const notice=read('NOTICE.md'), license=read('LICENSE');
+  assert.ok(license.startsWith('Mozilla Public License Version 2.0') && license.includes('Exhibit B -'));
+  const listed=extract(notice,/\]\(\.\/tools\/([\w.-]+\.cjs)\)/g).sort();
+  const marked=fs.readdirSync(__dirname).filter(name=>name.endsWith('.cjs')&&
+    /^\/\/ SPDX-License-Identifier: MPL-2\.0$/m.test(read('tools/'+name))).sort();
+  assert.deepEqual(listed,marked);
+  assert.ok(read('README.md').includes('](./NOTICE.md)'));
+  for(const [block,name] of [['PRICE ENGINE','prices.cjs'],['GUIDE SEARCH','guide-search.cjs']]){
+    assert.ok(marked.includes(name));
+    const source=read('tools/'+name).trim();
+    const targets=[inputs.html,files['index.html'],local['index.html'],files['tool/index.html'],local['tool/index.html']];
+    if(block==='GUIDE SEARCH')targets.push(files['assets/site.js'],local['assets/site.js']);
+    for(const html of targets){
+      const body=html.split('/* BEGIN '+block+' */')[1]?.split('/* END '+block+' */')[0];
+      assert.ok(body?.trim()===source,'缺少完整的 '+name+' 源码和许可标识');
+    }
+  }
+  for(const html of [inputs.html,files['index.html'],files['tool/index.html']]){
+    assert.ok(html.includes('The MIT License (MIT)')&&html.includes('Panayiotis Lipiridis'));
+  }
+});
+
 test('站长验证标记只输出在万事屋正式首页的 head 内',()=>{
   const live=output({inputs}),preview=output({inputs,local:true});
   const home=live['index.html'].split('</head>')[0];

@@ -20,6 +20,8 @@ ChatGPT Plus 多少钱、付款后还是免费版、Codex 一直重连到 5/5，
 
 <!-- /SCOPE -->
 
+**开源模块 · Open source**　[双语检索](./tools/guide-search.cjs)和[比价计算](./tools/prices.cjs)等模块采用 [MPL-2.0](./LICENSE)。[授权范围与复用示例](./NOTICE.md) · [Runnable examples](./tools/core.test.cjs). The license covers the listed source files. Original site content, artwork and branding are licensed separately.
+
 **[下载单文件离线版](./index.html?raw=true) · [查看排障手册](./GUIDES.md) · [查看订阅标价](./PRICES.md)**
 
 ## 中英文使用指南
@@ -124,10 +126,10 @@ Plus 有 192 个明确未税报价、8 个反推估算，另有 8 个地区缺�
 
 ## 版权与使用说明
 
-**© 2026 EmberAI万事屋 · 保留所有权利**
+© 2026 EmberAI 万事屋
 
-本项目免费供个人使用，允许下载离线网页、复制排障步骤自用，欢迎分享本站链接及提交 Issue。
+- **复用代码**　[授权清单](./NOTICE.md)中的检索、比价、校验、构建工具及测试按 [MPL-2.0](./LICENSE) 开源，允许商用。运行 `npm run test:core` 可用模拟数据试用检索和比价，无需下载网站素材或安装依赖。
+- **个人使用**　可免费下载离线网页、复制排障步骤自用、分享本站链接及提交 Issue。
+- **网站内容**　原创文章、排障文案、插画、界面设计和品牌标识未随代码开源。除法律和平台条款另有规定外，整站转载、镜像建站或将这些受保护的内容用于商业推广须另获授权。以上限制不适用于已按 MPL-2.0 开源的代码。
 
-除法律及平台条款另有规定外，未经授权，禁止将本站享有著作权的原创代码、设计及内容用于整站搬运、二次建站或商业推广。第三方资源遵循其原有许可。
-
-底图来自 [Natural Earth](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-details/)，仅作地理定位示意。旗帜来自 [flag-icons](https://github.com/lipis/flag-icons)，MIT 许可文本随网页保留。本站为独立指南，与 OpenAI 无隶属关系。部分标明推广的第三方链接可能产生佣金。
+第三方资源遵循各自许可。底图来自 [Natural Earth](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-details/)，仅作地理定位示意。旗帜来自 [flag-icons](https://github.com/lipis/flag-icons)，MIT 许可文本随网页保留。本站为独立指南，与 OpenAI 无隶属关系。部分标明推广的第三方链接可能产生佣金。
