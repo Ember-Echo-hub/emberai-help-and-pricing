@@ -133,12 +133,12 @@ function agentCard(data,i,n){
   if(!a.via)return null;
   const restore=a.restore?.plan===n+1;
   const prompt=[0,1].map(lang=>{
-    const item=lang?data.english[i.id]:i, p=item.plans[n];
+    const item=lang?data.english[i.id]:i, p=item.plans[n],error=i.plans[n].error||i.error;
     if(restore)return p.snippet.value;
     const title=item.title+(p.label?' · '+p.label:'');
     const header=lang?
-      'Help me with “'+title+'” on this computer.\nReference: '+i.error:
-      '请在这台电脑上帮我处理「'+title+'」。\n问题线索　'+i.error;
+      'Help me with “'+title+'” on this computer.\nReference: '+error:
+      '请在这台电脑上帮我处理「'+title+'」。\n问题线索　'+error;
     const scope=lang?
       'Check the actual situation first. Use the matching steps below, not every alternative. Carry out the work you can verify and tell me exactly where I need to take over.':
       '请先检查，按实际情况直接处理。遇到需要我操作的地方，告诉我点哪里、完成后怎么继续。';
@@ -235,6 +235,7 @@ function manual(data,base=require('./site-url.cjs').currentSite()){
   const out=['# ChatGPT 与 Codex 问题排查','',
     '**[打开在线排障 ↗]('+base+'?lang=zh#help)** · [English troubleshooting]('+base+'?lang=en#help) · [下载离线版](./index.html?raw=true)','',
     '**[Codex 重连分诊]('+base+'zh/'+topics.reconnect.path+'/)** · **[Codex 降智自测]('+base+'zh/'+topics.quality.path+'/)** · [Reconnect help]('+base+'en/'+topics.reconnect.path+'/) · [Quality check]('+base+'en/'+topics.quality.path+'/)','',
+    '[等待网络与发送失败]('+base+'zh/'+topics.reconnect.path+'/#waiting-for-network) · [Reconnecting... waiting for network]('+base+'en/'+topics.reconnect.path+'/#waiting-for-network) · [Error sending request]('+base+'en/'+topics.reconnect.path+'/#send-test)','',
     '**[提示词生成器]('+base+'?lang=zh#agents)**　按职业推荐或自由搭配。点「使用与修改」查看文件放在哪里、怎样合并已有约定。[如何修改 AGENTS.md]('+base+'zh/'+prompts+')','',
     '**[Prompt builder]('+base+'?lang=en#agents)**　Choose a role or build your own prompt. Select **Use & edit** to save or merge your instructions. [How to edit AGENTS.md]('+base+'en/'+prompts+')','',
     '在万事屋的搜索框里粘贴报错，就能查找对应步骤。在这份文字版里按 Ctrl + F（Mac 用 ⌘ + F）打开搜索框，粘贴错误原文查找。','',
@@ -249,6 +250,7 @@ function manual(data,base=require('./site-url.cjs').currentSite()){
     manualAgent(out,data,i);
     for(const p of i.plans){
       if(p.label)out.push('### '+p.label,'');
+      if(p.error)out.push('~~~',p.error,'~~~','');
       p.steps.forEach(([title,desc],n)=>{
         out.push((n+1)+'. **'+title+'**　'+inline(desc));
         if(p.snippet?.after===n+1)out.push('','   '+p.snippet.purpose,'','   ~~~',...p.snippet.value.split('\n').map(l=>'   '+l),'   ~~~','');

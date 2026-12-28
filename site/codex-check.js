@@ -127,6 +127,8 @@ const CodexCheck=(()=>{
   function route(el,en,url){
     const t=pick(en);
     const paths=[
+      ['reconnect',3,t('等待网络，发送请求失败','Waiting for network / error sending request'),
+        t('先核对任务进度，再用新对话测试。即使提示发送失败，接收端也可能已经读完请求。','Check progress before testing a fresh chat. The receiver may already have read the request.'),t('核对发送失败','Check the send error')],
       ['local-reconnect',0,t('发送键灰了，连接不到这台电脑','Send disabled on this computer'),
         t('先复制草稿。用同一账号分别新建普通聊天和本机任务，比较发送键是否可用。','Save your draft. Compare Send in a regular chat and a new local task on the same account.'),t('检查本机任务','Check local tasks')],
       ['reconnect',0,t('Windows 已启用系统代理','Windows system proxy enabled'),

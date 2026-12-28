@@ -2,6 +2,7 @@
 const {prompt:qualityPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
+const sendErrors=require('./codex-send-errors.json');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -52,6 +53,61 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       copy('[regex]::Matches((codex debug prompt-input "Check context" | Out-String), "ROOT_RULE_71|APP_RULE_82|ALT_RULE_93").Value',t('仅输出测试标记','Print only the markers'))+
       note(t('只在支持 debug prompt-input 的 CLI 运行。调试输出可能包含本机指令、路径和环境信息，勿对外粘贴完整内容。','Use a CLI that supports debug prompt-input. The full debug output can contain local instructions, paths and environment details. Keep it private.'))+'</details>'+
       p(evidenceFile())+cite());
+  }
+  function waitingForNetwork(){
+    const message=items.get('reconnect').plans[3].error;
+    const real=t('在公开的用户报告中，','In public reports, ');
+    return h('waiting-for-network',t('Codex 卡在等待网络怎么办？','How do I fix “waiting for network” in Codex?'),
+      '<p class="literal"><code class="sendError" lang="en">'+esc(message)+'</code></p>'+
+      p(t('发送消息后看到这两行，先查任务进度。即使接收端读完了请求，也可能出现这个错误。','If these lines appear after you send, check progress first. The receiver may have read the entire request.')+' '+a('#send-test',t('查看对照实验','See the disconnect experiment')))+
+      p(status()+' · '+t('若相关服务正在故障中，先保留草稿，恢复后再试。','If an incident affects your service, save your draft and retest after recovery.'))+
+      steps('reconnect',3,{
+        0:t('查看任务记录和文件变更。若刚才要求提交代码或上传文件，还要去目标位置核对结果。只继续尚未完成的部分。','Inspect the task log and changed files. If you requested a commit or upload, check the destination as well. Resume only the work that is still missing.'),
+        1:t('在原应用新建 Codex 对话，发“只回复 OK”。再用同一账号、同一网络，在普通网页聊天中试一次。网页能回复，只能确认这条路径可用。','In the affected app, open a fresh Codex chat and send “Reply only OK”. Try the same in regular web chat with the same account and network. A working browser only verifies that path.'),
+        2:t('保持账号、应用和模型不变，换到另一个允许使用的网络，再用新对话试一次。若只在原网络失败，请管理员核对 HTTPS、TCP 443 上的 WebSocket 升级和长连接超时。','Keep the account, app and model fixed. Try one fresh chat on a different permitted network. If only the original network fails, ask IT to check HTTPS, WebSocket upgrades over TCP 443 and long connection timeouts.'),
+        3:t('两种网络均失败时，核对应用版本和最近的配置变动。若配置过本机转发，检查当前提供方的 base_url 和转发服务是否运行。保留防火墙和证书校验。','If both networks fail, check the app version and recent configuration changes. If you use a local gateway, check the active provider’s base_url and whether that service is running. Keep the firewall and certificate checks enabled.')
+      })+
+      '<h3>'+t('为什么网页能用，桌面端却不行？','Why does the browser work while the desktop app fails?')+'</h3>'+
+      p(source('net',t('OpenAI 的网络说明','OpenAI’s network guide'))+
+        t('列出了 Codex 使用的 WebSocket 连接。普通网页能加载，并不能验证应用的握手和长连接。',' describes the WebSocket connection Codex can use. Loading a webpage does not test the app’s handshake or a long-lived connection.'))+
+      p(real+source('sendCase','#42936')+t(' 记录了本机转发地址指向未运行的服务。',' reports a local gateway pointing to a service that was not running. ')+
+        source('networkCase','#46148')+t(' 中有人换到手机热点后仍然失败。单看这两行不能确定是代理故障或账号受限。',' includes a case that persisted on a phone hotspot. The two lines alone do not establish a proxy fault or an account restriction.'))+
+      '<details><summary>'+t('还没恢复？复制精简反馈模板','Still failing? Copy a short support report')+'</summary>'+
+      p(t('保留报错文字，去掉账号、密钥、网址参数和工作内容。','Keep the error text. Remove account details, keys, URL parameters and private work.'))+
+      copy(message+'\n'+t('时间与时区 ___\n系统和应用版本 ___\n新建 Codex 对话 ___\n同网络的网页聊天 ___\n换到允许使用的另一网络 ___\n是否出现部分回复或文件变更 ___',
+        'Time and time zone ___\nOS and app version ___\nFresh Codex chat ___\nWeb chat on the same network ___\nOther permitted network ___\nPartial output or file changes ___'),t('连接问题反馈','Connection report'))+
+      p(source('app',t('查看应用反馈说明','App feedback instructions'))+' · '+contact())+'</details>'+
+      p(a(tool('reconnect',3),t('在排障工具里打开这四步','Open these four steps in the tool'))+' · '+a(link('computer'),t('发送键从一开始就是灰色？','Is Send already disabled?')))+cite());
+  }
+  function sendTest(){
+    const lab=sendErrors,all=lab.versions.flatMap(v=>v.trials);
+    const labels=[
+      ['close-on-accept',t('接受连接，未读 HTTP 就断开','Close on TCP accept, before reading HTTP')],
+      ['close-after-body',t('读完请求，未发响应头就断开','Read the POST, then close before response headers')],
+      ['sse-cut-all',t('发出首个 SSE 事件后结束','End after the first SSE event')],
+      ['control',t('完整返回模拟回复','Send a complete mock reply')]
+    ];
+    const rows=labels.map(([key,label])=>{
+      const trials=all.filter(v=>v.scenario===key);
+      const read=trials.reduce((n,item)=>n+item.parsedPosts,0);
+      const outcome=trials[0].error?.replace(/^stream disconnected before completion: /,'')||'OK';
+      return [label,read+'/'+trials.length,outcome];
+    });
+    const file='codex-send-errors.json';
+    const data='<a href="'+esc(asset(file))+'" download="'+file+'">'+t('每轮结果（JSON）','Per-run results (JSON)')+'</a>';
+    return h('send-test',t('“error sending request” 能证明请求没发出去吗？','Does “error sending request” rule out delivery?'),
+      p(t('不能。在两版 Windows Codex CLI 的本机测试中，模拟服务在读取请求前断开，或读完请求却没发回响应头，客户端都报了同样的错误。后一组 6 轮都已读完请求。任务是否执行，还要单独核对。','No. Two Windows Codex CLI builds reported the same error when the listener closed before reading HTTP and when it closed after reading the entire POST. In the latter case the server parsed the request in all six trials. Receipt alone cannot establish that a task ran.'))+
+      p(t('EmberAI 于 '+lab.checkedOn+' 在 '+lab.versions.map(v=>v.version).join(' 和 ')+' 上各跑了 4 组，每组 3 次，共 '+all.length+' 轮。中间一列为模拟服务完整解析请求的轮数。','On '+lab.checkedOn+', EmberAI ran four cases three times each on versions '+lab.versions.map(v=>v.version).join(' and ')+', for '+all.length+' trials. The middle column counts trials in which the mock server parsed the whole request.'))+
+      table(t(['模拟条件','读完请求','CLI 结果'],['Test condition','POST parsed','CLI result']),rows)+
+      p(t('这是关闭自动重试的本机 HTTP 对照实验，没有调用线上模型。CLI 记录的是错误末尾，桌面端两行提示见','This local HTTP experiment disabled retries and used no live model. The table shows CLI error suffixes. For the two-line desktop message, see ')+
+        a('#waiting-for-network',t('桌面报错示例','the desktop example'))+t('。不能据此判断线上请求是否到达、是否扣费或具体故障原因。','. This test cannot establish delivery, billing or the cause of a live incident.'))+
+      p(data+' · '+external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/'+lab.source,t('复现实验源码','Reproduction script')))+
+      '<details><summary>'+t('怎样复现发送错误？','How to reproduce the send error')+'</summary>'+
+      p(t('在仓库根目录用 Node.js 24 运行，把示例路径替换为本机可信的 Codex CLI。脚本使用临时 CODEX_HOME 和本机回环地址，不需要密钥。','From the repository root with Node.js 24, substitute the path of a trusted Codex CLI. This uses a temporary CODEX_HOME and a loopback listener. No API key is needed.'))+
+      copy('node tools/codex-retry-check.cjs "D:\\Codex\\codex.exe" 3 --send-errors',t('发送失败对照','Send error comparison'))+
+      p(t('本组设定 request_max_retries=0、stream_max_retries=0，关闭 WebSocket。两版都提示使用备用模型元数据。前两组的完整错误如下。此处统计应用解析的请求数，不能反推网络传输了多少字节。','This mode sets request_max_retries=0 and stream_max_retries=0 with WebSockets off. Both builds reported fallback model metadata. The first two cases produced the full error below. Application reads cannot measure bytes on the wire.'))+
+      '<p class="literal"><code lang="en">'+esc(all.find(v=>v.scenario==='close-after-body').error)+'</code></p>'+
+      p(source('effort',t('官方重试配置','Retry settings'))+' · '+a('#retry-test',t('另一个实验使用默认重试次数','Separate experiment with default retries')))+'</details>'+cite());
   }
   function retryCheck(){
     const results=replay.versions.flatMap(v=>v.trials);
@@ -136,6 +192,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     reconnect(){
       const more=n=>p(button(tool('reconnect',n),t('查看完整提示词与复测','Open the full prompt and retest')));
       return '<div id="reconnectRoute" data-help="'+esc(tool())+'"></div>'+situations(t('按现象查找对应步骤','Which symptom matches your case?'),[
+        ['#waiting-for-network',t('发送后卡在 waiting for network','Waiting for network after I send'),t('检查发送失败','Check the send error')],
         [link('computer'),t('还没发出，提示“正在重新连接到这台电脑”','Send is disabled before the first message'),t('检查本机连接','Check the local connection')],
         ['#network',t('第一条慢，重试后能收到回复','The first reply arrives after a delay'),t('对照网络设置','Compare network settings')],
         ['#case-3',t('重试到 5/5 仍没有回复','No reply after 5/5'),t('看最后一行报错','Read the last error')],
@@ -144,6 +201,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         [link('auth'),t('出现 401 Unauthorized','The final error is 401 Unauthorized'),t('核对登录','Check sign-in')],
         [link('capacity'),t('最后提示 Selected model is at capacity','The last error says “at capacity”'),t('检查模型与用量','Check model access')]
       ])+
+      waitingForNetwork()+sendTest()+
       h('compare',t('新对话首条消息重连五次，怎么定位？','Why does the first message retry five times?'),
         p(t('保存草稿，先看服务状态。保持账号、模型、工作目录和网络不变，新建对话 A，发“只回复 OK”。收到完整回复后再发一次。在新对话 B 重复同样操作，分别记录首条和第二条是否重连。若首条一直失败，不必继续发送，直接看最后一行。','Save the draft and check service status. Keep the account, model, working directory and network fixed. In new chat A, send “Reply only OK” and repeat after a complete reply. Do the same in new chat B. Record retries on each turn. If the first message never completes, stop and check the final error.'))+
         table([t('观察结果','Observation'),t('优先检查','Next check')],[
@@ -178,6 +236,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     computer(){
       return raw('local-reconnect')+situations(t('先确认消息能否发出','Can you send the message?'),[
         ['#case-1',t('能打字，但发送键一直是灰色的','I can type, but Send stays disabled'),t('对照本机任务','Test a local task')],
+        [link('reconnect')+'#waiting-for-network',t('发送后出现 error sending request','I get “error sending request” after sending'),t('核对任务与网络','Check progress and network')],
         [link('reconnect'),t('已发出，随后从 1/5 数到 5/5','It sends, then retries from 1/5 to 5/5'),t('排查重试','Check retries')],
         [link('workCli'),t('运行工具时才提示 CODEX_CLI_PATH','A tool reports CODEX_CLI_PATH'),t('检查程序路径','Check the launch path')]
       ])+

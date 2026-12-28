@@ -3,7 +3,7 @@
 const checked='2026-12-27';
 const diagnostics={
   computer:{
-    path:'codex/reconnecting-to-this-computer',tool:'local-reconnect',icon:'link',related:['reconnect','workCli','transport'],
+    path:'codex/reconnecting-to-this-computer',review:'2026-12-28',tool:'local-reconnect',icon:'link',related:['reconnect','workCli','transport'],
     title:['Codex 卡在“正在重新连接到这台电脑”，发送键灰了怎么办？','ChatGPT Work Stuck on “Reconnecting to This Computer” on Windows'],
     short:['正在重新连接到这台电脑','Reconnecting to this computer'],
     hint:['发送键变灰，普通聊天却能用','Send is disabled in Work, but regular chat works.'],
@@ -166,7 +166,7 @@ const diagnostics={
   }
 };
 for(const entry of Object.values(diagnostics)){
-  entry.review=checked;
+  entry.review??=checked;
   entry.tip=true;
 }
 const labels={

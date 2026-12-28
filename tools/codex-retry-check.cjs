@@ -1,16 +1,25 @@
 'use strict';
 
 // Offline replay for the Codex reconnect guide. No accounts, API keys or model responses.
-// Usage: node tools/codex-retry-check.cjs "D:\path\to\codex.exe" [rounds]
+// Usage: node tools/codex-retry-check.cjs "D:\path\to\codex.exe" [rounds] [--send-errors]
+// --send-errors isolates each failure stage with provider retries disabled. The original replay uses defaults.
 const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
-const http=require('node:http'), {once}=require('node:events');
+const net=require('node:net'), http=require('node:http'), {once}=require('node:events');
 const {spawn,execFileSync}=require('node:child_process');
 const {zstdDecompressSync}=require('node:zlib');
 
 const model='gpt-5.4',effort='high',marker='EMBER_CHECK_71';
 const cases=['control','http-503-x4','sse-cut-x5','sse-cut-all'];
 
+const sendCases=['close-on-accept','close-after-body','sse-cut-all','control'];
+// Only publish known, literal CLI messages. Never dump arbitrary stderr, URLs or credentials.
+const allowedErrors=[
+  'stream disconnected before completion: error sending request',
+  'stream disconnected before completion: stream closed before response.completed'
+];
+
 function mockReply(res,scenario,n){
+  if(scenario==='close-after-body'){res.socket.destroy();return}
   if(n>8){res.writeHead(400).end();return}
   if(scenario==='http-503-x4'&&n<=4){
     res.writeHead(503,{'Content-Type':'application/json'});
@@ -42,13 +51,15 @@ function isolatedEnv(folder){
   return env;
 }
 
-async function trial(binary,scenario){
+async function trial(binary,scenario,sendErrors){
   const parent=fs.realpathSync(os.tmpdir());
   const folder=fs.mkdtempSync(path.join(parent,'ember-retry-'));
   const env=isolatedEnv(folder),cwd=path.join(folder,'fixture');
   const requests=[];
-  let invalid=false;
-  const server=http.createServer(async(req,res)=>{
+  let invalid=false,accepted=0;
+  // In this branch the listener never reads or parses HTTP. No claim about bytes in the OS buffer.
+  const beforeRead=scenario==='close-on-accept';
+  const server=beforeRead?net.createServer(socket=>socket.destroy()):http.createServer(async(req,res)=>{
     if(req.method!=='POST'||req.url!=='/v1/responses'){res.writeHead(404).end();return}
     try{
       const chunks=[];
@@ -69,6 +80,7 @@ async function trial(binary,scenario){
       res.writeHead(400).end();
     }
   });
+  server.on('connection',()=>{accepted++});
   try{
     fs.mkdirSync(cwd);
     fs.mkdirSync(env.CODEX_HOME);
@@ -79,26 +91,36 @@ async function trial(binary,scenario){
       'model_provider="lab"','model="'+model+'"','model_reasoning_effort="'+effort+'"',
       'check_for_update_on_startup=false','[analytics]','enabled=false',
       '[model_providers.lab]','name="Local replay"','base_url="'+endpoint+'"',
-      'wire_api="responses"','requires_openai_auth=false','supports_websockets=false',''
+      'wire_api="responses"','requires_openai_auth=false','supports_websockets=false',
+      ...(sendErrors?['request_max_retries=0','stream_max_retries=0']:[]),''
     ].join('\n'));
     const child=spawn(binary,['exec','--sandbox','read-only','--ephemeral','--skip-git-repo-check',
       '--json','Return only OK. '+marker],{cwd,env,stdio:['ignore','pipe','ignore'],timeout:90000,windowsHide:true});
     let stdout='';
     child.stdout.setEncoding('utf8').on('data',str=>stdout+=str);
     const [exitCode,signal]=await once(child,'close');
-    if(invalid||!requests.length||signal)throw Error('No valid replay. Check the CLI version and local provider settings.');
+    if(invalid||!accepted||(!beforeRead&&!requests.length)||signal||exitCode===null)throw Error('No valid replay. Check the CLI version and local provider settings.');
     const events=stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line));
     const reconnecting=events.filter(e=>e.type==='error').flatMap(e=>{
       const m=/Reconnecting\D{0,5}(\d+\/\d+)/i.exec(e.message);
       return m?[m[1]]:[];
     });
+    if(sendErrors){
+      const last=events.at(-1),error=last?.error?.message??null;
+      if(!['turn.completed','turn.failed'].includes(last?.type)||
+        (last.type==='turn.failed'?!allowedErrors.includes(error):error!==null))
+        throw Error('Unexpected CLI response. Omitted unrecognized output.');
+      return {scenario,accepted,parsedPosts:requests.length,terminal:last.type,error,exitCode,
+        receivedMockOK:events.some(e=>e.item?.type==='agent_message'&&e.item.text==='OK'),
+        fallbackMetadata:/fallback metadata/i.test(stdout)};
+    }
     return {scenario,requests,reconnecting,exitCode,
       terminal:events.at(-1).type,
       receivedMockOK:events.some(e=>e.item?.type==='agent_message'&&e.item.text==='OK'),
       fallbackMetadata:/fallback metadata/i.test(stdout)};
   }finally{
     server.close();
-    server.closeAllConnections();
+    if(!beforeRead)server.closeAllConnections();
     // Only the freshly created scratch folder is eligible for cleanup.
     if(path.dirname(folder)===parent&&/^ember-retry-[a-zA-Z0-9]{6}$/.test(path.basename(folder))&&
        !fs.lstatSync(folder).isSymbolicLink()&&fs.realpathSync(folder)===folder){
@@ -107,16 +129,19 @@ async function trial(binary,scenario){
   }
 }
 async function main(){
-  const binary=process.argv[2],rounds=Number(process.argv[3]||1);
-  if(!binary||!path.isAbsolute(binary)||!/^codex(?:\.exe)?$/i.test(path.basename(binary))||
-      !Number.isInteger(rounds)||rounds<1||rounds>5)throw Error('Supply the absolute path of your trusted Codex binary, then optionally 1 to 5 rounds.');
+  const binary=process.argv[2],args=process.argv.slice(3);
+  const sendErrors=args.at(-1)==='--send-errors';
+  if(sendErrors)args.pop();
+  const rounds=Number(args[0]||1);
+  if(args.length>1||!binary||!path.isAbsolute(binary)||!/^codex(?:\.exe)?$/i.test(path.basename(binary))||
+      !Number.isInteger(rounds)||rounds<1||rounds>5)throw Error('Supply the absolute path of your trusted Codex binary, then optionally 1 to 5 rounds and --send-errors.');
   const version=execFileSync(binary,['--version'],{encoding:'utf8',windowsHide:true}).trim().replace(/^codex-cli /,'');
   if(!/^\d+\.\d+\.\d+[-.a-z0-9]*$/i.test(version))throw Error('Unexpected Codex version');
   const trials=[];
   for(let round=1;round<=rounds;round++){
-    for(const scenario of cases)trials.push({round,...await trial(binary,scenario)});
+    for(const scenario of (sendErrors?sendCases:cases))trials.push({round,...await trial(binary,scenario,sendErrors)});
   }
   console.log(JSON.stringify({version,trials},null,2));
 }
 if(require.main===module)main().catch(err=>{console.error(err.message);process.exitCode=1});
-module.exports={mockReply,cases};
+module.exports={mockReply,cases,sendCases};

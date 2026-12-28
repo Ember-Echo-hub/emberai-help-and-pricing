@@ -35,8 +35,10 @@ function launch(base,snap){
 function fieldChecks(base,en){
   const href=(id,section)=>base+slug(en?'en':'zh',id)+'#'+section;
   return en?
+    '[Reconnecting... waiting for network]('+href('reconnect','waiting-for-network')+') followed by “Connection failed: error sending request”? Check progress before resending. [See when a server can already have the request]('+href('reconnect','send-test')+').\n\n'+
     '[Does Codex switch models after Reconnecting 5/5?]('+href('reconnect','retry-test')+') Two CLI builds, 24 local runs and 108 requests.\n\n'+
     'See the [Windows proxy comparison]('+href('reconnect','windows-flags')+'), [worked follow-up scores]('+href('quality','scoring')+') and [AGENTS.md loading test]('+href('quality','instructions')+').':
+    '[Codex 等待网络，发送请求失败]('+href('reconnect','waiting-for-network')+')。看到“Connection failed: error sending request”先核对任务进度。[为什么提示失败时仍可能已经送达]('+href('reconnect','send-test')+')\n\n'+
     '[Codex 重连到 5/5 会换模型、降智吗？]('+href('reconnect','retry-test')+') 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。\n\n'+
     '[Windows 代理开关实测]('+href('reconnect','windows-flags')+') · [为什么追问只得 4/6]('+href('quality','scoring')+') · [换目录后 AGENTS.md 还在吗]('+href('quality','instructions')+')';
 }

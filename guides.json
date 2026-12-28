@@ -400,12 +400,20 @@
     "repairWin": [
       "Microsoft · 修复 Windows 应用",
       "https://support.microsoft.com/en-us/windows/repair-apps-and-programs-in-windows-e90eefe4-d0a2-7c1b-dd59-949a9030f317"
+    ],
+    "sendCase": [
+      "两行报错的用户报告 #42936",
+      "https://github.com/openai/codex/issues/42936"
+    ],
+    "networkCase": [
+      "桌面与网页对照案例 #46148",
+      "https://github.com/openai/codex/issues/46148"
     ]
   },
   "issues": [
     {
       "id": "reconnect",
-      "title": "Codex 反复重连，卡在 1/5 到 5/5",
+      "title": "Codex 一直重连，等待网络或卡在 5/5",
       "products": [
         "Codex"
       ],
@@ -415,6 +423,7 @@
       "aliases": [
         "reconnecting",
         "reconnect",
+        "Codex 反复重连，卡在 1/5 到 5/5",
         "reconnecting 1/5",
         "reconnecting 2/5",
         "reconnecting 3/5",
@@ -504,7 +513,7 @@
         "连接被重置",
         "流式连接断开"
       ],
-      "lead": "先看消息能否发出，再看重试结束时的最后一行。只有第一条慢、每次都失败和回答中断，需要分开排查。",
+      "lead": "发送后停在 waiting for network，先核对任务进度，再用空白对话测试。若首条重试后能回复，或输出中途断开，按实际现象分开排查。",
       "warning": "先保存未发送的文字。仅在 Windows 确实使用系统代理、当前版本支持对应选项时，才考虑修改配置。",
       "refs": [
         "proxy",
@@ -516,7 +525,11 @@
         "config",
         "reconnect",
         "proxyFlags",
-        "featureList"
+        "featureList",
+        "sendCase",
+        "networkCase",
+        "app",
+        "status"
       ],
       "question": "你遇到哪种情况？",
       "plans": [
@@ -652,10 +665,57 @@
             "如果任务已经改过文件，点开变更列表，先核对已完成的部分，再让它继续。",
             "把最后一行英文报错粘贴到上面的搜索框，通常比搜「重连」更准。"
           ]
+        },
+        {
+          "label": "等待网络，发送失败",
+          "error": "Reconnecting... waiting for network\nConnection failed: error sending request",
+          "hints": [
+            "Reconnecting... waiting for network",
+            "Connection failed: error sending request",
+            "waiting for network",
+            "error sending request",
+            "等待网络",
+            "正在等待网络",
+            "发送请求时出错",
+            "发送请求失败",
+            "发送请求时发生错误",
+            "连接失败，发送请求出错"
+          ],
+          "refs": [
+            "status",
+            "net",
+            "app",
+            "sendCase",
+            "networkCase",
+            "config"
+          ],
+          "steps": [
+            [
+              "重发前核对任务",
+              "看到 Connection failed: error sending request，先看任务记录、文件变更和外部操作是否完成。这条提示无法证明请求没到达。不要重复提交原任务。"
+            ],
+            [
+              "用空白对话做对照",
+              "查看 OpenAI 服务状态。在原应用新建 Codex 对话，只发“只回复 OK”。再用同一账号、同一网络试普通网页聊天。网页可用也要单独核对 Codex。"
+            ],
+            [
+              "只换一个条件",
+              "若仍失败，在允许使用的另一网络用同一应用再试一次。若仅原网络失败，请管理员核对 HTTPS 和 WebSocket 升级。两边都失败且曾配置本机转发时，核对客户端实际使用的地址和本机服务是否运行。"
+            ],
+            [
+              "核对应用并记录结果",
+              "核对应用版本和近期配置变动。记录时间与时区、客户端版本、两行报错和对照结果。仍然失败时只提供脱敏信息，不附密钥、完整地址或原始日志。"
+            ]
+          ],
+          "check": "回到原应用和原网络，新对话能收到完整的 OK，末尾没有连接错误。确认原任务进度后，只继续未完成的步骤。",
+          "extra": [
+            "若还没发出，发送键就是灰色，查“正在重新连接到这台电脑”。",
+            "若已收到部分输出，查“回答中断”。看到 401 或 at capacity 时，优先按最后一行的具体报错处理。"
+          ]
         }
       ],
       "task": "找最近一次首条请求从 WebSocket 握手到 HTTP 回退的时间线，分清代理端口失效、配置未加载、网关中断和服务返回错误。先核对当前客户端的配置目录、启动方式、实际代理来源和可用开关。只对匹配的情况动手，保留已有配置和其他应用的网络设置。",
-      "reviewed": "2026-12-27"
+      "reviewed": "2026-12-28"
     },
     {
       "id": "capacity",
@@ -6118,7 +6178,7 @@
   },
   "english": {
     "reconnect": {
-      "title": "Codex keeps reconnecting from 1/5 to 5/5",
+      "title": "Codex keeps reconnecting or waiting for network",
       "aliases": [
         "first message",
         "keeps reconnecting",
@@ -6127,6 +6187,7 @@
         "connection refused",
         "websocket handshake",
         "proxy settings",
+        "Codex keeps reconnecting from 1/5 to 5/5",
         "reconnects 5 times",
         "codex stuck in a loop",
         "retry loop",
@@ -6144,7 +6205,7 @@
         "reconnecting on every prompt",
         "connection reset by peer"
       ],
-      "lead": "Check whether you can send, then read the final error. A slow first reply, repeated failures and an interrupted stream need different checks.",
+      "lead": "If Codex says “waiting for network” after you send, check progress before retrying in a fresh chat. A slow first turn and a partial reply need different checks.",
       "task": "Trace the most recent first request from the WebSocket handshake to the HTTP fallback. Check which client, configuration directory, startup method, proxy source and feature flags are in use. Distinguish an inactive port from an ignored setting, a gateway interruption or a server error. Fix only the confirmed cause and preserve existing settings for other apps.",
       "plans": [
         {
@@ -6252,10 +6313,43 @@
             "stuck on 5/5",
             "every prompt fails"
           ]
+        },
+        {
+          "label": "Waiting for network",
+          "hints": [
+            "Reconnecting... waiting for network",
+            "Connection failed: error sending request",
+            "waiting for network",
+            "error sending request",
+            "waiting on network"
+          ],
+          "steps": [
+            [
+              "Check progress before resending",
+              "After “Connection failed: error sending request”, check task history, file changes and any external actions. The message cannot tell you whether the request arrived. Avoid repeating the original task."
+            ],
+            [
+              "Try a blank conversation",
+              "Check OpenAI status. Open a fresh Codex chat in the affected app and send only “Reply only OK”. Compare with a regular web chat on the same account and network. A working browser only verifies that path."
+            ],
+            [
+              "Change one variable",
+              "If it still fails, try the same app once on another permitted network. If only the original network fails, ask IT to check HTTPS and WebSocket upgrades. If both fail and you use a local gateway, verify the effective endpoint and whether the local service is running."
+            ],
+            [
+              "Check the app and record the result",
+              "Review recent app or configuration changes. Note the time and time zone, client version, both error lines and the comparison results. If needed, share a redacted summary. Omit keys, full URLs and raw logs."
+            ]
+          ],
+          "check": "On the original network and app, a new chat returns a complete OK without a connection error. Check progress on the old task before resuming only the unfinished steps.",
+          "extra": [
+            "If Send is disabled before the first message, look for “Reconnecting to this computer”.",
+            "For partial output, look for an interrupted stream. If the last line says 401 or at capacity, follow that specific error first."
+          ]
         }
       ],
       "warning": "Save unsent text first. Only consider changing proxy settings if you use a Windows system proxy and your version supports the options.",
-      "question": "What’s your setup?"
+      "question": "What do you see?"
     },
     "capacity": {
       "title": "The selected model is at capacity",
@@ -9415,10 +9509,14 @@
       "kind": "fix",
       "via": "codex",
       "title": [
-        "查代理、修复连接，再测两次",
-        "Check the proxy, fix the connection and test twice"
+        "先核对任务进度，再排查连接",
+        "Check task progress and diagnose the connection"
       ],
       "actions": [
+        [
+          "如果看到 Reconnecting... waiting for network 或 Connection failed: error sending request，先只读核对任务进度和已有变更。不要重发原任务。先区分发送前、请求中和部分输出后断线。核对本机转发仅限已配置的服务，不能凭报错判定代理故障。",
+          "If you see Reconnecting... waiting for network or Connection failed: error sending request, inspect task progress and existing changes first. Do not resubmit the task. Distinguish a disabled Send button from a failed request or a partial reply. Check only configured gateways. The error alone cannot identify a proxy failure."
+        ],
         [
           "先确认出问题的是桌面应用、扩展还是命令行，以及系统和启动入口。只看最近一次首条消息重连的错误类型和时间。若最后是 401、用量上限或 at capacity，转到登录、用量或模型选择，不改网络。",
           "Identify the failing desktop app, extension or CLI, its OS and how it starts. Check only the timing and error type for the latest first-message retries. If the final error is 401, a usage limit or at capacity, address sign-in, usage or model selection and leave network settings alone."

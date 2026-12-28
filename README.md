@@ -4,6 +4,8 @@
 
 **[Codex 重连 1/5 → 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/)** · **[正在重新连接到这台电脑](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/)** · **[Codex 降智自测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/)**
 
+[Codex 等待网络，发送请求失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#waiting-for-network)。看到“Connection failed: error sending request”先核对任务进度。[为什么提示失败时仍可能已经送达](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#send-test)
+
 [Codex 重连到 5/5 会换模型、降智吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#retry-test) 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。
 
 [Windows 代理开关实测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#windows-flags) · [为什么追问只得 4/6](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#scoring) · [换目录后 AGENTS.md 还在吗](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#instructions)
@@ -38,7 +40,7 @@
 
 <!-- SCOPE -->
 
-中英文排障工具收录 **47 个问题、83 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。
+中英文排障工具收录 **47 个问题、84 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。
 
 [提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents) 提供 **10 种职业、17 个任务模板和 96 条提示词**。选好后可以直接复制，也可以下载到项目里长期使用。[如何生成和修改 AGENTS.md →](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/agents-md-generator/)
 

@@ -6,11 +6,13 @@
 
 **[Codex Reconnecting 1/5 to 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/)** · [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) · **[Codex quality check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/)**
 
+[Reconnecting... waiting for network](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#waiting-for-network) followed by “Connection failed: error sending request”? Check progress before resending. [See when a server can already have the request](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#send-test).
+
 [Does Codex switch models after Reconnecting 5/5?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#retry-test) Two CLI builds, 24 local runs and 108 requests.
 
 See the [Windows proxy comparison](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#windows-flags), [worked follow-up scores](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#scoring) and [AGENTS.md loading test](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#instructions).
 
-Search **47 issues and 83 troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.
+Search **47 issues and 84 troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.
 
 [Build a Codex prompt](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) from **10 roles, 17 task templates and 96 instructions**. Copy it into a chat or download it for your project. [Create and edit AGENTS.md →](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/)
 

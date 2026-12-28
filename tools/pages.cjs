@@ -25,7 +25,7 @@ const languages={zh:'zh-Hans',en:'en'};
 // Keep one canonical guide per problem. The smaller sitemap lets the owner inspect these pages as a group.
 const codexFocus={
   reconnect:{published:'2026-12-26',links:[
-    ['compare','复测步骤','Retest'],['retry-test','5/5 会换模型吗','Does 5/5 switch models?'],['windows-flags','代理开关实测','Windows flags'],['case-3','最后一行报错','Final error']
+    ['waiting-for-network','等待网络','Waiting for network'],['compare','5/5 复测','Test 5/5'],['retry-test','5/5 会换模型吗','Does 5/5 switch models?'],['windows-flags','代理开关实测','Windows flags'],['case-3','最后一行报错','Final error']
   ]},
   computer:{published:'2026-12-27',links:[
     ['case-1','本机对照','Local test'],['compare','结果解读','Results'],['evidence','公开案例','Reports']
@@ -198,7 +198,7 @@ function renderPage(ctx,locale,id){
       plans:t('对比付款方式、续费和取消入口','Compare payment options and find where to cancel.'),
       payment:t('排查拒付、验证失败和扣款限制','Check card limits and verification errors.'),
       paid:t('核对扣款记录，找回已购订阅','Check the charge and restore your subscription.'),
-      reconnect:t('区分发送前卡住和发出后重试，查看最后一行报错','Distinguish a disabled Send button from repeated retries.'),
+      reconnect:t('等待网络、发送请求失败，或重试到 5/5 才有回复','Waiting for network, error sending request or a late first reply.'),
       transport:t('检查启动方式、WSL 和本地文件夹','Check the launch mode, WSL and local folders.')
     };
     const rail='<aside id="guideIndex" class="catalogRail" hidden><div class="guideHead"><h2>'+t('指南分类','Categories')+'</h2></div>'+
@@ -305,7 +305,7 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
   files['sitemap-codex.txt']=routes.filter(([,id])=>Object.hasOwn(codexFocus,id))
     .map(([lang,id])=>base+slug(lang,id)+'\n').join('');
-  for(const file of ['codex-checks.json','codex-retries.json'])files['assets/'+file]=read('site/'+file);
+  for(const file of ['codex-checks.json','codex-retries.json','codex-send-errors.json'])files['assets/'+file]=read('site/'+file);
   files['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n';
   files['404.html']='<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>404 | EmberAI 万事屋</title><style>body{margin:16vh auto;padding:24px;max-width:560px;font:17px/1.7 system-ui;color:#182724}a{color:#047655}</style><h1>404 · 找不到这个页面</h1><p lang="en">This guide could not be found.</p><a href="'+(local?'./index.html':base)+'">返回首页 / Home</a>　<a href="'+(local?'./zh/index.html':base+'zh/')+'">中文指南</a>　<a lang="en" href="'+(local?'./en/index.html':base+'en/')+'">English guides</a></html>\n';
   // 旧 /tool/ 书签和下载地址继续可用。这个副本不单独收录。

@@ -89,6 +89,8 @@ article .routeList a{display:flex;align-items:baseline;justify-content:space-bet
 .routeList a b span{display:inline-block;margin-left:2px}
 .routeList a:hover{text-decoration:none}
 .routeList a:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:.25em}
+.literal code.sendError{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:410px){.literal code.sendError{font-size:clamp(12px,3.4vw,13.5px)}}
 .literal code{display:block;padding:10px 14px;color:var(--ink);border-radius:7px}
 article .jumpLinks,.citeGuide:not([hidden]){display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;font-size:14px;line-height:1.55;margin-top:10px}
 article .jumpLinks a{padding:5px 0;font-weight:600;text-underline-offset:4px;text-decoration:underline;text-decoration-color:var(--rule)}

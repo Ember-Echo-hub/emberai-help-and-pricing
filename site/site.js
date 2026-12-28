@@ -4,7 +4,8 @@
   const en=document.documentElement.lang==='en', t=(zh,english)=>en?english:zh;
   const lab=$('#qualityLab'),route=$('#reconnectRoute');
   if(lab)CodexCheck.mount(lab,en);
-  if(route)CodexCheck.route(route,en,(id,n)=>route.dataset.help+'/'+id+(n?'/'+(n+1):''));
+  if(route)CodexCheck.route(route,en,(id,n)=>id==='reconnect'&&n===3?
+    '#waiting-for-network':route.dataset.help+'/'+id+(n?'/'+(n+1):''));
   // 保留浏览器原生的同题链接和下载。手动换语言时记住选择，并尽量留在同一节。
   const lang=$('#languageSwitch'),info=$('#info');
   const updateLink=()=>{
@@ -88,7 +89,8 @@
       if(/各国|比价|价格|多少钱|月费|含税|税率|未税|pric|monthlycost|howmuch|vat|税费|taxrate|cny|usd|php|inr|philippines|japan|india|菲律宾|印度|日本/.test(q))add('prices');
       if(/怎么订阅|怎么买|购买渠道|怎么开通|webvs|vsapp|howtosubscribe|billingplatform|支付方式|订阅渠道|appl[e]?vs|googleplayvs/.test(q))add('plans');
       const id=matches[0]?.id;
-      const anchor={'duplicate-charge':'#twice','payment-auth':'#case-4','card-declined':'#case-3','api-quota':'#quota'}[id];
+      const anchor=id==='reconnect'&&GuideSearch.suggest(matches[0],raw)===3?'#waiting-for-network':
+        {'duplicate-charge':'#twice','payment-auth':'#case-4','card-declined':'#case-3','api-quota':'#quota'}[id];
       if(id)add(main[id],anchor);
       if(q.includes('agentsmd'))add('prompts');
       if(/webvs|appstore|googleplay|iphone|android|苹果|安卓|官网|subscription|开通/.test(q))add('plans');
@@ -101,7 +103,8 @@
       for(const [url,label] of results.slice(0,6)){
         const a=document.createElement('a'),detail=document.createElement('small');
         a.href=url;
-        a.textContent=label;
+        a.textContent=url.endsWith('#waiting-for-network')?
+          t('Codex 等待网络，发送请求失败','Codex waiting for network · Error sending request'):label;
         detail.textContent=url.includes('#help')?t('工具','Tool'):t('指南','Guide');
         a.append(detail);
         hits.append(a);

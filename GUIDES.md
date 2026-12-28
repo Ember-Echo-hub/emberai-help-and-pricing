@@ -4,6 +4,8 @@
 
 **[Codex 重连分诊](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/)** · **[Codex 降智自测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/)** · [Reconnect help](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/) · [Quality check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/)
 
+[等待网络与发送失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#waiting-for-network) · [Reconnecting... waiting for network](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#waiting-for-network) · [Error sending request](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#send-test)
+
 **[提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents)**　按职业推荐或自由搭配。点「使用与修改」查看文件放在哪里、怎样合并已有约定。[如何修改 AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/agents-md-generator/)
 
 **[Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents)**　Choose a role or build your own prompt. Select **Use & edit** to save or merge your instructions. [How to edit AGENTS.md](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/agents-md-generator/)
@@ -16,7 +18,7 @@
 
 遇到退款、续费或账号问题？下方带「客服申诉」的条目有中英文模板。用自己的账号联系官方，别在公开留言中提供账单或个人资料。
 
-- [Codex 反复重连，卡在 1/5 到 5/5](#issue-reconnect) · Codex
+- [Codex 一直重连，等待网络或卡在 5/5](#issue-reconnect) · Codex
 - [提示所选模型已满](#issue-capacity) · ChatGPT / Codex
 - [Codex 降智？漏步骤、不听指令](#issue-codex-quality) · Codex
 - [Codex 用过中转站，怎么切回 ChatGPT 登录？](#issue-codex-official) · Codex
@@ -66,34 +68,36 @@
 
 <a id="issue-reconnect"></a>
 
-## Codex 反复重连，卡在 1/5 到 5/5
+## Codex 一直重连，等待网络或卡在 5/5
 
 > Reconnecting 1/5 … Reconnecting 5/5
 
-先看消息能否发出，再看重试结束时的最后一行。只有第一条慢、每次都失败和回答中断，需要分开排查。
+发送后停在 waiting for network，先核对任务进度，再用空白对话测试。若首条重试后能回复，或输出中途断开，按实际现象分开排查。
 
-内容核对 · 2026-12-27
+内容核对 · 2026-12-28
 
 **注意**　先保存未发送的文字。仅在 Windows 确实使用系统代理、当前版本支持对应选项时，才考虑修改配置。
 
-<details><summary>复制完整提示词 · 查代理、修复连接，再测两次</summary>
+<details><summary>复制完整提示词 · 先核对任务进度，再排查连接</summary>
 
 优先发给本机 Codex。发不出消息时，把同一段发给 WorkBuddy。 复制整段到出问题的电脑上运行，按提示亲自完成登录。
 
 ~~~text
-请在这台电脑上帮我处理「Codex 反复重连，卡在 1/5 到 5/5 · Windows 系统代理」。
+请在这台电脑上帮我处理「Codex 一直重连，等待网络或卡在 5/5 · Windows 系统代理」。
 问题线索　Reconnecting 1/5 … Reconnecting 5/5
 
 请先检查，按实际情况直接处理。遇到需要我操作的地方，告诉我点哪里、完成后怎么继续。
 仅处理我授权的范围。改设置前备份原值，不输出密钥或私人日志。安装、退出账号、对外发送、重启或中断任务前先问我。登录、验证和付款由我自己完成。
 
-1. 先确认出问题的是桌面应用、扩展还是命令行，以及系统和启动入口。只看最近一次首条消息重连的错误类型和时间。若最后是 401、用量上限或 at capacity，转到登录、用量或模型选择，不改网络。
+1. 如果看到 Reconnecting... waiting for network 或 Connection failed: error sending request，先只读核对任务进度和已有变更。不要重发原任务。先区分发送前、请求中和部分输出后断线。核对本机转发仅限已配置的服务，不能凭报错判定代理故障。
 
-2. 查当前客户端实际用的 CODEX_HOME 和 config.toml，对照应用继承的 HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY 与系统代理。仅判断来源、是否生效和本机端口能否连接。区分 WebSocket 握手超时、回退 HTTP 和服务端报错。先确认端口类型，不猜端口号。
+2. 先确认出问题的是桌面应用、扩展还是命令行，以及系统和启动入口。只看最近一次首条消息重连的错误类型和时间。若最后是 401、用量上限或 at capacity，转到登录、用量或模型选择，不改网络。
 
-3. Windows 确实在用可达的系统代理、客户端没读到并且该版本支持时（若能运行对应 CLI，可用 codex features list 核实），备份实际配置，在唯一的 [features] 下按支持情况设置 respect_system_proxy = true 和 system_proxy_fallback = true。保留其他键，验证 TOML 和启动结果。不支持的开关别写。若是失效的自定义启动参数，只修这个客户端的来源。
+3. 查当前客户端实际用的 CODEX_HOME 和 config.toml，对照应用继承的 HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY 与系统代理。仅判断来源、是否生效和本机端口能否连接。区分 WebSocket 握手超时、回退 HTTP 和服务端报错。先确认端口类型，不猜端口号。
 
-4. 没有系统代理就跳过这些开关。检查到 chatgpt.com 的 443 连接和长连接拦截。需要时让我换一条获准网络对照。若只是公司网关拦截，给我一句能交给网管的话，不修改全局代理、防火墙或证书。
+4. Windows 确实在用可达的系统代理、客户端没读到并且该版本支持时（若能运行对应 CLI，可用 codex features list 核实），备份实际配置，在唯一的 [features] 下按支持情况设置 respect_system_proxy = true 和 system_proxy_fallback = true。保留其他键，验证 TOML 和启动结果。不支持的开关别写。若是失效的自定义启动参数，只修这个客户端的来源。
+
+5. 没有系统代理就跳过这些开关。检查到 chatgpt.com 的 443 连接和长连接拦截。需要时让我换一条获准网络对照。若只是公司网关拦截，给我一句能交给网管的话，不修改全局代理、防火墙或证书。
 
 在原场景复测
 等我保存工作后重开原客户端。两个新对话各发一次「只回复 OK」，两次都直接收到完整回复且不再从 1/5 数到 5/5。若失败，撤回无效改动并指出停在哪一段。
@@ -172,6 +176,25 @@ if ($port -ge 1 -and $port -le 65535) {
 
 - 如果任务已经改过文件，点开变更列表，先核对已完成的部分，再让它继续。
 - 把最后一行英文报错粘贴到上面的搜索框，通常比搜「重连」更准。
+
+### 等待网络，发送失败
+
+~~~
+Reconnecting... waiting for network
+Connection failed: error sending request
+~~~
+
+1. **重发前核对任务**　看到 Connection failed: error sending request，先看任务记录、文件变更和外部操作是否完成。这条提示无法证明请求没到达。不要重复提交原任务。
+2. **用空白对话做对照**　查看 OpenAI 服务状态。在原应用新建 Codex 对话，只发“只回复 OK”。再用同一账号、同一网络试普通网页聊天。网页可用也要单独核对 Codex。
+3. **只换一个条件**　若仍失败，在允许使用的另一网络用同一应用再试一次。若仅原网络失败，请管理员核对 HTTPS 和 WebSocket 升级。两边都失败且曾配置本机转发时，核对客户端实际使用的地址和本机服务是否运行。
+4. **核对应用并记录结果**　核对应用版本和近期配置变动。记录时间与时区、客户端版本、两行报错和对照结果。仍然失败时只提供脱敏信息，不附密钥、完整地址或原始日志。
+
+**怎么算修好了**　回到原应用和原网络，新对话能收到完整的 OK，末尾没有连接错误。确认原任务进度后，只继续未完成的步骤。
+
+**还没解决？**
+
+- 若还没发出，发送键就是灰色，查“正在重新连接到这台电脑”。
+- 若已收到部分输出，查“回答中断”。看到 401 或 at capacity 时，优先按最后一行的具体报错处理。
 
 <a id="issue-capacity"></a>
 

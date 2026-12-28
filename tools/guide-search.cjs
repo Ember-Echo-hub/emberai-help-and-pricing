@@ -86,7 +86,18 @@ const GuideSearch=(()=>{
     const reconnecting=/重连|重新连接|reconnecting|websocket/.test(q)||/[1-5]\s*\/\s*5/.test(raw.normalize('NFKC'));
     const startProblem=/闪退|无法启动|启动不了|打不开codex|codex打不开|wontopen|crash(?:es)?(?:onstartup)?/.test(q);
     const extension=/插件|扩展|vscode|extension|3221225477|0xc0000005/.test(q);
-    const concreteError=reconnecting||startProblem||/401|403|404|429|atcapacity|unauthorized|invalidapikey|额度|降智|56luna|codexclipath|invalidtransport|登录失败|无法登录|用量/.test(q);
+    const sendFailure=/waitingfornetwork|errorsendingrequest|等待网络|发送请求(?:时出错|时发生错误|失败)/.test(q);
+    // The last explicit error is more specific than a generic "waiting for network" banner.
+    let sendCause;
+    if(sendFailure){
+      const status=raw.normalize('NFKC');
+      if(q.includes('tokenexchangefailed'))sendCause='cli-auth';
+      else if(/(?:incorrect|invalid)apikey/.test(q))sendCause='api-key';
+      else if(/(?:^|\D)401(?!\d)/.test(status)||q.includes('unauthorized'))sendCause=apiAuth?'api-key':'codex-401';
+      else if(q.includes('insufficientquota'))sendCause='api-quota';
+      else if(!appLimit&&(/(?:^|\D)429(?!\d)/.test(status)||q.includes('ratelimitexceeded')))sendCause='api-rate';
+    }
+    const concreteError=sendFailure||reconnecting||startProblem||/401|403|404|429|atcapacity|unauthorized|invalidapikey|额度|降智|56luna|codexclipath|invalidtransport|登录失败|无法登录|用量/.test(q);
     const hits=[];
     for(const {issue,words,products} of candidates){
       const same=products.includes(product);
@@ -132,7 +143,9 @@ const GuideSearch=(()=>{
       if(issue.id==='api-rate'&&/(ratelimitexceeded|slowdown)/.test(q))score+=400;
       if(issue.id==='api-model'&&q.includes('modelnotfound'))score+=500;
       if(issue.id==='invalid-transport'&&q.includes('invalidtransport'))score+=450;
-      if(issue.id==='reconnect'&&q.includes('reconnecting')&&score)score+=165;
+      if(sendCause&&issue.id===sendCause)score+=550;
+      if(issue.id==='reconnect'&&score&&!sendCause&&
+        (q.includes('reconnecting')||q.includes('streamdisconnectedbeforecompletionerrorsendingrequest')))score+=165;
       if(!intent&&issue.id==='subscription'&&/^(appstore|googleplay|苹果|ios|安卓|android|iphone)$/.test(rest))score+=300;
       if(issue.id===intent)score+=duplicate?2600:850;
       if(score)hits.push({issue,score:score+(same?24:0)});

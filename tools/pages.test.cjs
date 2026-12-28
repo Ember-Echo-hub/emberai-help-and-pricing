@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -577,7 +577,7 @@ test('六个首选专题的 Article、标题、日期、引用来源与可读正
     if(data.image)assert.ok(files[data.image.slice(base.length)]);
     const quick=body.match(/<nav class="jumpLinks"[^>]*>(.+?)<\/nav>/)[1];
     const sections=extract(quick,/href="#([a-z0-9-]+)"/g);
-    assert.equal(new Set(sections).size,id==='reconnect'?4:3);
+    assert.equal(new Set(sections).size,id==='reconnect'?5:3);
     for(const name of sections)assert.ok(body.includes('class="chapter" id="'+name+'"'),name);
   }
 });
@@ -708,5 +708,82 @@ test('本机重试脚本输出可控的 HTTP 503、提前结束的 SSE 或固定
       assert.match(res.body,/"text":"OK"/);
     }
     assert.doesNotMatch(res.body,/tool_call|function_call|shell_command/);
+  }
+});
+
+test('等待网络的两行原始错误可直接阅读、搜索和定位，复用已收录的 5/5 网址',()=>{
+  const md=Sync.generate(base);
+  const phrase='Reconnecting... waiting for network\nConnection failed: error sending request';
+  for(const lang of ['zh','en']){
+    const route=slug(lang,'reconnect'),url=base+route;
+    const book=md[lang==='zh'?'README.md':'README.en.md'];
+    const site=files[route+'index.html'];
+    const article=extract(site,/<script type="application\/ld\+json">(.+?)<\/script>/g).map(s=>JSON.parse(s)).find(o=>o['@type']==='Article');
+    assert.equal(article.url,url);assert.equal(article.dateModified,inputs.guides.issues.find(i=>i.id==='reconnect').reviewed);
+    for(const k of ['net','sendCase','networkCase','app'])assert.ok(article.citation.includes(inputs.guides.sources[k][1]));
+    for(const line of phrase.split('\n'))assert.ok(article.description.includes(line));
+    assert.ok(files['sitemap.xml'].includes('<loc>'+url+'</loc><lastmod>'+article.dateModified+'</lastmod>'));
+    assert.ok(!files['sitemap.xml'].includes('waiting-for-network'));
+    for(const set of [files,local]){
+      const doc=markup(set[route+'index.html']);
+      assert.equal((doc.match(/id="waiting-for-network"/g)||[]).length,1);
+      const help=doc.split('id="waiting-for-network">')[1].split('</section>')[0];
+      assert.ok(help.includes(phrase));assert.ok(help.includes('#help/reconnect/4'));
+      assert.ok(help.includes('href="#send-test"')&&help.includes('class="citeSection"'));
+      assert.ok(help.includes('issues/42936')&&help.includes('issues/46148')&&help.includes('9247338-'));
+      assert.ok(help.includes('WebSocket')&&help.includes('443')&&help.includes('base_url'));
+      assert.equal((help.match(/<li>/g)||[]).length,4);
+      assert.doesNotMatch(help,/ProdClub|utm_|localStorage|<script|respect_system_proxy = true/i);
+      const quick=doc.match(/<nav class="jumpLinks"[^>]*>(.+?)<\/nav>/)[1];
+      assert.ok(quick.startsWith('<a href="#waiting-for-network"'));
+      assert.ok(set[slug(lang,'computer')+'index.html'].includes(route+(set===files?'':'index.html')+'#waiting-for-network'));
+      const db=JSON.parse(set[lang+'/index.html'].match(/id="catalog">(.+?)<\/script>/)[1]);
+      for(const search of [phrase,...phrase.split('\n'),'Codex 等待网络']){
+        const item=Search.match(db.issues,search)[0];
+        assert.equal(item.id,'reconnect');assert.equal(Search.suggest(item,search),3);
+      }
+    }
+    for(const anchor of ['waiting-for-network','send-test']){
+      assert.ok(book.includes(']('+url+'#'+anchor+')'));
+      assert.ok(site.includes('id="'+anchor+'"'));
+    }
+  }
+});
+test('发送失败实测逐轮核对接收端计数、CLI 消息和中英文静态表格',()=>{
+  const source=read('site/codex-send-errors.json'),lab=JSON.parse(source);
+  assert.equal(files['assets/codex-send-errors.json'],source);
+  assert.equal(local['assets/codex-send-errors.json'],source);
+  assert.doesNotMatch(source,/[A-Za-z]:\\|\/Users\/|\/home\/|file:|@|Bearer |sk-[a-z0-9]|api_key|session_id|thread_id|EMBER_CHECK|127\.0\.0\.1/i);
+  assert.deepEqual(lab.provider,{request_max_retries:0,stream_max_retries:0});
+  const {sendCases,mockReply}=require('./codex-retry-check.cjs');
+  assert.deepEqual(sendCases,['close-on-accept','close-after-body','sse-cut-all','control']);
+  assert.deepEqual(Object.keys(lab.scenarios),sendCases);
+  let closed=false;
+  mockReply({socket:{destroy(){closed=true}}},'close-after-body',1);assert.ok(closed);
+  assert.deepEqual(lab.versions.map(v=>v.version),JSON.parse(read('site/codex-retries.json')).versions.map(v=>v.version));
+  for(const version of lab.versions){
+    assert.equal(version.trials.length,12);
+    for(const scenario of sendCases){
+      const rows=version.trials.filter(x=>x.scenario===scenario);
+      assert.deepEqual(rows.map(r=>r.round),[1,2,3]);
+      for(const row of rows){
+        const ok=scenario==='control';
+        assert.deepEqual(Object.keys(row).sort(),['accepted','error','exitCode','fallbackMetadata','parsedPosts','receivedMockOK','round','scenario','terminal']);
+        assert.equal(row.accepted,1);assert.equal(row.parsedPosts,scenario==='close-on-accept'?0:1);
+        assert.equal(row.error,ok?null:'stream disconnected before completion: '+
+          (scenario==='sse-cut-all'?'stream closed before response.completed':'error sending request'));
+        assert.equal(row.exitCode,ok?0:1);assert.equal(row.terminal,ok?'turn.completed':'turn.failed');
+        assert.equal(row.receivedMockOK,ok);assert.ok(row.fallbackMetadata);
+      }
+    }
+  }
+  for(const lang of ['en','zh']){
+    const doc=files[slug(lang,'reconnect')+'index.html'].split('id="send-test">')[1].split('</section>')[0];
+    const table=doc.split('<tbody>')[1].split('</tbody>')[0];
+    assert.deepEqual(extract(table,/<td [^>]*>(\d+\/\d+)<\/td>/g),['0/6','6/6','6/6','6/6']);
+    assert.equal((table.match(/>error sending request<\/td>/g)||[]).length,2);
+    for(const k of [lab.checkedOn,...lab.versions.map(v=>v.version),lab.source,lab.options.join(' '),'assets/codex-send-errors.json',
+      'request_max_retries=0','stream_max_retries=0','href="#waiting-for-network"','class="citeSection"'])assert.ok(doc.includes(k),k);
+    assert.ok(doc.includes(lang==='en'?'no live model':'没有调用线上模型'));
   }
 });

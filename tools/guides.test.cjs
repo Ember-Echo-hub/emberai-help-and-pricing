@@ -334,7 +334,7 @@ test('每道题都有处理判断，双语完整提示词与手动操作、客�
           assert.equal(p,item.plans[n].snippet.value);
           continue;
         }
-        for(const fragment of [item.title,item.plans[n].label,i.error,...a.actions.map(x=>x[lang]),a.check[lang]]){
+        for(const fragment of [item.title,item.plans[n].label,i.plans[n].error||i.error,...a.actions.map(x=>x[lang]),a.check[lang]]){
           if(fragment)assert.ok(p.includes(fragment),i.id+'/'+n);
         }
         assert.match(p,lang?/Back up settings/:/备份原值/);
@@ -423,4 +423,30 @@ test('中英文搜索区分未批准、银行拒付、扣款未生效和重复�
   assert.equal(S.suggest(item,'payment was not approved but I have a charge'),1);
   assert.equal(S.suggest(item,'Payment declined'),2);
   assert.equal(S.suggest(item,'3DS'),3);
+});
+
+test('“等待网络”和发送失败原文单独或合并搜索，都打开第四组步骤，保留更具体的最终错误',()=>{
+  const input='Reconnecting... waiting for network\nConnection failed: error sending request';
+  const cases=[input,input.toLowerCase().replace('\n',' '),...input.split('\n'),
+    'Codex Reconnecting… waiting for network','error sending request','Waiting for network after send',
+    'Codex 卡在等待网络','连接失败：发送请求时出错','Codex 正在等待网络','发送请求失败',
+    'Codex stuck on waiting for network but browser works','Stream disconnected before completion: error sending request'];
+  const paired=S.bilingual(data.issues,data.english);
+  for(const db of [index,S.index(paired.zh,data.english),S.index(paired.en,data.english)]){
+    for(const str of cases){
+      const top=S.match(db,str)[0];assert.equal(top?.id,'reconnect',str);
+      assert.equal(S.suggest(top,str),3,str);
+      assert.equal(top.plans[3].error,input);
+      assert.match(top.plans[3].steps[0][1],/error sending request/);
+    }
+    for(const [q,expected] of [
+      [input+'\n401 Unauthorized','codex-401'],['API key '+input+' 401','api-key'],
+      [input+' 429 Too Many Requests','api-rate'],[input+' 429','api-rate'],[input+' 401','codex-401'],
+      [input+' 429 insufficient_quota','api-quota'],[input+' 4017','reconnect'],[input+' Selected model is at capacity','capacity'],
+      ['Token exchange failed: error sending request for url','cli-auth'],
+      ['error sending request invalid API key','api-key'],
+      ['Reconnecting to this computer...','local-reconnect'],['Stream disconnected before completion','stream'],
+      ['Codex 重连 5/5 降智','codex-quality']
+    ])assert.equal(S.match(db,q)[0]?.id,expected,q);
+  }
 });

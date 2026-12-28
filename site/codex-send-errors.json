@@ -1,0 +1,301 @@
+{
+  "checkedOn": "2026-12-28",
+  "platform": "Windows",
+  "source": "tools/codex-retry-check.cjs",
+  "options": [
+    "3",
+    "--send-errors"
+  ],
+  "transport": "Loopback HTTP Responses fixture with WebSockets disabled. No live model or production endpoint.",
+  "provider": {
+    "request_max_retries": 0,
+    "stream_max_retries": 0
+  },
+  "fields": {
+    "accepted": "TCP connections accepted by the local listener.",
+    "parsedPosts": "POST bodies decoded and validated by the test application. Zero does not measure bytes transmitted.",
+    "error": "Exact turn.failed error message from codex exec --json, or null on success."
+  },
+  "scenarios": {
+    "close-on-accept": "Close the TCP socket immediately without reading HTTP.",
+    "close-after-body": "Parse and validate the entire POST, then close without sending HTTP response headers.",
+    "sse-cut-all": "Send HTTP 200 and response.created, then end the SSE stream without response.completed.",
+    "control": "Send a complete mock SSE response with text OK."
+  },
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {
+          "round": 1,
+          "scenario": "close-on-accept",
+          "accepted": 1,
+          "parsedPosts": 0,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "close-after-body",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "sse-cut-all",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "control",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.completed",
+          "error": null,
+          "exitCode": 0,
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "close-on-accept",
+          "accepted": 1,
+          "parsedPosts": 0,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "close-after-body",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "sse-cut-all",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "control",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.completed",
+          "error": null,
+          "exitCode": 0,
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "close-on-accept",
+          "accepted": 1,
+          "parsedPosts": 0,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "close-after-body",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "sse-cut-all",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "control",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.completed",
+          "error": null,
+          "exitCode": 0,
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        }
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {
+          "round": 1,
+          "scenario": "close-on-accept",
+          "accepted": 1,
+          "parsedPosts": 0,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "close-after-body",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "sse-cut-all",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 1,
+          "scenario": "control",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.completed",
+          "error": null,
+          "exitCode": 0,
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "close-on-accept",
+          "accepted": 1,
+          "parsedPosts": 0,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "close-after-body",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "sse-cut-all",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 2,
+          "scenario": "control",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.completed",
+          "error": null,
+          "exitCode": 0,
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "close-on-accept",
+          "accepted": 1,
+          "parsedPosts": 0,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "close-after-body",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: error sending request",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "sse-cut-all",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "exitCode": 1,
+          "receivedMockOK": false,
+          "fallbackMetadata": true
+        },
+        {
+          "round": 3,
+          "scenario": "control",
+          "accepted": 1,
+          "parsedPosts": 1,
+          "terminal": "turn.completed",
+          "error": null,
+          "exitCode": 0,
+          "receivedMockOK": true,
+          "fallbackMetadata": true
+        }
+      ]
+    }
+  ]
+}
