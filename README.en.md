@@ -6,7 +6,10 @@
 
 **[Codex Reconnecting 1/5 to 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/)** · [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) · **[Codex quality check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/)**
 
-[Reconnecting... waiting for network](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#waiting-for-network) followed by “Connection failed: error sending request”? Check progress before resending. [See when a server can already have the request](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#send-test).
+> Reconnecting... waiting for network<br>
+> Connection failed: error sending request
+
+[Troubleshoot the Codex send error](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#waiting-for-network). Check task history and changed files before resending. In [six local tests](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#send-test), the server read the full request and then disconnected. All six still showed a send error.
 
 [Does Codex switch models after Reconnecting 5/5?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#retry-test) Two CLI builds, 24 local runs and 108 requests.
 

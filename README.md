@@ -4,7 +4,10 @@
 
 **[Codex 重连 1/5 → 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/)** · **[正在重新连接到这台电脑](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/)** · **[Codex 降智自测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/)**
 
-[Codex 等待网络，发送请求失败](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#waiting-for-network)。看到“Connection failed: error sending request”先核对任务进度。[为什么提示失败时仍可能已经送达](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#send-test)
+> Reconnecting... waiting for network<br>
+> Connection failed: error sending request
+
+[Codex 等待网络，发送请求失败怎么办？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#waiting-for-network) 重发前先查任务记录和文件变更。[本机对照试验](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#send-test)中，服务器读完请求后再断开，6 次都提示发送失败。
 
 [Codex 重连到 5/5 会换模型、降智吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#retry-test) 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。
 

@@ -16,7 +16,7 @@ function block(text,id,value){
   if(i<0||j<i||i!==text.lastIndexOf(a)||j!==text.lastIndexOf(b))throw Error('README 缺少唯一区段 '+id);
   return text.slice(0,i+a.length)+'\n\n'+value+'\n\n'+text.slice(j);
 }
-function launch(base,snap){
+function launch(base,snap,guides){
   const nav=['**[打开网站 ↗]('+base+')**','**[问题排查]('+base+'?lang=zh#help)**'];
   if(snap)nav.push('**[全球比价地图]('+base+'?lang=zh#global)**');
   nav.push('**[提示词生成器]('+base+'?lang=zh#agents)**','[使用指南]('+base+'zh/)');
@@ -26,19 +26,21 @@ function launch(base,snap){
   return [
     '[![打开 EmberAI 万事屋网站 · Open website](./assets/visit.svg)]('+base+')',
     '**[Codex 重连 1/5 → 5/5]('+base+slug('zh','reconnect')+')** · **[正在重新连接到这台电脑]('+base+slug('zh','computer')+')** · **[Codex 降智自测]('+base+slug('zh','quality')+')**',
-    fieldChecks(base,false),
+    fieldChecks(base,false,guides),
     nav.join(' · '),
     en.join(' · '),
     '[查看代充入口 ↗]('+base+'?lang=zh#help)（第三方推广）　进入万事屋后，点击搜索框下方的「前往 ProdClub」。'
   ].join('\n\n');
 }
-function fieldChecks(base,en){
+function fieldChecks(base,en,guides){
   const href=(id,section)=>base+slug(en?'en':'zh',id)+'#'+section;
+  const error=guides.issues.find(i=>i.id==='reconnect').plans[3].error;
+  const quote='> '+error.split('\n').join('<br>\n> ')+'\n\n';
   return en?
-    '[Reconnecting... waiting for network]('+href('reconnect','waiting-for-network')+') followed by “Connection failed: error sending request”? Check progress before resending. [See when a server can already have the request]('+href('reconnect','send-test')+').\n\n'+
+    quote+'[Troubleshoot the Codex send error]('+href('reconnect','waiting-for-network')+'). Check task history and changed files before resending. In [six local tests]('+href('reconnect','send-test')+'), the server read the full request and then disconnected. All six still showed a send error.\n\n'+
     '[Does Codex switch models after Reconnecting 5/5?]('+href('reconnect','retry-test')+') Two CLI builds, 24 local runs and 108 requests.\n\n'+
     'See the [Windows proxy comparison]('+href('reconnect','windows-flags')+'), [worked follow-up scores]('+href('quality','scoring')+') and [AGENTS.md loading test]('+href('quality','instructions')+').':
-    '[Codex 等待网络，发送请求失败]('+href('reconnect','waiting-for-network')+')。看到“Connection failed: error sending request”先核对任务进度。[为什么提示失败时仍可能已经送达]('+href('reconnect','send-test')+')\n\n'+
+    quote+'[Codex 等待网络，发送请求失败怎么办？]('+href('reconnect','waiting-for-network')+') 重发前先查任务记录和文件变更。[本机对照试验]('+href('reconnect','send-test')+')中，服务器读完请求后再断开，6 次都提示发送失败。\n\n'+
     '[Codex 重连到 5/5 会换模型、降智吗？]('+href('reconnect','retry-test')+') 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。\n\n'+
     '[Windows 代理开关实测]('+href('reconnect','windows-flags')+') · [为什么追问只得 4/6]('+href('quality','scoring')+') · [换目录后 AGENTS.md 还在吗]('+href('quality','instructions')+')';
 }
@@ -64,7 +66,7 @@ function englishReadme(md,guides,base){
   md=block(md,'SITE LAUNCH',[
     '[中文说明](./README.md) · **[Open EmberAI ↗]('+base+'?lang=en#help)** · [Price map]('+base+'?lang=en#global) · [Prompt builder]('+base+'?lang=en#agents) · [Guides]('+base+'en/)',
     '**[Codex Reconnecting 1/5 to 5/5]('+base+slug('en','reconnect')+')** · [Reconnecting to this computer]('+base+slug('en','computer')+') · **[Codex quality check]('+base+slug('en','quality')+')**',
-    fieldChecks(base,true),
+    fieldChecks(base,true,guides),
     'Search **'+guides.issues.length+' issues and '+steps+' troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.',
     promptIntro(base,true)
   ].join('\n\n'));
@@ -87,7 +89,7 @@ function readme(md,guides,snap,base=documentBase(md)){
   base=siteURL(base);
   md=block(md,'SCOPE','中英文排障工具收录 **'+n+' 个问题、'+steps+' 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。\n\n'+
     promptIntro(base,false)+'\n\n**English** · Search '+n+' ChatGPT, Codex and API issues or compare subscription prices. '+promptIntro(base,true));
-  md=block(md,'SITE LAUNCH',launch(base,snap));
+  md=block(md,'SITE LAUNCH',launch(base,snap,guides));
   md=block(md,'DIAGNOSTIC VIEW',diagnosticPreview(base,false));
   md=block(md,'PROMPT VIEW','[![按职业推荐或自由搭配 Codex 提示词](./assets/prompts.png)]('+base+'?lang=zh#agents)');
   md=block(md,'HELP VIEW','[![打开在线排障，搜索错误原文并查看处理步骤](./assets/help.png)]('+base+'#help)');

@@ -717,6 +717,9 @@ test('等待网络的两行原始错误可直接阅读、搜索和定位，复�
   for(const lang of ['zh','en']){
     const route=slug(lang,'reconnect'),url=base+route;
     const book=md[lang==='zh'?'README.md':'README.en.md'];
+    const intro=book.split('<!-- /SITE LAUNCH -->')[0];
+    assert.ok(intro.replace(/<br>\n> /g,'\n').includes(phrase),lang+' README must show both original error lines');
+    assert.equal((intro.match(/Reconnecting\.\.\. waiting for network/g)||[]).length,1);
     const site=files[route+'index.html'];
     const article=extract(site,/<script type="application\/ld\+json">(.+?)<\/script>/g).map(s=>JSON.parse(s)).find(o=>o['@type']==='Article');
     assert.equal(article.url,url);assert.equal(article.dateModified,inputs.guides.issues.find(i=>i.id==='reconnect').reviewed);
