@@ -17,6 +17,8 @@
 
 [Browser works but Codex keeps reconnecting?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#proxy-route) Compare a stopped provider with a stale proxy setting. Check for old entries without printing their values.
 
+[Does a retry reload AGENTS.md?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#rule-reload) After a mid-turn edit, 0/60 local retries carried the new marker. [Read the experiment log](./CODEX-RECONNECTING.md)
+
 See the [Windows proxy comparison](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#windows-flags), [worked follow-up scores](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#scoring) and [AGENTS.md loading test](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#instructions).
 
 Search **47 issues and 84 troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.

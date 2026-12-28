@@ -1,0 +1,94 @@
+{
+  "checkedOn": "2026-12-28",
+  "platform": "Windows",
+  "source": "tools/codex-rule-check.cjs",
+  "roundsPerBuild": 3,
+  "setup": "Fresh Git project and CODEX_HOME per trial. Synthetic AGENTS.md at the root. Only local HTTP Responses with fixed OK replies. No live model, no WebSocket and no private input.",
+  "measurement": "Only the presence of synthetic strings in instructions and input is measured. This cannot establish priority, model behavior or complete history. Each sequence is one trial. Requests within a sequence are related.",
+  "direction": "Original-alternate marker pair. 23 means PROJECT_RULE_23 and 77 means PROJECT_RULE_77. Both are 15 ASCII bytes. The unchanged control uses only its original marker. Every edited condition runs in both directions.",
+  "fields": {
+    "first": "Initial turn, one POST.",
+    "follow": "One symbol per POST, chronological. The first is the initial follow-up. Remaining symbols, if any, are retries.",
+    "retries": "How many Reconnecting messages the CLI printed on the follow-up.",
+    "reopen": "One more codex exec resume after mid-retry completion, using the same session ID."
+  },
+  "symbols": {
+    "O": "original only",
+    "N": "new only",
+    "B": "both original and new",
+    "-": "neither"
+  },
+  "conditions": {
+    "unchanged": "Resume without modifying the file. One control per round.",
+    "fresh": "Edit before the next CLI run. Start a new session in the same project.",
+    "resume": "Edit before the next CLI run. Resume the original session.",
+    "resume-cut": "Edit before resuming. End the first five follow-up SSE streams after response.created and before any text. Complete the sixth.",
+    "mid-retry": "Resume first. On receipt of the first follow-up POST, edit the file immediately before the first SSE cut. Cut five times in total. After success, run resume again with the file left edited."
+  },
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {"round":1,"condition":"unchanged","direction":"23-77","first":"O","follow":"O","retries":0},
+        {"round":1,"condition":"fresh","direction":"23-77","first":"O","follow":"N","retries":0},
+        {"round":1,"condition":"fresh","direction":"77-23","first":"O","follow":"N","retries":0},
+        {"round":1,"condition":"resume","direction":"23-77","first":"O","follow":"B","retries":0},
+        {"round":1,"condition":"resume","direction":"77-23","first":"O","follow":"B","retries":0},
+        {"round":1,"condition":"resume-cut","direction":"23-77","first":"O","follow":"BBBBBB","retries":5},
+        {"round":1,"condition":"resume-cut","direction":"77-23","first":"O","follow":"BBBBBB","retries":5},
+        {"round":1,"condition":"mid-retry","direction":"23-77","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":1,"condition":"mid-retry","direction":"77-23","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":2,"condition":"unchanged","direction":"23-77","first":"O","follow":"O","retries":0},
+        {"round":2,"condition":"fresh","direction":"23-77","first":"O","follow":"N","retries":0},
+        {"round":2,"condition":"fresh","direction":"77-23","first":"O","follow":"N","retries":0},
+        {"round":2,"condition":"resume","direction":"23-77","first":"O","follow":"B","retries":0},
+        {"round":2,"condition":"resume","direction":"77-23","first":"O","follow":"B","retries":0},
+        {"round":2,"condition":"resume-cut","direction":"23-77","first":"O","follow":"BBBBBB","retries":5},
+        {"round":2,"condition":"resume-cut","direction":"77-23","first":"O","follow":"BBBBBB","retries":5},
+        {"round":2,"condition":"mid-retry","direction":"23-77","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":2,"condition":"mid-retry","direction":"77-23","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":3,"condition":"unchanged","direction":"23-77","first":"O","follow":"O","retries":0},
+        {"round":3,"condition":"fresh","direction":"23-77","first":"O","follow":"N","retries":0},
+        {"round":3,"condition":"fresh","direction":"77-23","first":"O","follow":"N","retries":0},
+        {"round":3,"condition":"resume","direction":"23-77","first":"O","follow":"B","retries":0},
+        {"round":3,"condition":"resume","direction":"77-23","first":"O","follow":"B","retries":0},
+        {"round":3,"condition":"resume-cut","direction":"23-77","first":"O","follow":"BBBBBB","retries":5},
+        {"round":3,"condition":"resume-cut","direction":"77-23","first":"O","follow":"BBBBBB","retries":5},
+        {"round":3,"condition":"mid-retry","direction":"23-77","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":3,"condition":"mid-retry","direction":"77-23","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"}
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {"round":1,"condition":"unchanged","direction":"23-77","first":"O","follow":"O","retries":0},
+        {"round":1,"condition":"fresh","direction":"23-77","first":"O","follow":"N","retries":0},
+        {"round":1,"condition":"fresh","direction":"77-23","first":"O","follow":"N","retries":0},
+        {"round":1,"condition":"resume","direction":"23-77","first":"O","follow":"B","retries":0},
+        {"round":1,"condition":"resume","direction":"77-23","first":"O","follow":"B","retries":0},
+        {"round":1,"condition":"resume-cut","direction":"23-77","first":"O","follow":"BBBBBB","retries":5},
+        {"round":1,"condition":"resume-cut","direction":"77-23","first":"O","follow":"BBBBBB","retries":5},
+        {"round":1,"condition":"mid-retry","direction":"23-77","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":1,"condition":"mid-retry","direction":"77-23","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":2,"condition":"unchanged","direction":"23-77","first":"O","follow":"O","retries":0},
+        {"round":2,"condition":"fresh","direction":"23-77","first":"O","follow":"N","retries":0},
+        {"round":2,"condition":"fresh","direction":"77-23","first":"O","follow":"N","retries":0},
+        {"round":2,"condition":"resume","direction":"23-77","first":"O","follow":"B","retries":0},
+        {"round":2,"condition":"resume","direction":"77-23","first":"O","follow":"B","retries":0},
+        {"round":2,"condition":"resume-cut","direction":"23-77","first":"O","follow":"BBBBBB","retries":5},
+        {"round":2,"condition":"resume-cut","direction":"77-23","first":"O","follow":"BBBBBB","retries":5},
+        {"round":2,"condition":"mid-retry","direction":"23-77","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":2,"condition":"mid-retry","direction":"77-23","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":3,"condition":"unchanged","direction":"23-77","first":"O","follow":"O","retries":0},
+        {"round":3,"condition":"fresh","direction":"23-77","first":"O","follow":"N","retries":0},
+        {"round":3,"condition":"fresh","direction":"77-23","first":"O","follow":"N","retries":0},
+        {"round":3,"condition":"resume","direction":"23-77","first":"O","follow":"B","retries":0},
+        {"round":3,"condition":"resume","direction":"77-23","first":"O","follow":"B","retries":0},
+        {"round":3,"condition":"resume-cut","direction":"23-77","first":"O","follow":"BBBBBB","retries":5},
+        {"round":3,"condition":"resume-cut","direction":"77-23","first":"O","follow":"BBBBBB","retries":5},
+        {"round":3,"condition":"mid-retry","direction":"23-77","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"},
+        {"round":3,"condition":"mid-retry","direction":"77-23","first":"O","follow":"OOOOOO","retries":5,"reopen":"B"}
+      ]
+    }
+  ]
+}

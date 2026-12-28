@@ -59,10 +59,12 @@ function chapter(id,{t,h,p,copy,table,source,asset,a,external,cite,link,esc}){
   const detail=retry?
     p(t('每格按追问请求计数。断流组有 6 个会话，每个会话包括首次追问和 5 次重试，共 36 次请求。新建会话时，项目规则还在，前一会话的用户标记和回复都没有出现。','Cells count follow-up requests. Each of six interrupted sessions sent one initial follow-up and five retries, giving 36 requests. Fresh sessions retained the project rule but neither the user marker nor the reply from the previous session.'))+
     p(t('如果重连后回答漏了要求，先确认仍在原会话。请它复述一条先前明确写过的验收条件，再对照文件变更。若换到新对话，带上目标、已做改动和验收条件。','If the next answer misses a requirement, check which conversation is open. Ask for one specific acceptance criterion from earlier and compare it with the file diff. In a fresh chat, supply the goal, changes and acceptance criteria.'))+
+    p(t('重连过程中改了 AGENTS.md？本机测试中，等追问发出后才改文件，两版 Windows CLI 的 60 次自动重试都没带上新标记。等任务结束，先核对执行进度。','Changed AGENTS.md while Codex was reconnecting? Across two Windows CLI builds, none of the 60 automatic retries in the local late-edit test carried the new marker. Check progress after the turn finishes.')+' '+a(link('quality')+'#rule-reload',t('比较自动重试、恢复和新开会话','Compare a retry, a resume and a fresh session')))+
     p(a(link('quality')+'#compare',t('对照追问与一次写全的题目','Compare an update with a fully restated task'))+' · '+a('#retry-test',t('重试时请求的模型变了吗？','Did the requested model change?'))):
     p(t('两份根文件都在开头和末尾之间放了 12,000 个字符。填入英文字母 A，整个文件是 12,026 字节。改填汉字“中”，文件变成 36,026 字节。默认上限按 UTF-8 字节计算，根文件末尾和子目录的规则都可能排在上限之后。','Both root files held 12,000 characters between two markers. Repeating ASCII A produced a 12,026-byte file. Repeating U+4E2D, a three-byte character in UTF-8, produced 36,026 bytes. A byte limit can exclude both the end of the root file and a later project rule.'))+
     p(t('在出问题的工作目录里运行下方命令，只在本机查看输出。依次搜索根文件开头、末尾和子目录的三条独特规则。若只看到开头，先精简重复说明再复测。三条都在时，检查规则冲突，再做新旧对话对照。','Run the command below in the affected folder and keep the output private. Look for distinct rules at the start and end of the root file and in the child file. If only the start appears, shorten duplicated instructions and repeat. If all three appear, check conflicts and compare chats.'))+
     copy('codex debug prompt-input "OK"',t('本机检查指令输入','Inspect input locally'))+
+    p(a('#rule-reload',t('已经改过规则，为什么还沿用旧要求？','Edited the file but still seeing old instructions?')))+
     p(a(link('agents'),t('检查目录、覆盖文件和读取顺序','Check folders, overrides and precedence'))+' · '+a('#test',t('开始两轮自测','Run the two-turn test')));
   const method=retry?
     t('每轮新建空项目和独立的 CODEX_HOME。首轮返回固定的 OK。追问时，分别新开会话、用 codex exec resume 恢复、恢复后模拟断流。模拟服务在 response.created 后、输出文字前关闭前五条 SSE 流，第六次才返回 OK。只检查标记是否存在，未验证完整历史、桌面端 WebSocket、服务端路由或模型是否遵守要求。',
@@ -135,4 +137,39 @@ function routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc}){
     copy('node '+lab.source+' "D:\\Codex\\codex.exe" 3',t('源码根目录运行，替换为本机 CLI 路径，需 Git 和 Node.js 24','From the repository root with Git and Node.js 24, replace the CLI path'))+'</details>'+
     p(data+' · '+code+' · '+a('#windows-flags',t('系统代理开关实测','System proxy flags')))+cite());
 }
-module.exports={evidence,dataset,chapter,routeChapter,inspectProxy};
+function ruleChapter({t,h,p,copy,table,source,asset,a,external,cite,esc}){
+  const lab=require('./codex-rule-edits.json');
+  const rows=lab.versions.flatMap(v=>v.trials);
+  const group=condition=>rows.filter(r=>r.condition===condition);
+  const first=name=>group(name).map(r=>r.follow[0]);
+  const retries=name=>group(name).flatMap(r=>[...r.follow.slice(1)]);
+  const after=group('mid-retry').map(r=>r.reopen);
+  const ratio=(values,codes)=>values.filter(code=>codes.includes(code)).length+'/'+values.length;
+  const counts=(name,values)=>[name,ratio(values,'OB'),ratio(values,'NB')];
+  const late=retries('mid-retry');
+  const finding=t(
+    '两版 Windows Codex CLI 的本机测试中，追问发出后才改 AGENTS.md，自动重试带上新标记的次数为 '+ratio(late,'NB')+'。任务结束后再次恢复原会话，'+ratio(after,'B')+' 次同时带有新旧标记。改完直接新开会话，'+ratio(first('fresh'),'N')+' 次只带新标记。实验只检查发送内容，无法判断模型采用了哪条规则。',
+    'We edited AGENTS.md after the follow-up was sent. In a local replay on two Windows builds of Codex CLI, '+ratio(late,'NB')+' retries contained the new marker. A later resume carried both markers in '+ratio(after,'B')+' runs. A fresh session after the edit carried only the new marker in '+ratio(first('fresh'),'N')+' runs. Request content alone cannot tell us which rule a model would follow.');
+  const linkRoot='https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/';
+  const data='<a href="'+esc(asset('codex-rule-edits.json'))+'" download="codex-rule-edits.json">'+t('下载 '+rows.length+' 组记录（JSON）','Download '+rows.length+' trials (JSON)')+'</a>';
+  return h('rule-reload',t('Codex 重连会重读 AGENTS.md 吗？','Does Codex reload AGENTS.md when it retries?'),
+    '<p class="studyFinding">'+esc(finding)+'</p>'+
+    p(t('先确认原任务有没有执行，避免重复操作。想保留进度，等本轮结束后再明确写出哪条新规则替换了旧规则，先做一项只读核对。想单独验证当前文件，在同一目录新开会话，只带上必要的任务背景。','Check what already ran before repeating a task. To preserve progress, wait for this turn to finish and specify which instruction has changed. Start with a read-only check. To isolate the current file, begin a fresh session in the same folder with only the necessary background.'))+
+    table([t('检查哪一批请求','Requests checked'),t('含旧标记','Old marker'),t('含新标记','New marker')],[
+      counts(t('未改文件，恢复原会话','Unchanged file, resume'),first('unchanged')),
+      counts(t('先改文件，新开会话','Edit, start fresh'),first('fresh')),
+      counts(t('先改文件，恢复原会话','Edit, resume'),first('resume')),
+      counts(t('先改再恢复，后续自动重试','Edit before resume, retries only'),retries('resume-cut')),
+      counts(t('追问发出后才改，后续自动重试','Edit after dispatch, retries only'),late),
+      counts(t('上一组完成后再次恢复','Resume after the previous test'),after)
+    ])+
+    p(t('两列可以同时命中。同一次追问的 5 次重试属于同一组。两行重试各有 12 组，都排除了最初那条追问。','A request can contain both markers. Each retry row counts five retries in each of 12 trials, excluding the initial follow-up.'))+
+    p(data+' · '+external(linkRoot+'CODEX-RECONNECTING.md',t('查看逐组判读方法','How to read each trial'))+' · '+source('agents',t('OpenAI 项目指令说明','OpenAI instruction discovery')))+
+    '<details><summary>'+t('改文件的时机和复现方法','Edit timing and reproduction')+'</summary>'+
+    p(lab.checkedOn+' · Windows · Codex CLI '+lab.versions.map(v=>v.version).join(t(' 和 ',' and ')))+
+    p(t('每组使用独立的临时项目。有改动的各组都交换两个等长标记的顺序，每个方向每个版本各测 3 轮。通过 codex exec resume 恢复原会话。延迟修改组在本机服务收到追问后、第一次断流前改文件。前五次响应在 response.created 后中断，第六次固定返回 OK。最后再运行一次 resume。只测本机 HTTP 与 SSE，未调用云端模型，也未测试桌面端。','Each trial used a separate temporary project. We swapped two equal-length markers and repeated each direction three times per build. We used codex exec resume. In the late-edit condition the local server changed the file after receiving the follow-up and before cutting the first stream. The first five streams ended after response.created. The sixth returned a fixed OK. We then resumed once more. The fixture used local HTTP and SSE, without a cloud model or desktop app.'))+
+    p(external(linkRoot+lab.source,t('查看实验脚本','Read the test script'))+' · '+t('从源码根目录运行，使用 Node.js 24、Git 和可信的本机 CLI。请替换示例路径。','Use Node.js 24, Git and a trusted local CLI from the repository root. Replace the example path.'))+
+    copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('每个 CLI 版本分别运行','Run once per build'))+'</details>'+cite());
+}
+
+module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,inspectProxy};

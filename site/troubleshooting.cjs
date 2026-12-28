@@ -3,7 +3,7 @@ const {prompt:qualityPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
-const {chapter:studyChapter,routeChapter}=require('./codex-evidence.cjs');
+const {chapter:studyChapter,routeChapter,ruleChapter}=require('./codex-evidence.cjs');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -193,6 +193,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           [t('回答中断，提示重连或模型已满','Incomplete reply, retries or capacity error'),t('先处理连接或容量提示。被截断的回答不能作为能力下降的证据。','Resolve connectivity or capacity first. An interrupted response is not evidence of a quality drop.')]
         ])+restated()+p(a('#instructions',t('查看项目指令加载实测','Check instruction loading'))+' · '+a(link('reconnect')+'#retry-test',t('重连 5/5 会切换模型吗？','Can retries change the model?'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
       loadingCheck()+study('quality')+
+      ruleChapter({t,h,p,copy,table,source,asset,a,external,cite,esc})+
       h('verify',t('说完成了，代码却没改？','Claims completion without changes?'),
         p(t('先核对工作区和分支，查看改动文件、测试命令、退出状态和失败项。没有运行结果就标为未验证。下面这段可以直接发回原对话。','Check the workspace, branch, changed files, test commands, exit status and failures. Treat missing evidence as unverified. Send this in the original chat.'))+
         copy(t('只读复核上一次任务，不改文件，不重新执行有副作用的操作。逐条列出我的要求、实际改动路径、现有验证结果和未完成项。没有证据的写“未验证”。','Review the last task read-only. Do not edit files or repeat side effects. For each requirement list changed paths, existing verification results and remaining work. Mark anything without evidence as unverified.'),t('核对任务完成情况','Verify completion'))+

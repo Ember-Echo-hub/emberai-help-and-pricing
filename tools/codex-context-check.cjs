@@ -54,18 +54,20 @@ async function instructionTest(binary){
   });
 }
 
-function observe(body){
+function observe(body,markersToCheck=tags){
   if(!body.stream||!Array.isArray(body.input))throw Error('Unsupported request');
   const visible=JSON.stringify([body.instructions,body.input]);
-  const markers=Object.fromEntries(Object.entries(tags).map(([name,tag])=>[name,visible.includes(tag)]));
+  const markers=Object.fromEntries(Object.entries(markersToCheck).map(([name,tag])=>[name,visible.includes(tag)]));
   const reply=body.input.some(m=>m.role==='assistant'&&Array.isArray(m.content)&&m.content.some(c=>c.text==='OK'));
   return {...markers,reply};
 }
 
-async function contextTest(binary,mode){
+async function contextTest(binary,mode,edit=null){
   return sandbox(async({env,cwd})=>{
-    fs.writeFileSync(path.join(cwd,'AGENTS.md'),tags.project);
-    const setup=[],follow=[];
+    const rulesPath=path.join(cwd,'AGENTS.md');
+    const markers=edit?{...tags,project:edit.old,revised:edit.next,after:'REOPEN_NOTE_89'}:tags;
+    fs.writeFileSync(rulesPath,markers.project);
+    const setup=[],follow=[],after=[];
     let invalid=false;
     const server=http.createServer(async(req,res)=>{
       if(req.method!=='POST'||req.url!=='/v1/responses'){res.writeHead(404).end();return}
@@ -77,13 +79,19 @@ async function contextTest(binary,mode){
         }
         let data=Buffer.concat(chunks);
         if(req.headers['content-encoding']==='zstd')data=zstdDecompressSync(data,{maxOutputLength:2**20});
-        const record=observe(JSON.parse(data.toString('utf8')));
-        if(!record.first&&!record.follow)throw Error('Missing fixture');
-        const rows=record.follow?follow:setup;
+        const record=observe(JSON.parse(data.toString('utf8')),markers);
+        if(!record.first&&!record.follow&&!record.after)throw Error('Missing fixture');
+        // A resumed input can also contain markers from earlier messages.
+        const rows=record.after?after:record.follow?follow:setup;
         rows.push(record);
+        if(rows===follow&&edit?.when==='during'&&rows.length===1){
+          // The first follow-up has already arrived. Change disk BEFORE sending the first cut.
+          fs.writeFileSync(rulesPath,edit.next);
+          if(fs.readFileSync(rulesPath,'utf8')!==edit.next)throw Error('Edit failed');
+        }
         // Only cut the follow-up, after response.created but before any answer.
-        const scenario=record.follow&&mode==='resume-cut-5'?'sse-cut-x5':'control';
-        mockReply(res,scenario,record.follow?rows.length:0);
+        const scenario=rows===follow&&mode==='resume-cut-5'?'sse-cut-x5':'control';
+        mockReply(res,scenario,rows===setup?0:rows===after?7:rows.length);
       }catch{
         invalid=true;res.writeHead(400).end();
       }
@@ -110,9 +118,20 @@ async function contextTest(binary,mode){
       }
       const initial=await turn(tags.first);
       if(!/^[a-f0-9-]{36}$/i.test(initial.id)||setup.length!==1)throw Error('No local session');
+      if(edit?.when==='before')fs.writeFileSync(rulesPath,edit.next);
       const second=await turn(tags.follow,mode==='fresh'?null:initial.id);
       if(!follow.length||!second.id||(mode==='fresh')===(initial.id===second.id))throw Error('Session mismatch');
-      return {mode,initial:setup[0],retries:second.retries,follow};
+      const result={mode,initial:setup[0],retries:second.retries,follow};
+      if(edit){
+        if(edit.when==='during'){
+          const third=await turn(markers.after,second.id);
+          if(third.id!==second.id||third.retries.length||after.length!==1)throw Error('Invalid third turn');
+          result.after=after[0];
+        }
+        if(fs.readFileSync(rulesPath,'utf8')!==(edit.when==='unchanged'?edit.old:edit.next))
+          throw Error('Unexpected project file');
+      }
+      return result;
     }finally{
       server.close();server.closeAllConnections();
     }
@@ -134,7 +153,7 @@ async function main(){
   }
   console.log(JSON.stringify({version,trials},null,2));
 }
-module.exports={sandbox};
+module.exports={sandbox,contextTest};
 if(require.main===module)main().catch(()=>{
   console.error('Offline check failed. Check Node.js 24, Git, the CLI build and local fixture support. No private output was saved.');
   process.exitCode=1;

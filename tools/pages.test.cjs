@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -593,6 +593,73 @@ test('只有正式仓库的线上站点构建可附带临时 IndexNow 验证文�
   for(const changed of [{GITHUB_ACTIONS:''},{GITHUB_REF:'refs/heads/demo'},{GITHUB_REPOSITORY:'another/website'}])
     assert.deepEqual(indexNowProof({...env,...changed},defaultSite,false),{});
   for(const set of [files,local])assert.ok(!Object.keys(set).some(k=>/^[0-9a-f]{32}\.txt$/.test(k)));
+});
+
+test('新旧项目规则逐组核验，重试数排除已发出的追问，再次恢复单独计数',()=>{
+  const {plans,encode}=require('./codex-rule-check.cjs');
+  const lab=JSON.parse(read('site/codex-rule-edits.json'));
+  assert.equal(lab.source,'tools/codex-rule-check.cjs');
+  assert.deepEqual(lab.versions.map(v=>v.version),JSON.parse(read('site/codex-context.json')).versions.map(v=>v.version));
+  assert.equal(lab.roundsPerBuild,3);
+  assert.deepEqual(Object.keys(lab.conditions),plans.map(row=>row[0]));
+  assert.deepEqual([true,false].flatMap(project=>[true,false].map(revised=>encode({project,revised}))),['B','O','N','-']);
+  assert.throws(()=>encode({project:true}));
+  const outcomes={unchanged:'O',fresh:'N',resume:'B','resume-cut':'BBBBBB','mid-retry':'OOOOOO'};
+  for(const v of lab.versions){
+    assert.equal(v.trials.length,27);
+    for(let round=1;round<=lab.roundsPerBuild;round++){
+      for(const [condition,mode,when] of plans){
+        const set=v.trials.filter(x=>x.round===round&&x.condition===condition);
+        assert.deepEqual(set.map(r=>r.direction).sort(),when==='unchanged'?['23-77']:['23-77','77-23']);
+        for(const r of set){
+          assert.equal(r.first,'O');
+          assert.equal(r.retries,mode==='resume-cut-5'?5:0);
+          assert.equal(r.follow.length,r.retries+1);
+          assert.equal(r.follow,outcomes[r.condition]);
+          assert.equal(r.reopen,when==='during'?'B':undefined);
+          assert.deepEqual(Object.keys(r).sort(),['round','condition','direction','first','follow','retries',...(r.reopen?['reopen']:[])].sort());
+        }
+      }
+    }
+  }
+  const rows=lab.versions.flatMap(v=>v.trials);
+  const total=rows.reduce((n,r)=>n+r.first.length+r.follow.length+(r.reopen?.length||0),0);
+  assert.equal(total,240);
+  const log=read('CODEX-RECONNECTING.md');
+  for(const [condition,sequence] of Object.entries(outcomes)){
+    const subset=rows.filter(r=>r.condition===condition);
+    const count=subset.reduce((n,r)=>n+1+r.follow.length+(r.reopen?1:0),0);
+    const literal=s=>String.fromCharCode(96)+s+String.fromCharCode(96);
+    assert.ok(log.includes(condition+' | '+subset.length+' | '+literal(sequence)+' | '+
+      (subset[0].reopen?literal(subset[0].reopen):'无')+' | '+count+' |'),condition);
+  }
+  assert.ok(log.includes(total+' 次 POST')&&log.includes('0/60'));
+  for(const v of lab.versions)assert.ok(log.includes(v.version));
+  for(const [,f] of log.matchAll(/\]\(\.\/([^)]+)\)/g))assert.ok(read(f).length>0,f);
+});
+
+test('重连页能跳到双语规则实验，网页、记录和仓库入口在无脚本时也可读',()=>{
+  const raw=read('site/codex-rule-edits.json'),lab=JSON.parse(raw);
+  assert.doesNotMatch(raw,/https?:\/\/|[A-Z]:\\\\|thread_id|<(?:script|html)/i);
+  const log=read('CODEX-RECONNECTING.md');
+  for(const set of [files,local]){
+    assert.equal(set['assets/codex-rule-edits.json'],raw);
+    for(const lang of ['zh','en']){
+      const url=slug(lang,'quality'),doc=markup(set[url+'index.html']);
+      const part=doc.split('id="rule-reload">')[1].split('</section>')[0];
+      const reconnect=markup(set[slug(lang,'reconnect')+'index.html']);
+      assert.ok(reconnect.includes('quality-check/'+(set===local?'index.html':'')+'#rule-reload'));
+      assert.ok(doc.includes('href="#rule-reload"'));
+      const readme=read(lang==='zh'?'README.md':'README.en.md');
+      assert.ok(readme.includes('/'+url+'#rule-reload')&&readme.includes('](./CODEX-RECONNECTING.md)'));
+      assert.ok(log.includes('/'+url+'#rule-reload'));
+      for(const s of ['0/60','60/60','0/12','12/12','6/6','0/6','class="studyFinding"','class="citeSection"',
+        'assets/codex-rule-edits.json','CODEX-RECONNECTING.md',lab.source,lab.checkedOn,...lab.versions.map(v=>v.version)])
+        assert.ok(part.includes(s),s);
+      const dataRows=[...part.matchAll(/<tr>(.*?)<\/tr>/g)].slice(1).map(m=>[...m[1].matchAll(/<td [^>]*>([^<]+)<\/td>/g)].slice(1).map(v=>v[1]));
+      assert.deepEqual(dataRows,[['6/6','0/6'],['0/12','12/12'],['12/12','12/12'],['60/60','60/60'],['60/60','0/60'],['12/12','12/12']]);
+    }
+  }
 });
 
 test('重连时区分旧代理和服务端口，发布记录、两种语言及本地预览使用同一组证据',()=>{
