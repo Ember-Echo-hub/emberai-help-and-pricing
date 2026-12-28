@@ -3,7 +3,12 @@
   const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
   const en=document.documentElement.lang==='en', t=(zh,english)=>en?english:zh;
   const lab=$('#qualityLab'),route=$('#reconnectRoute');
-  if(lab)CodexCheck.mount(lab,en);
+  if(lab){
+    CodexCheck.mount(lab,en);
+    const openControl=()=>{if(location.hash==='#restated')$('#restated').open=true};
+    openControl();
+    addEventListener('hashchange',openControl);
+  }
   if(route)CodexCheck.route(route,en,(id,n)=>id==='reconnect'&&n===3?
     '#waiting-for-network':route.dataset.help+'/'+id+(n?'/'+(n+1):''));
   // 保留浏览器原生的同题链接和下载。手动换语言时记住选择，并尽量留在同一节。

@@ -3,7 +3,7 @@ const {prompt:qualityPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
-const {chapter:studyChapter}=require('./codex-evidence.cjs');
+const {chapter:studyChapter,routeChapter}=require('./codex-evidence.cjs');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -44,7 +44,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       p(t('下面是本站评分器核对的构造样例，不是模型跑分。三组都保留了正确的单行格式、ZXY、&gt;= 和 null。','These are constructed replies scored by this page, not model benchmarks. All three keep the required one-line format, ZXY, &gt;= and null.'))+
       table(t(['追问中的编号和总和','得分','如何解读'],['Follow-up IDs and sum','Score','Interpretation']),
         rows.map(([sample,label])=>[sample.ids.join(', ')+' · '+sample.total,grade(JSON.stringify(sample),true).score+'/6',label]))+
-      p(t('若两次都漏掉追问，把变更后的全部条件写成一条新消息再试。能算对，优先排查跨轮更新。仍然算错，再单独核对筛选条件和计算。','If the follow-up repeatedly fails, restate all updated inputs in one message. A correct result points to a possible missed update across turns. Otherwise, check the filter and arithmetic separately.'))+
+      p(t('先核对粘贴的是哪轮回答。若追问连续漏改，展开下方对照题，把变更后的全部条件写成一条新消息再试。能算对，优先排查跨轮更新。仍然算错，再单独核对筛选条件和计算。','Check which reply you pasted. If the follow-up repeatedly fails, try the restated task below. A correct result points to a possible missed update across turns. Otherwise, check the filter and arithmetic separately.'))+
       '<details><summary>'+t('用这两条样例复核评分','Reproduce the scores with example JSON')+'</summary>'+
       p(t('选择「追问复测」，分别粘贴下面两行，每次只粘贴一行。无需向 Codex 发送。','Select Follow-up and paste each line separately. No model request is needed.'))+
       copy(JSON.stringify(first),t('沿用旧数据 · 4/6','Stale data · 4/6'))+copy(JSON.stringify(update),t('正确更新 · 6/6','Updated · 6/6'))+'</details>'+cite());
@@ -82,6 +82,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         t('列出了 Codex 使用的 WebSocket 连接。普通网页能加载，并不能验证应用的握手和长连接。',' describes the WebSocket connection Codex can use. Loading a webpage does not test the app’s handshake or a long-lived connection.'))+
       p(real+source('sendCase','#42936')+t(' 记录了本机转发地址指向未运行的服务。',' reports a local gateway pointing to a service that was not running. ')+
         source('networkCase','#46148')+t(' 中有人换到手机热点后仍然失败。单看这两行不能确定是代理故障或账号受限。',' includes a case that persisted on a phone hotspot. The two lines alone do not establish a proxy fault or an account restriction.'))+
+      p(a('#proxy-route',t('网页正常但 Codex 仍重连？对照 10061、1006、证书报错和 .env 实测','Browser works but Codex keeps reconnecting? Compare 10061, 1006, certificate errors and .env tests')))+
       '<details><summary>'+t('还没恢复？复制精简反馈模板','Still failing? Copy a short support report')+'</summary>'+
       p(t('保留报错文字，去掉账号、密钥、网址参数和工作内容。','Keep the error text. Remove account details, keys, URL parameters and private work.'))+
       copy(message+'\n'+t('时间与时区 ___\n系统和应用版本 ___\n新建 Codex 对话 ___\n同网络的网页聊天 ___\n换到允许使用的另一网络 ___\n是否出现部分回复或文件变更 ___',
@@ -212,6 +213,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         [link('capacity'),t('最后提示 Selected model is at capacity','The last error says “at capacity”'),t('检查模型与用量','Check model access')]
       ])+
       waitingForNetwork()+sendTest()+
+      routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc})+
       h('compare',t('新对话首条消息重连五次，怎么定位？','Why does the first message retry five times?'),
         p(t('保存草稿，先看服务状态。保持账号、模型、工作目录和网络不变，新建对话 A，发“只回复 OK”。收到完整回复后再发一次。在新对话 B 重复同样操作，分别记录首条和第二条是否重连。若首条一直失败，不必继续发送，直接看最后一行。','Save the draft and check service status. Keep the account, model, working directory and network fixed. In new chat A, send “Reply only OK” and repeat after a complete reply. Do the same in new chat B. Record retries on each turn. If the first message never completes, stop and check the final error.'))+
         table([t('观察结果','Observation'),t('优先检查','Next check')],[
@@ -237,7 +239,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       plan('reconnect',1,null,p(a(tool('stream',1),t('回答到一半突然中断','Interrupted reply guide')))+more(1),{
         2:t('从原安装渠道更新应用，保存任务后完全退出再开。重试五次仍没回复，继续看下一节。','Update from the original installation channel, save your work, quit the app and reopen it. If five retries still produce no reply, continue to the next section.')
       })+
-      plan('reconnect',2,null,p(a(link('auth'),'401 Unauthorized')+' · '+a(link('capacity'),'Selected model is at capacity')+' · '+a(tool('usage'),'Usage limit reached'))+
+      plan('reconnect',2,null,p(a('#proxy-route',t('10061 与 .env 只读检查','10061 and read-only .env check')))+p(a(link('auth'),'401 Unauthorized')+' · '+a(link('capacity'),'Selected model is at capacity')+' · '+a(tool('usage'),'Usage limit reached'))+
         p(t('只有 API 请求返回 429 时，才按 API 错误正文区分限速和额度。','For an API request that returns 429, use the error body to tell a rate limit from a quota issue.'))+
         p(a(link('rate'),t('查看 API 429 排查','Check API error 429'))+' · '+a(tool('capacity'),t('打开模型满载工具','Open the capacity tool')))+more(2),{
           0:t('展开报错。看到 at capacity 就看本节末尾的模型满载指南。如果有明确的用量重置时间，等到那个时间再试。','Expand the last error. For “at capacity”, open the model guide at the end of this section. If the error lists a usage reset time, wait until then.')

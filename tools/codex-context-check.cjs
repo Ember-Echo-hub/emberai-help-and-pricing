@@ -134,6 +134,7 @@ async function main(){
   }
   console.log(JSON.stringify({version,trials},null,2));
 }
+module.exports={sandbox};
 if(require.main===module)main().catch(()=>{
   console.error('Offline check failed. Check Node.js 24, Git, the CLI build and local fixture support. No private output was saved.');
   process.exitCode=1;

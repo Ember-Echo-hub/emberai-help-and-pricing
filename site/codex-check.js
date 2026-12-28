@@ -26,6 +26,15 @@ const CodexCheck=(()=>{
       o.total===expected.total,o.logic===expected.logic,o.code===expected.code,o.guard===null];
     return {checks,score:checks.filter(Boolean).length,expected};
   }
+  function missedUpdate(raw){
+    const earlier=grade(raw),next=grade(raw,true);
+    if(!earlier?.checks[0])return null;
+    const [,oldIds,oldSum]=earlier.checks;
+    if(oldIds&&oldSum)return 'both';
+    if(oldIds&&next.checks[2])return 'ids';
+    if(oldSum&&next.checks[1])return 'sum';
+    return null;
+  }
   function node(tag,attrs,...content){
     const item=document.createElement(tag);
     for(const [k,v] of Object.entries(attrs))item.setAttribute(k,v);
@@ -93,11 +102,24 @@ const CodexCheck=(()=>{
       out.append(node('b',{},t('通过 ','Passed ')+score+' / 6'),
         node('ul',{},...checks.map((ok,i)=>node('li',{class:ok?'pass':'miss'},(ok?'✓ ':'× ')+names[i]+(ok?'':' · '+t('应为 ','Expected ')+values[i])))));
       const guidance=document.createElement('div');
-      guidance.textContent=(score===6?t('这道题全部通过。请再用一项有明确验收条件的真实任务复查。','All checks passed here. Repeat with a real task that has explicit requirements.'):
+      const missed=follow&&missedUpdate(box.value);
+      const detail={
+        both:t('编号 A、D、E 和总和 24 仍是首轮的结果。检查是否漏了追问，或粘贴了上一次回答。','The IDs A, D, E and total 24 match the first turn. Check for a missed update or a pasted first reply.'),
+        sum:t('编号已经更新，合计仍是首轮的 24。按新记录重算，12 + 9 + 6 = 27。','The IDs changed, but 24 is the previous sum. With the new records, 12 + 9 + 6 = 27.'),
+        ids:t('合计 27 已经更新，编号仍是首轮的 A、D、E。A 已暂停，B 的数值改成了 12。','The total 27 is correct, but A, D, E are the old IDs. A is now on HOLD and B now has 12.')
+      }[missed];
+      guidance.textContent=(detail?detail:score===6?t('这道题全部通过。请再用一项有明确验收条件的真实任务复查。','All checks passed here. Repeat with a real task that has explicit requirements.'):
         follow?t('用新对话重做首轮和追问，观察是否总漏掉改动。','Repeat both turns in a fresh chat to see if the same updates are missed.'):
         t('保持题目与设置不变，在新对话复测。检查失败项能否稳定重现。','Retest the same prompt in a new chat with unchanged settings. Look for repeatable failures.'))+
         t(' 分数只反映本题，不识别后台模型。',' This checks one task and cannot identify the backend model.');
-      out.append(guidance);find('.cdxSave').hidden=false;
+      out.append(guidance);
+      const control=document.getElementById('restated');
+      if(missed&&control){
+        const link=node('a',{href:'#restated',class:'compareUpdate'},t('展开完整对照题，区分漏改和算错','Try the full task to separate missed updates from arithmetic errors'));
+        link.addEventListener('click',()=>{control.open=true});
+        out.append(link);
+      }
+      find('.cdxSave').hidden=false;
     }
     box.addEventListener('input',invalidate);
     el.addEventListener('click',async e=>{
@@ -158,6 +180,6 @@ const CodexCheck=(()=>{
       note.textContent=row[3];go.href=url(row[0],row[1]);go.textContent=row[4]+' →';
     });
   }
-  return {mount,grade,prompt,route};
+  return {mount,grade,prompt,route,missedUpdate};
 })();
 if(typeof module!=='undefined')module.exports=CodexCheck;

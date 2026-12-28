@@ -1,0 +1,369 @@
+{
+  "checkedOn": "2026-12-28",
+  "platform": "Windows",
+  "roundsPerBuild": 3,
+  "source": "tools/codex-route-check.cjs",
+  "protocol": "Local HTTP Responses fixtures only. A and B are independent listeners that never forward requests. The origin, A and B return a fixed OK. No cloud requests, TLS, WebSockets or live model.",
+  "settings": {
+    "respect_system_proxy": false,
+    "system_proxy_fallback": false,
+    "request_max_retries": 0,
+    "stream_max_retries": 0
+  },
+  "conditions": {
+    "direct": "Local provider, no explicit HTTP_PROXY. NO_PROXY includes the numeric loopback host.",
+    "env-only": "HTTP_PROXY points to A in the child process.",
+    "file-only": "HTTP_PROXY points to B in CODEX_HOME/.env.",
+    "env-A-file-B": "Child process points to A. File points to B.",
+    "env-B-file-A": "Child process points to B. File points to A.",
+    "env-A-file-B-excluded": "Child process points to A. File points to B. NO_PROXY includes the numeric loopback host.",
+    "provider-offline": "Like direct, but the provider listener was closed before the CLI started.",
+    "file-offline": "Like file-only, but the file points to a closed listener while the origin stays up."
+  },
+  "measurement": "NO_PROXY is localhost except where noted. All destinations use the numeric IPv4 loopback address. For each offline case stop the isolated child at the first JSON error event. Classify only that event. These are not terminal error counts. A timeout without an error event fails the test.",
+  "fields": {
+    "target": "Receiver of one complete HTTP request, or null for no request at an active listener.",
+    "completed": "The synthetic turn completed with OK.",
+    "waiting": "First error contains waiting for network.",
+    "sendError": "First error contains error sending request.",
+    "os10061": "First error contains os error 10061.",
+    "http502": "First error contains 502 Bad Gateway."
+  },
+  "pilot": "An exploratory offline-provider run without the explicit numeric NO_PROXY exclusion returned 502 Bad Gateway. It used a different route control and is not counted in the 48 measured trials. Some early runs waited for full completion and timed out. They are also excluded.",
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {
+          "round": 1,
+          "mode": "direct",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "env-only",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "file-only",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "env-A-file-B",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "env-B-file-A",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "env-A-file-B-excluded",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "provider-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 1,
+          "mode": "file-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 2,
+          "mode": "direct",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "env-only",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "file-only",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "env-A-file-B",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "env-B-file-A",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "env-A-file-B-excluded",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "provider-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 2,
+          "mode": "file-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 3,
+          "mode": "direct",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "env-only",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "file-only",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "env-A-file-B",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "env-B-file-A",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "env-A-file-B-excluded",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "provider-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 3,
+          "mode": "file-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        }
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {
+          "round": 1,
+          "mode": "direct",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "env-only",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "file-only",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "env-A-file-B",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "env-B-file-A",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "env-A-file-B-excluded",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 1,
+          "mode": "provider-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 1,
+          "mode": "file-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 2,
+          "mode": "direct",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "env-only",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "file-only",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "env-A-file-B",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "env-B-file-A",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "env-A-file-B-excluded",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 2,
+          "mode": "provider-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 2,
+          "mode": "file-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 3,
+          "mode": "direct",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "env-only",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "file-only",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "env-A-file-B",
+          "target": "B",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "env-B-file-A",
+          "target": "A",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "env-A-file-B-excluded",
+          "target": "origin",
+          "completed": true
+        },
+        {
+          "round": 3,
+          "mode": "provider-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        },
+        {
+          "round": 3,
+          "mode": "file-offline",
+          "target": null,
+          "waiting": true,
+          "sendError": true,
+          "os10061": false,
+          "http502": false
+        }
+      ]
+    }
+  ]
+}

@@ -64,7 +64,7 @@ const topics={
   desc:['Codex 卡在 Reconnecting... waiting for network，接着显示 Connection failed: error sending request？先确认任务进度，再对照网页和桌面端。另附 Reconnecting 1/5 到 5/5 排查和两版 CLI 实测。','“Reconnecting... waiting for network” then “Connection failed: error sending request”? Check progress before retrying. See Reconnecting 1/5 to 5/5 tests.'],
   lead:['发送后看到“等待网络”或 error sending request，先核对文件和任务进度，避免重复提交。新建 Codex 对话，只发“只回复 OK”，再对照同一网络下的网页聊天。若重连到 5/5 后能回复，重点看是否只有首条慢。','If Codex shows “Connection failed: error sending request”, check task progress before resending. Try “Reply only OK” in a fresh Codex chat and compare with web chat on the same network. If 5/5 ends in a full reply, check whether only the first turn stalls.'],
   keywords:'重连五次 reconnecting 5/5 1/5 waiting for network connection failed error sending request 等待网络 发送请求失败 Windows 系统代理 WebSocket HTTP stream disconnected before completion 重连后降智 重连换模型',
-  refs:['status','net','sendCase','networkCase','app','reconnect','proxyFlags','featureList','proxyPolicy','effort','commands']
+  refs:['status','net','sendCase','networkCase','app','reconnect','proxyFlags','featureList','proxyPolicy','effort','commands','winsock','proxyFileCase','tlsCase','wsCase']
  },
  transport:{
   path:'codex/invalid-transport',icon:'terminal',tool:'invalid-transport',related:['reconnect'],
@@ -78,5 +78,8 @@ const topics={
  ...diagnostics
 };
 const refEnglish={sendCase:'Send error report #42936',networkCase:'Desktop and browser comparison #46148',effort:'Reasoning effort settings',plus:'ChatGPT Plus plan',currency:'Multi-currency billing',countries:'Supported regions',overlap:'Prevent duplicate billing',cancel:'Cancel a subscription',appleCancel:'Apple subscriptions',playCancel:'Google Play subscriptions',refund:'Refund requests',cards:'Declines and verification',paid:'Subscription access',support:'Contact support',invoices:'Find invoices',status:'Service status',net:'Network checks',reconnect:'Codex issue #24045',proxyFlags:'Feature definitions',featureList:'Check available CLI features',transportWindows:'Windows issue #40715',transportWSLExample:'WSL issue #40881',transportWSL:'Resume issue #40819',config:'Configuration basics'};
-Object.assign(refEnglish,labels);
+Object.assign(refEnglish,labels,{
+  winsock:'Microsoft Windows socket error codes',proxyFileCase:'.env proxy report #44517',
+  tlsCase:'Certificate validation report #41275',wsCase:'WebSocket closure report #51399'
+});
 module.exports={review,topics,refEnglish};

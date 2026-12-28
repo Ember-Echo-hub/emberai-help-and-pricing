@@ -15,6 +15,8 @@
 
 [Does Codex lose context after a retry?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#retry-context) All 36 follow-up requests across six interrupted local sessions still carried the first user marker. [Why a child AGENTS.md can be missing](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#instruction-size) compares two files with the same character count.
 
+[Browser works but Codex keeps reconnecting?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#proxy-route) Compare a stopped provider with a stale proxy setting. Check for old entries without printing their values.
+
 See the [Windows proxy comparison](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#windows-flags), [worked follow-up scores](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#scoring) and [AGENTS.md loading test](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#instructions).
 
 Search **47 issues and 84 troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.

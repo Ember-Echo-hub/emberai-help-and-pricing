@@ -408,6 +408,22 @@
     "networkCase": [
       "桌面与网页对照案例 #46148",
       "https://github.com/openai/codex/issues/46148"
+    ],
+    "proxyFileCase": [
+      "旧代理配置的用户报告 #44517",
+      "https://github.com/openai/codex/issues/44517"
+    ],
+    "tlsCase": [
+      "Windows 证书校验报告 #41275",
+      "https://github.com/openai/codex/issues/41275"
+    ],
+    "wsCase": [
+      "macOS 连接中断报告 #51399",
+      "https://github.com/openai/codex/issues/51399"
+    ],
+    "winsock": [
+      "Microsoft · Windows 套接字错误码",
+      "https://learn.microsoft.com/en-us/windows/win32/winsock/windows-sockets-error-codes-2"
     ]
   },
   "issues": [
@@ -529,7 +545,11 @@
         "sendCase",
         "networkCase",
         "app",
-        "status"
+        "status",
+        "winsock",
+        "proxyFileCase",
+        "tlsCase",
+        "wsCase"
       ],
       "question": "你遇到哪种情况？",
       "plans": [
@@ -637,13 +657,18 @@
             "每次都要重连",
             "5次还不行",
             "重连后没反应",
-            "重试五次后仍失败"
+            "重试五次后仍失败",
+            "os error 10061",
+            "WSAECONNREFUSED"
           ],
           "refs": [
             "busy",
             "auth",
             "net",
-            "proxy"
+            "proxy",
+            "winsock",
+            "proxyFileCase",
+            "sendCase"
           ],
           "next": "capacity",
           "steps": [
@@ -656,8 +681,8 @@
               "在报错的应用里点头像 → 退出登录，再用原账号登录。用命令行的，搜「终端登录」。"
             ],
             [
-              "看到 10061 就查代理",
-              "打开正在用的代理软件，确认它在运行。再打开 Windows 设置 → 网络和 Internet → 代理，核对手动代理端口是否一致。只显示连接超时就选前两项。"
+              "10061 是哪个地址拒绝了连接？",
+              "先看报错里的地址和端口。若指向本机，核对自定义服务的 base_url、CODEX_HOME 下 .env 中的代理和系统代理，确认对应服务在运行。只显示超时就先做网络对照。不要公开配置内容。"
             ]
           ],
           "check": "回到原来的应用，新对话第一条消息能收到完整回复，末尾不再出现报错。",
@@ -6291,8 +6316,8 @@
               "In the affected app, open your profile, sign out and use the same account to sign back in. For the command line, search for “terminal login.”"
             ],
             [
-              "For 10061, check the proxy",
-              "Open the proxy app and confirm it’s running. In Windows Settings → Network & internet → Proxy, check that the manual proxy port matches. If you only see a timeout, try one of the first two tabs."
+              "For 10061, identify the endpoint",
+              "Check the host and port in the error. For a local address, compare the provider base_url, proxy entries in CODEX_HOME/.env and the system proxy with running services. For a timeout alone, compare networks first. Keep settings private."
             ]
           ],
           "check": "The first message in a new chat gets a complete reply in the original app without an error at the end.",
@@ -6311,7 +6336,9 @@
             "connection reset by peer",
             "stuck at 5/5",
             "stuck on 5/5",
-            "every prompt fails"
+            "every prompt fails",
+            "os error 10061",
+            "WSAECONNREFUSED"
           ]
         },
         {
@@ -9522,8 +9549,8 @@
           "Identify the failing desktop app, extension or CLI, its OS and how it starts. Check only the timing and error type for the latest first-message retries. If the final error is 401, a usage limit or at capacity, address sign-in, usage or model selection and leave network settings alone."
         ],
         [
-          "查当前客户端实际用的 CODEX_HOME 和 config.toml，对照应用继承的 HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY 与系统代理。仅判断来源、是否生效和本机端口能否连接。区分 WebSocket 握手超时、回退 HTTP 和服务端报错。先确认端口类型，不猜端口号。",
-          "Find the active CODEX_HOME and config.toml. Compare the app’s inherited HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY with the system proxy. Check the source, effective settings and local port reachability without exposing values. Distinguish a WebSocket handshake timeout, HTTP fallback and a server error. Verify the port type rather than guessing."
+          "查当前客户端实际用的 CODEX_HOME 和 config.toml。只核对该目录 .env 中代理项是否存在，不展示值。对照应用继承的 HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY 与系统代理。仅判断来源、是否生效和本机端口能否连接。区分 WebSocket 握手超时、回退 HTTP 和服务端报错。先确认端口类型，不猜端口号。",
+          "Find the active CODEX_HOME and config.toml. Check only whether .env lists proxy keys, without disclosing values. Compare the app’s inherited HTTP_PROXY, HTTPS_PROXY, ALL_PROXY and NO_PROXY with the system proxy. Check the source, effective settings and local port reachability without exposing values. Distinguish a WebSocket handshake timeout, HTTP fallback and a server error. Verify the port type rather than guessing."
         ],
         [
           "Windows 确实在用可达的系统代理、客户端没读到并且该版本支持时（若能运行对应 CLI，可用 codex features list 核实），备份实际配置，在唯一的 [features] 下按支持情况设置 respect_system_proxy = true 和 system_proxy_fallback = true。保留其他键，验证 TOML 和启动结果。不支持的开关别写。若是失效的自定义启动参数，只修这个客户端的来源。",

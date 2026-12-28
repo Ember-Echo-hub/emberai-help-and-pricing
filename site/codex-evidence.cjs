@@ -75,4 +75,64 @@ function chapter(id,{t,h,p,copy,table,source,asset,a,external,cite,link,esc}){
     p(method)+p(t('在项目源码根目录运行。需 Node.js 24、Git 和可信的本机 Codex CLI。请替换示例路径。脚本一次运行两项实验。','From the repository root, use Node.js 24, Git and a trusted local Codex CLI. Replace the sample path. The script runs both experiments.'))+
     copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('对每个 CLI 版本分别运行','Run once per CLI build'))+'</details>'+cite());
 }
-module.exports={evidence,dataset,chapter};
+
+// Keep this offline reader deliberately narrow. It reports names and flags, never their values.
+const inspectProxy=String.raw`$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+$dotFile = Join-Path $codexHome '.env'
+$exists = Test-Path -LiteralPath $dotFile -PathType Leaf
+foreach ($name in 'HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY') {
+  $matchLine = '^\s*(?:export\s+)?' + $name + '\s*='
+  [pscustomobject]@{
+    Name = $name
+    Process = [bool][Environment]::GetEnvironmentVariable($name, 'Process')
+    DotEnv = $exists -and (Select-String -LiteralPath $dotFile -Pattern $matchLine -Quiet)
+  }
+}`;
+function routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc}){
+  const lab=require('./codex-routes.json');
+  const all=lab.versions.flatMap(v=>v.trials);
+  const paired=all.filter(r=>['env-A-file-B','env-B-file-A'].includes(r.mode));
+  const offline=all.filter(r=>r.mode.endsWith('-offline'));
+  const count=(rows,fn)=>rows.filter(fn).length+'/'+rows.length;
+  const matches=count(paired,r=>r.target===r.mode.at(-1));
+  const failed=count(offline,r=>r.waiting&&r.sendError);
+  const summary=t(
+    '网页能打开，Codex 仍然重连时，先核对客户端实际使用的地址。两版 Windows CLI 的本机 HTTP 对照中，关闭服务端口和让 .env 指向已关闭的代理端口，都能触发同样的首条报错。'+failed+' 次都出现 waiting for network 和 error sending request。仅凭这两句不能区分故障位置。',
+    'When the browser works but Codex keeps reconnecting, check which address the client uses. In a local HTTP test on two Windows CLI builds, an offline provider and an offline proxy in .env produced the same symptoms. In '+failed+' offline trials, the first error included both waiting for network and error sending request. These messages alone do not identify the failing endpoint.');
+  const stats=(mode,test)=>count(all.filter(r=>r.mode===mode),test);
+  const data='<a href="'+esc(asset('codex-routes.json'))+'" download="codex-routes.json">'+t('下载 '+all.length+' 轮记录（JSON）','Download '+all.length+' trial records (JSON)')+'</a>';
+  const code=external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/'+lab.source,t('查看测试脚本','Test script'));
+  return h('proxy-route',t('网页正常，Codex 还在重连，报 10061 先查哪里？','Browser works, Codex keeps reconnecting. What does 10061 mean?'),
+    '<p class="studyFinding">'+esc(summary)+'</p>'+
+    p(source('winsock',t('Windows 错误 10061','Windows error 10061'))+t(' 表示目标拒绝了连接。它本身无法说明目标是系统代理、应用指定的代理，还是自定义服务。',' means the target refused a connection. It does not tell you whether the target was a system proxy, an app-specific proxy or a custom provider.'))+
+    table(t(['最后一行或日志','先看什么','如何核对'],['Message or log','Check first','How to verify']),[
+      ['10061 · 127.0.0.1 / localhost',t('本机目标和端口','Local host and port'),t('对照当前提供方的 base_url 和代理配置，确认相应程序正在监听这个端口。','Compare the provider base_url and proxy settings. Check that the intended service is listening on that port.')],
+      ['WebSocket 1006',t('连接异常中断','Abnormal closure'),t('和 10061 分开查。记录发生在建立连接时还是输出中途，再换到获准使用的网络对照。','Different from 10061. Note whether it happened during setup or mid-response. Compare another permitted network.')],
+      ['TLS / certificate validation failed',t('证书验证','Certificate validation'),t('保留证书验证。请管理员排查证书信任和网络检查策略。','Keep certificate checks enabled. Ask your administrator to review certificate trust and network inspection.')]
+    ])+
+    p(t('用户报告中，','In user reports, ')+source('proxyFileCase','#44517')+t(' 发现旧代理写在 .env，',' traced a stale proxy to .env, ')+source('wsCase','#51399')+t(' 记录了 WebSocket 1006，',' logged WebSocket 1006, and ')+source('tlsCase','#41275')+t(' 记录了证书验证失败。请以自己的错误细节为准。',' reported a certificate failure. Compare the details in your own log.'))+
+    '<h3>'+t('改了代理还重连，.env 里是否有旧设置？','Could .env still point to an old proxy?')+'</h3>'+
+    p(t('当进程和 CODEX_HOME/.env 中的 HTTP_PROXY 不一致时，互换两个本机地址，'+matches+' 次请求都到了文件指定的监听端。只在下面的 Windows CLI、HTTP 和开关组合上验证过，不能据此判断桌面端的 HTTPS 或 WebSocket 走了哪条路。',
+      'When HTTP_PROXY differed between the process and CODEX_HOME/.env, we swapped the two local addresses. In '+matches+' trials the request went to the listener named by the file. This result applies to the Windows CLI builds, HTTP setup and flags below. It cannot establish the desktop app’s HTTPS or WebSocket route.'))+
+    '<details><summary>'+t('PowerShell 只读检查，不打印代理地址和密钥','Read-only PowerShell check without printing addresses or secrets')+'</summary>'+
+    p(t('在平时启动 CLI 的 PowerShell 里运行。Process 表示当前终端有非空值，DotEnv 表示文件中找到了赋值行，空值也算。两个 True 只表示两处都写了，不能证明值冲突。窗口已经打开的桌面应用可能继承了另一套环境。','Run this in the PowerShell session used to launch the CLI. Process means a nonempty value in that shell. DotEnv means an assignment line exists, even if empty. Two True flags do not prove a conflict. A running desktop app might have inherited different settings.'))+
+    copy(inspectProxy,t('只显示变量名与是否存在','Show names and flags only'))+
+    p(t('若确认有失效地址，在本机备份后只修正对应设置，保存任务，完全退出并重开原应用，用空白对话复测。未确认原因时不要清空配置，也不要公开 .env。','If an address is confirmed stale, back up the file and correct only that setting. Save work, fully restart the app and retry in a fresh chat. Keep the rest of the configuration intact and never share .env.'))+'</details>'+
+    '<details><summary>'+t('两版 CLI 的 '+all.length+' 轮对照与实验限制',all.length+' trials on two CLI builds and their limits')+'</summary>'+
+    p(lab.checkedOn+' · Windows · '+lab.versions.map(v=>v.version).join(' / ')+t('。每版每组 3 次。A、B 是本机两个独立监听端，只返回固定回复，不转发请求。',' · Three runs per build per condition. A and B were independent local listeners. They returned a fixed answer without forwarding requests.'))+
+    table(t(['进程 / 文件的 HTTP_PROXY','结果','次数'],['Process / file HTTP_PROXY','Observation','Trials']),[
+      ['— / —',t('直达服务','Direct'),stats('direct',r=>r.target==='origin')],
+      ['A / —','A',stats('env-only',r=>r.target==='A')],
+      ['— / B','B',stats('file-only',r=>r.target==='B')],
+      ['A / B','B',stats('env-A-file-B',r=>r.target==='B')],
+      ['B / A','A',stats('env-B-file-A',r=>r.target==='A')],
+      ['A / B · NO_PROXY',t('匹配本机地址，直达服务','Loopback excluded, direct'),stats('env-A-file-B-excluded',r=>r.target==='origin')],
+      [t('直连，服务端口已关闭','Direct, provider offline'),'error sending request',stats('provider-offline',r=>r.sendError)],
+      [t('服务正常，文件里的代理端口已关闭','Provider up, file proxy offline'),'error sending request',stats('file-offline',r=>r.sendError)]
+    ])+
+    p(t('实验仅使用 127.0.0.1 的 HTTP 地址，关闭了 respect_system_proxy 和 system_proxy_fallback。直连组及排除组的 NO_PROXY 包含该地址，其余组只含 localhost。未调用云端模型。','The local provider used HTTP on 127.0.0.1 with respect_system_proxy and system_proxy_fallback disabled. NO_PROXY included the numeric address for the direct and exclusion groups. Other groups used only localhost. No cloud model was called.'))+
+    p(t('两个断开组只记录 CLI 的第一条错误，随即停止测试进程。12 次首错都没有明示 10061。另一次未明确排除本机地址的试跑先报 502，条件不同，未计入此表。','The two offline tests ended at the first CLI error. None of those 12 messages explicitly contained 10061. A separate pilot without the numeric loopback exclusion returned 502 and used different conditions. It is excluded from this table.'))+
+    copy('node '+lab.source+' "D:\\Codex\\codex.exe" 3',t('源码根目录运行，替换为本机 CLI 路径，需 Git 和 Node.js 24','From the repository root with Git and Node.js 24, replace the CLI path'))+'</details>'+
+    p(data+' · '+code+' · '+a('#windows-flags',t('系统代理开关实测','System proxy flags')))+cite());
+}
+module.exports={evidence,dataset,chapter,routeChapter,inspectProxy};

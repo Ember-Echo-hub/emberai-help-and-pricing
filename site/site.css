@@ -8,7 +8,7 @@
 .topbar .actions{display:contents}
 .skip{position:fixed;top:-90px;left:12px;z-index:150;padding:9px 15px;background:var(--panel);border-radius:7px}
 .skip:focus{top:6px}
-#main,.chapter{scroll-margin-top:calc(var(--top) + 24px)}
+#main,#restated,.chapter{scroll-margin-top:calc(var(--top) + 24px)}
 .guideRail a{scroll-margin-top:0}
 #main{min-height:54vh}
 #guidePanel #guideReader{display:flex}

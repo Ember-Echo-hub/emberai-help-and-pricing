@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -571,7 +571,7 @@ test('六个首选专题的 Article、标题、日期、引用来源与可读正
     assert.equal(data.citation.length,topics[id].refs.length);
     for(const source of data.citation){
       assert.ok(body.includes('href="'+source.replaceAll('&','&amp;')+'"'),source);
-      assert.ok(['learn.chatgpt.com','help.openai.com','status.openai.com','github.com'].includes(new URL(source).hostname));
+      assert.ok(['learn.chatgpt.com','help.openai.com','status.openai.com','github.com','learn.microsoft.com'].includes(new URL(source).hostname));
     }
     assert.doesNotMatch(JSON.stringify(data),/ProdClub|#help|utm_|[?]lang=|localhost|file:\/\/|data-nosnippet/i);
     if(data.image)assert.ok(files[data.image.slice(base.length)]);
@@ -593,6 +593,61 @@ test('只有正式仓库的线上站点构建可附带临时 IndexNow 验证文�
   for(const changed of [{GITHUB_ACTIONS:''},{GITHUB_REF:'refs/heads/demo'},{GITHUB_REPOSITORY:'another/website'}])
     assert.deepEqual(indexNowProof({...env,...changed},defaultSite,false),{});
   for(const set of [files,local])assert.ok(!Object.keys(set).some(k=>/^[0-9a-f]{32}\.txt$/.test(k)));
+});
+
+test('重连时区分旧代理和服务端口，发布记录、两种语言及本地预览使用同一组证据',()=>{
+  const source=read('site/codex-routes.json'),lab=JSON.parse(source);
+  const {cases}=require('./codex-route-check.cjs');
+  const {inspectProxy}=require('../site/codex-evidence.cjs');
+  assert.deepEqual(lab.versions.map(v=>v.version),JSON.parse(read('site/codex-context.json')).versions.map(v=>v.version));
+  assert.equal(lab.roundsPerBuild,3);
+  assert.equal(lab.versions.length,2);
+  assert.equal(cases.length,8);
+  assert.deepEqual(cases.map(c=>c[0]),Object.keys(lab.conditions));
+  assert.equal(lab.settings.system_proxy_fallback,false);
+  assert.equal(lab.settings.respect_system_proxy,false);
+  assert.doesNotMatch(source,/https?:|\\Users\\|[A-Za-z]:\\|Bearer |[?]token|thread_id|session_id/i);
+  assert.match(inspectProxy,/Select-String -LiteralPath .* -Quiet/);
+  assert.doesNotMatch(inspectProxy,/Remove-Item|Set-Content|Invoke-|Get-Content|SetEnvironmentVariable|[Hh][Tt][Tt][Pp]s?:\/\//);
+  for(const v of lab.versions){
+    assert.equal(v.trials.length,24);
+    for(const round of [1,2,3]){
+      const set=v.trials.filter(r=>r.round===round);
+      assert.deepEqual(set.map(r=>r.mode),cases.map(c=>c[0]));
+      for(const [i,target]of ['origin','A','B','B','A','origin',null,null].entries()){
+        const r=set[i];
+        if(target)assert.deepEqual(r,{round,mode:cases[i][0],target,completed:true});
+        else assert.deepEqual(r,{round,mode:cases[i][0],target:null,waiting:true,sendError:true,os10061:false,http502:false});
+      }
+    }
+  }
+  for(const set of [files,local]){
+    assert.equal(set['assets/codex-routes.json'],source);
+    for(const lang of ['zh','en']){
+      const doc=markup(set[slug(lang,'reconnect')+'index.html']);
+      const section=doc.split('id="proxy-route">')[1].split('</section>')[0];
+      assert.ok(doc.split('id="waiting-for-network">')[1].split('</section>')[0].includes('href="#proxy-route"'));
+      assert.equal((section.match(/<tbody>/g)||[]).length,2);
+      for(const term of [lab.checkedOn,'10061','1006','12/12','502','HTTP_PROXY','NO_PROXY','.env','CODEX_HOME',
+        'error sending request','base_url','respect_system_proxy','system_proxy_fallback',
+        'issues/44517','issues/41275','issues/51399','windows-sockets-error-codes-2',
+        'assets/codex-routes.json',lab.source,'class="studyFinding"','class="citeSection"','Select-String'])
+        assert.ok(section.includes(term),term);
+      assert.ok(read(lang==='zh'?'README.md':'README.en.md').includes('/'+slug(lang,'reconnect')+'#proxy-route'));
+    }
+  }
+});
+test('追问仅在答案确实沿用旧编号或旧总和时给出对照题，不按低分猜原因',()=>{
+  const {missedUpdate,grade}=require('../site/codex-check.js');
+  const sample=(ids,total)=>JSON.stringify({ids:[...ids],total,logic:'ZXY',code:'>=',guard:null});
+  for(const [data,score,missed]of [
+    [sample('ADE',24),4,'both'],[sample('ADE',27),5,'ids'],[sample('BDE',24),5,'sum'],
+    [sample('BDE',27),6,null],[sample('XYZ',999),4,null],[sample('ADE',0),4,null],
+    [sample('BDE',0),5,null],[sample('XYZ',24),4,null]
+  ]){
+    assert.equal(grade(data,true).score,score);assert.equal(missedUpdate(data),missed);
+  }
+  for(const data of ['','invalid','[]',null,'{}',sample('ADE',24).replace('24','24\n')])assert.equal(missedUpdate(data),null);
 });
 
 test('会话重连和指令截断的统计可从匿名逐次记录重算，网页和预览给出相同证据',()=>{

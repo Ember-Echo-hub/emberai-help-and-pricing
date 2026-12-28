@@ -25,6 +25,7 @@
 .cdxLab textarea{cursor:text;resize:vertical;min-height:80px}
 .cdxLab :is(textarea,select,button):focus-visible,.cdxRoute :is(select,a):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .cdxLab .cdxResult:not(:empty),.cdxLab .cdxHistory:not(:empty){padding:13px;background:var(--panel);border-radius:12px;margin:12px 0}
+.cdxLab .compareUpdate{display:inline-block;margin-top:10px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .cdxLab .cdxResult b,.cdxLab .pass,.cdxCopy,.cdxNotice{color:var(--accent)}
 .cdxLab .cdxResult ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:5px;list-style:none;padding:0;margin:9px 0}
 .cdxLab .cdxResult li{font-size:14px;margin:0;line-height:1.55}
