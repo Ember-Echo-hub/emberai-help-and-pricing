@@ -153,13 +153,15 @@
     const group=button.closest('.citeGuide'),section=button.closest('.chapter');
     const status=group.querySelector('[role="status"]');
     const page=document.querySelector('link[rel=canonical]').href;
-    const citation=$('article .byline').textContent+' · '+$('article h1').textContent+
+    const finding=section.querySelector('.studyFinding')?.textContent;
+    if(finding)button.textContent=t('复制结论和出处','Copy finding and source');
+    const citation=(finding?finding+'\n':'')+$('article .byline').textContent+' · '+$('article h1').textContent+
       ' — '+section.querySelector('h2').textContent+' ('+$('article time').dateTime+')\n'+page+'#'+section.id;
     group.hidden=false;
     button.addEventListener('click',async()=>{
       try{
         await navigator.clipboard.writeText(citation);
-        status.textContent=t('已复制标题、核对日期和本节链接','Copied the title, review date and section link.');
+        status.textContent=finding?t('已复制结论、核对日期和本节链接','Copied the finding, review date and section link.'):t('已复制标题、核对日期和本节链接','Copied the title, review date and section link.');
       }catch{
         status.textContent=citation;
         const range=document.createRange();

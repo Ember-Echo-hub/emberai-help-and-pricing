@@ -40,7 +40,7 @@ const topics={
   refs:['plus','paid','invoices','overlap','refund','support']
  },
  quality:{
-  path:'codex/quality-check',icon:'code',tool:'codex-quality',review:checked,tip:true,related:['agents','reconnect','prompts'],
+  path:'codex/quality-check',icon:'code',tool:'codex-quality',review:'2026-12-28',tip:true,related:['agents','reconnect','prompts'],
   title:["Codex 降智怎么办？用两轮自测排查漏步骤和不听指令","Codex quality drop? Test ignored instructions and missed updates"],
   short:['Codex 降智自测与排查','Codex quality check'],
   hint:['复制测试题，核对六项要求并对比新旧对话','Check six requirements and compare new and existing chats.'],
@@ -64,7 +64,7 @@ const topics={
   desc:['Codex 卡在 Reconnecting... waiting for network，接着显示 Connection failed: error sending request？先确认任务进度，再对照网页和桌面端。另附 Reconnecting 1/5 到 5/5 排查和两版 CLI 实测。','“Reconnecting... waiting for network” then “Connection failed: error sending request”? Check progress before retrying. See Reconnecting 1/5 to 5/5 tests.'],
   lead:['发送后看到“等待网络”或 error sending request，先核对文件和任务进度，避免重复提交。新建 Codex 对话，只发“只回复 OK”，再对照同一网络下的网页聊天。若重连到 5/5 后能回复，重点看是否只有首条慢。','If Codex shows “Connection failed: error sending request”, check task progress before resending. Try “Reply only OK” in a fresh Codex chat and compare with web chat on the same network. If 5/5 ends in a full reply, check whether only the first turn stalls.'],
   keywords:'重连五次 reconnecting 5/5 1/5 waiting for network connection failed error sending request 等待网络 发送请求失败 Windows 系统代理 WebSocket HTTP stream disconnected before completion 重连后降智 重连换模型',
-  refs:['status','net','sendCase','networkCase','app','reconnect','proxyFlags','featureList','proxyPolicy','effort']
+  refs:['status','net','sendCase','networkCase','app','reconnect','proxyFlags','featureList','proxyPolicy','effort','commands']
  },
  transport:{
   path:'codex/invalid-transport',icon:'terminal',tool:'invalid-transport',related:['reconnect'],

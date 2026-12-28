@@ -30,7 +30,7 @@ const diagnostics={
     refs:['workPath','local','windows','app']
   },
   agents:{
-    path:'codex/agents-md-not-working',tool:'agents',icon:'book',related:['quality','prompts','mcp','sandbox','model'],
+    path:'codex/agents-md-not-working',review:'2026-12-28',tool:'agents',icon:'book',related:['quality','prompts','mcp','sandbox','model'],
     title:['Codex 没有遵守 AGENTS.md？检查读取路径、覆盖和截断','Codex Ignoring AGENTS.md? Check Paths, Overrides and Truncation'],
     short:['AGENTS.md 不生效或末尾缺失','AGENTS.md rules missing or ignored'],
     hint:['检查指令文件顺序和实际读到的最后一条','Check file precedence and the final instruction loaded.'],

@@ -39,9 +39,11 @@ function fieldChecks(base,en,guides){
   return en?
     quote+'[Troubleshoot the Codex send error]('+href('reconnect','waiting-for-network')+'). Check task history and changed files before resending. In [six local tests]('+href('reconnect','send-test')+'), the server read the full request and then disconnected. All six still showed a send error.\n\n'+
     '[Does Codex switch models after Reconnecting 5/5?]('+href('reconnect','retry-test')+') Two CLI builds, 24 local runs and 108 requests.\n\n'+
+    '[Does Codex lose context after a retry?]('+href('reconnect','retry-context')+') All 36 follow-up requests across six interrupted local sessions still carried the first user marker. [Why a child AGENTS.md can be missing]('+href('quality','instruction-size')+') compares two files with the same character count.\n\n'+
     'See the [Windows proxy comparison]('+href('reconnect','windows-flags')+'), [worked follow-up scores]('+href('quality','scoring')+') and [AGENTS.md loading test]('+href('quality','instructions')+').':
     quote+'[Codex 等待网络，发送请求失败怎么办？]('+href('reconnect','waiting-for-network')+') 重发前先查任务记录和文件变更。[本机对照试验]('+href('reconnect','send-test')+')中，服务器读完请求后再断开，6 次都提示发送失败。\n\n'+
     '[Codex 重连到 5/5 会换模型、降智吗？]('+href('reconnect','retry-test')+') 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。\n\n'+
+    '[Codex 重连后会丢上下文吗？]('+href('reconnect','retry-context')+') 本机模拟 6 轮断流，36 次追问请求都带着首轮标记。[降智还是项目指令没读到？]('+href('quality','instruction-size')+') 对照同样字符数的两份 AGENTS.md，查看哪条规则消失了。\n\n'+
     '[Windows 代理开关实测]('+href('reconnect','windows-flags')+') · [为什么追问只得 4/6]('+href('quality','scoring')+') · [换目录后 AGENTS.md 还在吗]('+href('quality','instructions')+')';
 }
 function diagnosticPreview(base,en){

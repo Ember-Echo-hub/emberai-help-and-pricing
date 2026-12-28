@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -581,6 +581,90 @@ test('六个首选专题的 Article、标题、日期、引用来源与可读正
     for(const name of sections)assert.ok(body.includes('class="chapter" id="'+name+'"'),name);
   }
 });
+test('只有正式仓库的线上站点构建可附带临时 IndexNow 验证文件，不写入源码、预览或网址清单',()=>{
+  const {indexNowProof,defaultSite}=require('./pages.cjs');
+  const env={GITHUB_ACTIONS:'true',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:'Ember-Echo-hub/emberai-help-and-pricing'};
+  const first=indexNowProof(env,defaultSite,false),[key]=Object.values(first);
+  assert.match(key,/^[0-9a-f]{32}$/);
+  assert.deepEqual(Object.keys(first),[key+'.txt']);
+  assert.notDeepEqual(first,indexNowProof(env,defaultSite,false));
+  assert.deepEqual(indexNowProof(env,defaultSite,true),{});
+  assert.deepEqual(indexNowProof(env,base,false),{});
+  for(const changed of [{GITHUB_ACTIONS:''},{GITHUB_REF:'refs/heads/demo'},{GITHUB_REPOSITORY:'another/website'}])
+    assert.deepEqual(indexNowProof({...env,...changed},defaultSite,false),{});
+  for(const set of [files,local])assert.ok(!Object.keys(set).some(k=>/^[0-9a-f]{32}\.txt$/.test(k)));
+});
+
+test('会话重连和指令截断的统计可从匿名逐次记录重算，网页和预览给出相同证据',()=>{
+  const readLab=name=>{
+    const src=read('site/'+name),lab=JSON.parse(src);
+    assert.equal(files['assets/'+name],src);
+    assert.equal(local['assets/'+name],src);
+    assert.doesNotMatch(src,/\\Users\\|thread_id|session_id|localhost|\/Users\/|127\.0\.0\.1|https?:|Bearer /i);
+    assert.equal(lab.versions.length,2);
+    assert.equal(new Set(lab.versions.map(v=>v.version)).size,2);
+    for(const version of lab.versions)assert.equal(version.trials.length,9);
+    assert.equal(lab.roundsPerBuild,3);
+    assert.equal(lab.source,'tools/codex-context-check.cjs');
+    assert.ok(read(lab.source).includes('resume-cut-5'));
+    return lab;
+  };
+  const context=readLab('codex-context.json'),rules=readLab('codex-instructions.json');
+  assert.deepEqual(context.versions.map(v=>v.version),rules.versions.map(v=>v.version));
+  for(const {trials}of context.versions){
+    for(const round of [1,2,3]){
+      const rows=trials.filter(r=>r.round===round);
+      assert.deepEqual(rows.map(r=>r.mode),['fresh','resume','resume-cut-5']);
+      for(const r of rows){
+        const cut=r.mode==='resume-cut-5',prior=r.mode!=='fresh';
+        assert.deepEqual(r.initial,{project:true,first:true,follow:false,reply:false});
+        assert.deepEqual(r.retries,cut?['1/5','2/5','3/5','4/5','5/5']:[]);
+        assert.equal(r.follow.length,cut?6:1);
+        for(const observation of r.follow)assert.deepEqual(observation,{project:true,first:prior,follow:true,reply:prior});
+      }
+    }
+  }
+  for(const {trials}of rules.versions)for(const round of [1,2,3]){
+    const rows=trials.filter(r=>r.round===round);
+    assert.deepEqual(rows.map(r=>[r.fill,r.bytes]),[['A',null],['中',null],['中',65536]]);
+    for(const r of rows){
+      assert.equal(r.rootBytes,Buffer.byteLength('ROOT_HEAD_14\n'+r.fill.repeat(12000)+'\nROOT_TAIL_26'));
+      assert.equal(r.childBytes,11);
+      const fits=r.rootBytes+r.childBytes<=(r.bytes??32768);
+      assert.deepEqual(r.present,{start:true,end:fits,child:fits});
+    }
+  }
+  for(const lang of ['zh','en'])for(const [id,anchor,name,lab,expected]of [
+    ['reconnect','retry-context','codex-context.json',context,['0/6','6/6','36/36','response.created']],
+    ['quality','instruction-size','codex-instructions.json',rules,['0/6','6/6','36,026','12,026','project_doc_max_bytes=65536']]
+  ]){
+    const page=slug(lang,id),key=page+'index.html';
+    const schema=extract(files[key],/<script type="application\/ld\+json">(.+?)<\/script>/g).map(s=>JSON.parse(s)).find(o=>o['@type']==='Article');
+    const study=schema.hasPart;
+    assert.equal(study['@type'],'Dataset');
+    assert.equal(study.url,base+page+'#'+anchor);
+    assert.equal(study['@id'],study.url);
+    assert.equal(study.datePublished,lab.checkedOn);
+    assert.deepEqual(study.creator,schema.author);
+    assert.equal(study.distribution.contentUrl,base+'assets/'+name);
+    assert.equal(study.distribution.encodingFormat,'application/json');
+    assert.ok(study.description.length>50);
+    for(const set of [files,local]){
+      const doc=markup(set[key]),part=doc.split('id="'+anchor+'">')[1].split('</section>')[0];
+      assert.ok(doc.includes('<p class="studyLink"><a href="#'+anchor+'">'));
+      assert.ok(part.includes('<h2>'+study.name+'</h2>'));
+      assert.ok(part.includes('<p class="studyFinding">'+study.description+'</p>'));
+      for(const s of [...expected,'assets/'+name,lab.source,lab.checkedOn,...lab.versions.map(v=>v.version),'class="citeSection"'])assert.ok(part.includes(s),s);
+      if(id==='quality'){
+        const control=doc.split('id="restated">')[1].split('</details>')[0];
+        for(const str of ['A HOLD 9','B OK 12','B、D、E'.replaceAll('、',lang==='zh'?'、':', '),'27','href="#test"'])assert.ok(control.includes(str),str);
+        assert.ok(set[slug(lang,'agents')+'index.html'].includes('#instruction-size'));
+      }
+    }
+    assert.ok(read(lang==='zh'?'README.md':'README.en.md').includes('/'+page+'#'+anchor));
+  }
+});
+
 test('Codex 文本地图只含六个中英文规范地址，和整站 XML 同步，支持项目子目录和独立域名',()=>{
   for(const [origin,set] of [[base,files],[root,output({base:root,inputs})]]){
     const txt=set['sitemap-codex.txt'];assert.ok(txt.endsWith('\n'));

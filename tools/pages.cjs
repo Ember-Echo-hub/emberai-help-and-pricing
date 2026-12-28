@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
-const {createHash}=require('node:crypto');
+const {createHash,randomBytes}=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
 const R=require('./render.cjs');
 const G=require('./guides.cjs');
@@ -9,6 +9,7 @@ const Search=require('./guide-search.cjs');
 const {validateSnapshot}=require('./sources.cjs');
 const {topics,review,refEnglish}=require('../site/topics.cjs');
 const {articles}=require('../site/articles.cjs');
+const {evidence,dataset}=require('../site/codex-evidence.cjs');
 const {listings}=require('../site/listings.cjs');
 const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\n');
@@ -132,7 +133,7 @@ function renderPage(ctx,locale,id){
     {'@type':'ListItem',position:2,name:tr(entry.short),item:canon}
   ]}:{'@context':'https://schema.org','@type':isRoot?'WebSite':'CollectionPage',name:isRoot?'EmberAI 万事屋':homeTitle,url:canon,inLanguage:isRoot?['zh-Hans','en']:languages[locale]};
   const shareImage=(id==='prompts'||id==='quality'?id:'help')+(isEn?'-en':'');
-  const focus=codexFocus[id];
+  const focus=codexFocus[id],study=evidence(id,t);
   const referenceUrl=key=>{
     const href=guides.sources[key][1];
     return isEn?href.replace('/zh-cn/','/').replace('/zh-hans-cn/','/en/').replace('hl=zh-Hans','hl=en'):href;
@@ -145,6 +146,7 @@ function renderPage(ctx,locale,id){
     ...(id==='computer'?{}:{image:base+'assets/'+shareImage+'.png'}),
     citation:entry.refs.map(referenceUrl)
   }:null;
+  if(study)structured.hasPart=dataset(study,canon,base,structured.author);
   const metadata=
     '<title>'+esc(title)+'</title>\n<meta name="description" content="'+esc(desc)+'">\n<link rel="canonical" href="'+canon+'">\n'+
     alts.map(([tag,u])=>'<link rel="alternate" hreflang="'+tag+'" href="'+u+'">').join('\n')+'\n'+
@@ -236,6 +238,7 @@ function renderPage(ctx,locale,id){
     const refs=entry.refs.map(k=>source(k,t(guides.sources[k][0],refEnglish[k]))).join('');
     const shortcuts=focus?'<nav class="jumpLinks" aria-label="'+t('直接查看','Jump to')+'">'+
       focus.links.map(([name,zh,en])=>'<a href="#'+name+'">'+t(zh,en)+'</a>').join('')+'</nav>':'';
+    const finding=study?'<p class="studyLink"><a href="#'+study.anchor+'">'+esc(study.label)+'</a> '+esc(study.teaser)+'</p>':'';
     const related=entry.related.map(k=>'<a href="'+link(k)+'">'+esc(tr(topics[k].short))+glyph('right')+'</a>').join('');
     const adURL=html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)?.[1];
     const tip=adURL&&entry.tip?'<div class="partnerTip" data-nosnippet><small>'+t('推广','Ad')+'</small>'+
@@ -245,7 +248,7 @@ function renderPage(ctx,locale,id){
     const crumbs='<div class="crumbs"><div><a href="'+url(locale)+'">'+glyph('left')+t('全部指南','All guides')+'</a>'+glyph('right')+
       '<span>'+esc(tr(entry.short))+'</span></div>'+download+'</div>';
     return crumbs+'<div id="guidePanel" class="reader">'+toc+'<div id="guideReader"><article><h1'+(focus?' id="article"':'')+'>'+heading+'</h1>'+
-      '<p class="date">'+glyph('clock')+t('内容核对','Reviewed')+' <time datetime="'+modified+'">'+modified+'</time> · <span class="byline">'+brand+'</span></p><p class="lead">'+esc(tr(entry.lead))+'</p>'+shortcuts+tip+article+
+      '<p class="date">'+glyph('clock')+t('内容核对','Reviewed')+' <time datetime="'+modified+'">'+modified+'</time> · <span class="byline">'+brand+'</span></p><p class="lead">'+esc(tr(entry.lead))+'</p>'+shortcuts+finding+tip+article+
       '<section class="chapter" id="sources"><h2>'+t('参考来源','Sources')+'</h2><div class="refs">'+refs+'</div></section><div class="related"><b>'+t('继续阅读','Related guides')+'</b>'+related+'</div>'+callout+'</article></div></div>';
   }
   const content=entry?detail():home();
@@ -305,7 +308,7 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
   files['sitemap-codex.txt']=routes.filter(([,id])=>Object.hasOwn(codexFocus,id))
     .map(([lang,id])=>base+slug(lang,id)+'\n').join('');
-  for(const file of ['codex-checks.json','codex-retries.json','codex-send-errors.json'])files['assets/'+file]=read('site/'+file);
+  for(const file of ['codex-checks.json','codex-retries.json','codex-send-errors.json','codex-context.json','codex-instructions.json'])files['assets/'+file]=read('site/'+file);
   files['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n';
   files['404.html']='<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>404 | EmberAI 万事屋</title><style>body{margin:16vh auto;padding:24px;max-width:560px;font:17px/1.7 system-ui;color:#182724}a{color:#047655}</style><h1>404 · 找不到这个页面</h1><p lang="en">This guide could not be found.</p><a href="'+(local?'./index.html':base)+'">返回首页 / Home</a>　<a href="'+(local?'./zh/index.html':base+'zh/')+'">中文指南</a>　<a lang="en" href="'+(local?'./en/index.html':base+'en/')+'">English guides</a></html>\n';
   // 旧 /tool/ 书签和下载地址继续可用。这个副本不单独收录。
@@ -334,8 +337,17 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   }
   return files;
 }
+// Only the production Pages artifact gets an unlisted IndexNow proof. No network
+// calls, account keys or submissions in the build. The proof expires on redeploy.
+function indexNowProof(env,base,local){
+  if(local||env.GITHUB_ACTIONS!=='true'||env.GITHUB_REF!=='refs/heads/main'||
+     env.GITHUB_REPOSITORY!=='Ember-Echo-hub/emberai-help-and-pricing'||siteURL(base)!==defaultSite)return {};
+  const key=randomBytes(16).toString('hex');
+  return {[key+'.txt']:key};
+}
 function build({local=false,base=process.env.PAGES_BASE_URL||process.env.SITE_URL||defaultSite,dir=path.join(root,local?'.preview':'_site')}={}){
   const files=output({local,base});
+  if(require.main===module)Object.assign(files,indexNowProof(process.env,base,local));
   save(dir,files);
   return dir;
 }
@@ -344,4 +356,4 @@ if(require.main===module){
   if(process.env.GITHUB_ACTIONS==='true'&&!local&&!process.env.PAGES_BASE_URL&&!process.env.SITE_URL)throw Error('缺少真实 Pages 地址');
   console.log('已生成 '+routes.length+' 个首页与指南网址，另含离线工具与 404 页。'+build({local}));
 }
-module.exports={defaultSite,slug,routes,readInputs,output,save,siteURL,build};
+module.exports={defaultSite,indexNowProof,slug,routes,readInputs,output,save,siteURL,build};

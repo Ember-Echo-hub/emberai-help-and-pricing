@@ -1,0 +1,242 @@
+{
+  "checkedOn": "2026-12-28",
+  "platform": "Windows",
+  "source": "tools/codex-context-check.cjs",
+  "roundsPerBuild": 3,
+  "setup": "Run codex debug prompt-input from app in a fresh Git repository. UTF-8 without BOM, LF newlines. Root contains ROOT_HEAD_14, a line of 12000 repeated characters, then ROOT_TAIL_26. Child app/AGENTS.md contains APP_NOTE_39. No model inference.",
+  "fields": {
+    "bytes": "Per-command project_doc_max_bytes override. Null means CLI default.",
+    "rootBytes": "Byte length of root AGENTS.md.",
+    "childBytes": "Byte length of app/AGENTS.md.",
+    "fill": "Character repeated between root markers.",
+    "present": "Whether each marker occurs in the rendered input. Start and end refer to root, child to app/AGENTS.md."
+  },
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {
+          "round": 1,
+          "fill": "A",
+          "bytes": null,
+          "rootBytes": 12026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 1,
+          "fill": "中",
+          "bytes": null,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": false,
+            "child": false
+          }
+        },
+        {
+          "round": 1,
+          "fill": "中",
+          "bytes": 65536,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 2,
+          "fill": "A",
+          "bytes": null,
+          "rootBytes": 12026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 2,
+          "fill": "中",
+          "bytes": null,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": false,
+            "child": false
+          }
+        },
+        {
+          "round": 2,
+          "fill": "中",
+          "bytes": 65536,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 3,
+          "fill": "A",
+          "bytes": null,
+          "rootBytes": 12026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 3,
+          "fill": "中",
+          "bytes": null,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": false,
+            "child": false
+          }
+        },
+        {
+          "round": 3,
+          "fill": "中",
+          "bytes": 65536,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {
+          "round": 1,
+          "fill": "A",
+          "bytes": null,
+          "rootBytes": 12026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 1,
+          "fill": "中",
+          "bytes": null,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": false,
+            "child": false
+          }
+        },
+        {
+          "round": 1,
+          "fill": "中",
+          "bytes": 65536,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 2,
+          "fill": "A",
+          "bytes": null,
+          "rootBytes": 12026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 2,
+          "fill": "中",
+          "bytes": null,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": false,
+            "child": false
+          }
+        },
+        {
+          "round": 2,
+          "fill": "中",
+          "bytes": 65536,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 3,
+          "fill": "A",
+          "bytes": null,
+          "rootBytes": 12026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        },
+        {
+          "round": 3,
+          "fill": "中",
+          "bytes": null,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": false,
+            "child": false
+          }
+        },
+        {
+          "round": 3,
+          "fill": "中",
+          "bytes": 65536,
+          "rootBytes": 36026,
+          "childBytes": 11,
+          "present": {
+            "start": true,
+            "end": true,
+            "child": true
+          }
+        }
+      ]
+    }
+  ]
+}

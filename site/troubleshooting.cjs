@@ -3,6 +3,7 @@ const {prompt:qualityPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
+const {chapter:studyChapter}=require('./codex-evidence.cjs');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -20,6 +21,15 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
   const versions=builds.map(x=>x.version);
   const evidenceFile=()=>'<a href="'+esc(asset('codex-checks.json'))+'" download="codex-checks.json">'+t('下载两版 CLI 的核验记录（JSON）','Download both CLI observations (JSON)')+'</a>';
   const cite=()=>'<div class="citeGuide" hidden><button type="button" class="citeSection">'+t('复制本节引用','Copy section citation')+'</button><span role="status"></span></div>';
+  const study=id=>studyChapter(id,{t,h,p,copy,table,source,asset,a,external,cite,link,esc});
+  function restated(){
+    const task=qualityPrompt(t(false,true),false).replace('A OK 9','A HOLD 9').replace('B OK 4','B OK 12');
+    return '<details id="restated"><summary>'+t('对照题：追问没改对，把更新后的条件一次写全再测','Control task: repeat all updated rules in one turn')+'</summary>'+
+      p(t('保留追问结果，在另一个新对话只发下面这道题。两种问法都应选出 B、D、E，合计 27。先记下旧分数，再回到自测区选“追问复测”给这次答案打分。','Keep the follow-up result. Send only this full task in a separate fresh chat. Both versions should select B, D, E and total 27. Note the previous score, then use the Follow-up tab to score this answer.'))+
+      copy(task,t('一次写全的对照题','Restated task'))+
+      p(t('若多次只有追问沿用 24，优先检查更新是否遗漏。若两种问法都错，逐项核对筛选、计算和输出格式。单轮低分不足以判断模型变了。','If only the follow-up repeatedly returns 24, check whether it missed the update. If both versions fail, compare filtering, arithmetic and formatting separately. A single low score cannot identify a model change.'))+
+      p(a('#test',t('返回自测区，按追问标准评分','Return to the test and select Follow-up')))+'</details>';
+  }
   function scoreExamples(){
     // Explicit fixtures, not model responses. Use the same grading code as the interactive test.
     const first={ids:['A','D','E'],total:24,logic:'ZXY',code:'>=',guard:null};
@@ -180,8 +190,8 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           [t('首轮正确，追问仍用旧数据','Follow-up keeps old values'),t('检查追问是否发在同一对话。用一条消息写全更新后的规则再测，区分更新遗漏与计算错误。','Verify the thread, then repeat all updated instructions in one message to separate missed updates from arithmetic errors.')],
           [t('换项目后才不按指令','Only one project fails'),t('核对工作目录、AGENTS.md 与更近的覆盖文件。用一条容易核验的规则测试。','Check the working directory, AGENTS.md and closer overrides with one verifiable rule.')],
           [t('回答中断，提示重连或模型已满','Incomplete reply, retries or capacity error'),t('先处理连接或容量提示。被截断的回答不能作为能力下降的证据。','Resolve connectivity or capacity first. An interrupted response is not evidence of a quality drop.')]
-        ])+p(a('#instructions',t('查看项目指令加载实测','Check instruction loading'))+' · '+a(link('reconnect')+'#retry-test',t('重连 5/5 会切换模型吗？','Can retries change the model?'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
-      loadingCheck()+
+        ])+restated()+p(a('#instructions',t('查看项目指令加载实测','Check instruction loading'))+' · '+a(link('reconnect')+'#retry-test',t('重连 5/5 会切换模型吗？','Can retries change the model?'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
+      loadingCheck()+study('quality')+
       h('verify',t('说完成了，代码却没改？','Claims completion without changes?'),
         p(t('先核对工作区和分支，查看改动文件、测试命令、退出状态和失败项。没有运行结果就标为未验证。下面这段可以直接发回原对话。','Check the workspace, branch, changed files, test commands, exit status and failures. Treat missing evidence as unverified. Send this in the original chat.'))+
         copy(t('只读复核上一次任务，不改文件，不重新执行有副作用的操作。逐条列出我的要求、实际改动路径、现有验证结果和未完成项。没有证据的写“未验证”。','Review the last task read-only. Do not edit files or repeat side effects. For each requirement list changed paths, existing verification results and remaining work. Mark anything without evidence as unverified.'),t('核对任务完成情况','Verify completion'))+
@@ -213,7 +223,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           [t('能稳定回复，但漏步骤或答非所问','Replies finish but miss requirements'),t('保留模型和推理档位，用同题对照新旧会话。','Keep model and effort fixed and compare the same task across chats.')]
         ])+p(a(link('quality'),t('能正常回复？做一次 Codex 降智自测','Replies complete? Check Codex quality')))+
         copy(t('时间和时区：___。客户端与版本：___。发送前／首条／每条／中途：___。最后一行错误（去掉账号、路径和令牌）：___。新对话及网络对照：___。','Time and timezone: ___. Client/version: ___. Before sending / first / every / mid-reply: ___. Final error without identifiers, paths or secrets: ___. Fresh chat and network comparison: ___.'),t('复制复测记录模板','Retest notes')))+
-      retryCheck()+
+      retryCheck()+study('reconnect')+
       h('network',t('只有第一条慢，先查什么？','If only the first message is slow'),
         p(t('网页能打开，为什么 Codex 还在重连？部分 Codex 请求还要用安全 WebSocket。若只有一条网络出现问题，请管理员核对到 chatgpt.com 的 TCP 443、Upgrade: websocket 握手和长连接超时。','Why can a web page load while Codex reconnects? Some Codex requests also need a secure WebSocket. If only one network is affected, ask its administrator to check TCP 443 to chatgpt.com, the Upgrade: websocket handshake and timeouts on long connections.')+' '+source('net',t('OpenAI 网络要求','OpenAI network requirements')))+
         p(source('reconnect',t('用户报告 #24045','User report #24045'))+t(' 描述了新开或恢复对话时首条重试到 5/5，随后通过 HTTP 回退完成的现象。只有日志明确出现回退信息，才把它记为回退。不要从重试次数推断协议。',' describes a new or resumed conversation that completed after retries and an HTTP fallback. Record a fallback only if there is a supporting message or log entry. The counter alone does not identify the protocol.'))+
@@ -305,7 +315,8 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     agents(){
       return h('first',t('规则从哪个目录读入？','Where does the rule come from?'),
         p(t('先从项目根目录沿路径查到当前工作目录。每层优先选 AGENTS.override.md，其次是 AGENTS.md，再看配置的备用文件名。子目录里更具体的规则可能覆盖上层规则。','Follow the path from the project root to your working directory. At each level, check AGENTS.override.md first, then AGENTS.md and any configured fallback names. A rule closer to the working directory can take precedence.'))+
-        p(t('项目说明的合计读取上限由 project_doc_max_bytes 控制，默认 32 KiB。若多份文件都很长，检查靠后的规则是否还在。','The project_doc_max_bytes setting caps the combined project instructions at 32 KiB by default. With several long files, check that the final rules still appear.')))+
+        p(t('项目说明的合计读取上限由 project_doc_max_bytes 控制，默认 32 KiB。若多份文件都很长，检查靠后的规则是否还在。','The project_doc_max_bytes setting caps the combined project instructions at 32 KiB by default. With several long files, check that the final rules still appear.'))+
+        p(a(link('quality')+'#instruction-size',t('对照 12,026 和 36,026 字节的根文件，查看子目录读取实测','Compare child instructions with 12,026- and 36,026-byte root files'))))+
       plan('agents',0,t('核对末尾规则','Check the last rule'),
         note(t('命令输出可能包含私人路径和项目说明。只在本机搜索关键句，不要公开整份输出。','Command output can contain private paths and project details. Search it locally for the rule and keep the full output private.'))+open('agents'))+
       h('interpret',t('读到了，却没有照做？','What if the rule is present?'),

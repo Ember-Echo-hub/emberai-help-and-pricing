@@ -93,8 +93,12 @@ article .routeList a{display:flex;align-items:baseline;justify-content:space-bet
 @media(max-width:410px){.literal code.sendError{font-size:clamp(12px,3.4vw,13.5px)}}
 .literal code{display:block;padding:10px 14px;color:var(--ink);border-radius:7px}
 article .jumpLinks,.citeGuide:not([hidden]){display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;font-size:14px;line-height:1.55;margin-top:10px}
-article .jumpLinks a{padding:5px 0;font-weight:600;text-underline-offset:4px;text-decoration:underline;text-decoration-color:var(--rule)}
+/* The header navigation has a fixed mobile height. Article section links can wrap. */
+:root article nav.jumpLinks{height:auto;justify-content:flex-start;gap:4px 18px}
+:root article nav.jumpLinks a{height:auto;flex:0 1 auto;white-space:normal;font-size:14px;padding:5px 0;font-weight:600;text-underline-offset:4px;text-decoration:underline;text-decoration-color:var(--rule)}
 article .jumpLinks a:hover{text-decoration-color:currentColor}
+article .studyLink{margin-top:12px;padding-inline-start:12px;border-inline-start:2px solid var(--rule);font-size:15px;line-height:1.65;color:var(--sub)}
+article .studyLink a{font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .citeGuide{color:var(--sub)}
 .citeSection{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--accent);min-height:36px}
 .citeSection::before{content:'“';font:600 26px/1 Georgia,serif;align-self:center;transform:translateY(4px)}

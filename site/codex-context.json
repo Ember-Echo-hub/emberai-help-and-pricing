@@ -1,0 +1,591 @@
+{
+  "checkedOn": "2026-12-28",
+  "platform": "Windows",
+  "source": "tools/codex-context-check.cjs",
+  "roundsPerBuild": 3,
+  "setup": "Fresh temporary project and CODEX_HOME for each pair of turns. Local HTTP Responses fixture. The server sends fixed SSE events. No live model, WebSocket or real user task.",
+  "modes": {
+    "fresh": "Run another codex exec in the same folder without resuming.",
+    "resume": "Run codex exec resume with the first session ID and no interruption.",
+    "resume-cut-5": "Resume, then end the first five follow-up streams after response.created without assistant text. Complete the sixth with a fixed OK."
+  },
+  "fields": {
+    "initial": "Markers in the first turn, before the follow-up.",
+    "retries": "CLI retry counters on the follow-up.",
+    "follow": "One entry per follow-up POST, including its first attempt.",
+    "project": "Project marker in instructions or input.",
+    "first": "First user marker in instructions or input.",
+    "follow (boolean)": "New user marker in instructions or input.",
+    "reply": "An assistant OK in input."
+  },
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {
+          "round": 1,
+          "mode": "fresh",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": false,
+              "follow": true,
+              "reply": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "mode": "resume",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "mode": "resume-cut-5",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "mode": "fresh",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": false,
+              "follow": true,
+              "reply": false
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "mode": "resume",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "mode": "resume-cut-5",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "mode": "fresh",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": false,
+              "follow": true,
+              "reply": false
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "mode": "resume",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "mode": "resume-cut-5",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {
+          "round": 1,
+          "mode": "fresh",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": false,
+              "follow": true,
+              "reply": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "mode": "resume",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "mode": "resume-cut-5",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "mode": "fresh",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": false,
+              "follow": true,
+              "reply": false
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "mode": "resume",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "mode": "resume-cut-5",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "mode": "fresh",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": false,
+              "follow": true,
+              "reply": false
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "mode": "resume",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "mode": "resume-cut-5",
+          "initial": {
+            "project": true,
+            "first": true,
+            "follow": false,
+            "reply": false
+          },
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "follow": [
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            },
+            {
+              "project": true,
+              "first": true,
+              "follow": true,
+              "reply": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
