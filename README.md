@@ -15,6 +15,8 @@
 
 [网页正常，Codex 却一直重连？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#proxy-route) 对照服务停用与代理失效，检查 .env 旧设置，无需公开配置。
 
+[登录、发送还是回答中途断开？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#browser-works) 按报错对照 [18 份公开报告](./CODEX-NETWORK-CASES.md)。[新旧对话按首轮和追问分别比较](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#compare)。
+
 [重连时改了 AGENTS.md，Codex 会读到新要求吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#rule-reload) 在本机追问发出后改文件，60 次自动重试都未带上新标记。[查看实验记录](./CODEX-RECONNECTING.md)
 
 [Windows 代理开关实测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#windows-flags) · [为什么追问只得 4/6](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#scoring) · [换目录后 AGENTS.md 还在吗](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#instructions)

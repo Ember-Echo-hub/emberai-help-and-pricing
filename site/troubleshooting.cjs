@@ -64,6 +64,35 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       note(t('只在支持 debug prompt-input 的 CLI 运行。调试输出可能包含本机指令、路径和环境信息，勿对外粘贴完整内容。','Use a CLI that supports debug prompt-input. The full debug output can contain local instructions, paths and environment details. Keep it private.'))+'</details>'+
       p(evidenceFile())+cite());
   }
+  function browserComparison(){
+    const cases='https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/CODEX-NETWORK-CASES.md';
+    const issue=n=>external('https://github.com/openai/codex/issues/'+n,'#'+n);
+    return h('browser-works',t('网页能用，Codex 一直重连，先查哪一步？','Why does Codex keep reconnecting when the browser works?'),
+      '<p class="studyFinding">'+esc(t(
+        '先区分登录失败、发送后等待和回答中断。18 份公开报告中，10 份写了 waiting for network，9 份写了 5/5，有 3 份同时写了两者。请结合发生时机和最后一行报错排查。',
+        'Check when the failure starts and read the last error. In 18 public Codex reports, 10 mentioned waiting for network, 9 mentioned 5/5 and 3 mentioned both. Distinguish sign-in failures from stalled sends and interrupted replies.'))+'</p>'+
+      p(t('若已经看到输出或工具执行记录，先核实哪些操作完成了。','If output or tool activity has started, check which actions finished first.')+' '+a('#send-test',t('为什么发送失败也要核对进度？','Why check progress after a send error?')))+
+      table(t(['发生时机或提示','先核对什么','可做的对照'],['Stage or error','What to check','What to compare']),[
+        [t('登录回跳后出现 error sending request','Error sending request after browser sign-in'),
+          t('回到客户端，确认登录是否完成。','Return to the client and verify that sign-in finished.'),
+          t('若还没发送过消息，先按登录问题排查。不要公开回跳网址。','If you have not sent a message, investigate sign-in first. Keep the callback URL private.')],
+        ['WebSocket 1006 / open_timeout',t('1006 表示异常关闭。看是否同时记录了建连超时。','1006 indicates abnormal closure. Look for a separate connection timeout.'),
+          t('区分一直没有首字和已经输出再断开。用获准的另一网络对照。','Note whether any output arrived. Try another permitted network with the same app and account.')],
+        [t('Windows 报 10061','Windows error 10061'),t('目标拒绝了连接。先看错误指向本机还是远端。','The target refused the connection. Check whether the address is local or remote.'),
+          t('若指向本机，核对自定义地址、代理和对应的监听程序。','For a local address, compare the configured provider and proxy with the services running.')],
+        ['WebSocket / HTTP 403',t('请求被拒绝。记录是哪个客户端、哪个工作区出现。','The request was refused. Record the affected app and workspace.'),
+          t('让管理员核对访问权限与网络策略。保留证书校验。','Ask the administrator to check access and network policy. Keep certificate verification enabled.')],
+        ['workspace routing discovery timed out',t('记下时间和工作区，区分首条超时与执行中断。','Record the time and workspace. Separate a first-turn timeout from an interrupted task.'),
+          t('在同一工作区新建空白对话，只发“回复 OK”。若仍超时，向支持说明是否已有工具执行。','Start a blank chat in the same workspace and ask for just OK. If it times out, tell support whether tools had already run.')]
+      ])+
+      p(a('#proxy-route',t('核对 10061 和 .env','Check 10061 and .env'))+' · '+a(link('auth'),t('核对登录','Check sign-in'))+' · '+
+        a(link('quality')+'#compare',t('回复完整却漏了要求？对照新旧会话','Complete reply with missing steps? Compare chats')))+
+      p(external(cases,t('查看 18 份原帖与统计方法','See the 18 reports and counting method'))+' · '+t('只统计标题与首帖提及的文字，不能推算故障率。','Counts reflect wording in titles and opening posts. They cannot estimate failure rates.'))+
+      '<details><summary>'+t('核对报错出处和原始案例','Check the error definitions and individual cases')+'</summary>'+
+      p(t('登录回跳','Sign-in callback')+' '+issue(41434)+' · '+t('建连超时','Open timeout')+' '+issue(53325)+' · '+t('本机代理','Local proxy')+' '+issue(44517)+' · HTTP 403 '+issue(68538)+' · '+t('工作区超时','Workspace timeout')+' '+issue(68259))+
+      p(source('net',t('OpenAI 网络说明','OpenAI network guidance'))+' · '+external('https://www.rfc-editor.org/rfc/rfc6455#section-7.4.1','WebSocket 1006')+' · '+
+        source('winsock','Windows 10061')+' · '+external('https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403','HTTP 403'))+'</details>'+cite());
+  }
   function waitingForNetwork(){
     const message=items.get('reconnect').plans[3].error;
     const real=t('在公开的用户报告中，','In public reports, ');
@@ -80,9 +109,10 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       '<h3>'+t('为什么网页能用，桌面端却不行？','Why does the browser work while the desktop app fails?')+'</h3>'+
       p(source('net',t('OpenAI 的网络说明','OpenAI’s network guide'))+
         t('列出了 Codex 使用的 WebSocket 连接。普通网页能加载，并不能验证应用的握手和长连接。',' describes the WebSocket connection Codex can use. Loading a webpage does not test the app’s handshake or a long-lived connection.'))+
-      p(real+source('sendCase','#42936')+t(' 记录了本机转发地址指向未运行的服务。',' reports a local gateway pointing to a service that was not running. ')+
-        source('networkCase','#46148')+t(' 中有人换到手机热点后仍然失败。单看这两行不能确定是代理故障或账号受限。',' includes a case that persisted on a phone hotspot. The two lines alone do not establish a proxy fault or an account restriction.'))+
-      p(a('#proxy-route',t('网页正常但 Codex 仍重连？对照 10061、1006、证书报错和 .env 实测','Browser works but Codex keeps reconnecting? Compare 10061, 1006, certificate errors and .env tests')))+
+      p(real+source('sendCase','#42936')+t(' 记录了新对话发出首条消息后的报错，后续评论提到自定义服务配置。',' reports a send error in a fresh chat. A follow-up mentions a custom provider. ')+
+        source('networkCase','#46148')+t(' 的首帖提到换网络后仍然失败。单看这两行不能确定是代理故障或账号受限。',' reports that switching networks did not help. The two lines alone do not establish a proxy fault or an account restriction.'))+
+      p(a('#browser-works',t('按登录、发送、回答中断三种时机排查','Check sign-in, send and mid-reply failures'))+' · '+
+        a('#proxy-route',t('网页正常但 Codex 仍重连？对照 10061、1006、证书报错和 .env 实测','Browser works but Codex keeps reconnecting? Compare 10061, 1006, certificate errors and .env tests')))+
       '<details><summary>'+t('还没恢复？复制精简反馈模板','Still failing? Copy a short support report')+'</summary>'+
       p(t('保留报错文字，去掉账号、密钥、网址参数和工作内容。','Keep the error text. Remove account details, keys, URL parameters and private work.'))+
       copy(message+'\n'+t('时间与时区 ___\n系统和应用版本 ___\n新建 Codex 对话 ___\n同网络的网页聊天 ___\n换到允许使用的另一网络 ___\n是否出现部分回复或文件变更 ___',
@@ -185,6 +215,9 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         p(t('只给能解析的 JSON 对象计分。多行或字段不符会丢掉格式分。若回答本身带着解释或代码围栏，记为格式未遵守，不要删掉解释后把它当成原始满分。','Only parseable JSON objects are scored. Multiple lines or unexpected keys lose the format point. If the reply contains commentary or code fences, record a format failure even if you later remove them.'))+'</details>')+
       scoreExamples()+
       h('compare',t('新对话正常，旧对话却越改越偏？','New chat works, old chat loses track?'),
+        p(t('先看两次回答是否都完整。如果一次只收到半段 JSON 就断了，先核对进度，等连接恢复后再测。','Check that both replies finished. If a connection dropped halfway through the JSON, check progress and retry the test once the connection recovers.')+' '+
+          a(link('reconnect')+'#browser-works',t('按最后一行报错排查','Check the final connection error')))+
+        p(a('#test',t('在自测区保存对照记录','Save runs in the response check'))+' · '+t('每次选好“新对话”或“已有对话”。最近 6 条记录按首轮、追问分行，每格显示该组最后保存的一次。横向比较同一行，“—”表示还缺记录。','Choose New chat or Existing chat for each run. The table uses the latest saved score per group from your last six runs. Compare across the same row. A dash means a missing run.'))+
         p(t('先记下客户端版本、工作区、模型和推理强度。在两个新对话里分别完成首轮和追问。再用相同题目测一次出现问题的旧对话。一次只改一个条件，首轮只和首轮比。','Record the app version, workspace, selected model and reasoning effort. Run both turns in two fresh chats. Repeat in the affected chat. Change one variable at a time and compare like turns.'))+
         table([t('复测现象','Observation'),t('下一步','Next check')],[
           [t('新对话两次正常，旧对话漏要求','Only the older chat misses constraints'),t('另起对话，只带入目标、已完成的改动和验收条件。对涉及文件的任务，核对实际文件差异。','Start fresh with the goal, completed changes and acceptance criteria. Inspect the actual file diff.')],
@@ -205,6 +238,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       const more=n=>p(button(tool('reconnect',n),t('查看完整提示词与复测','Open the full prompt and retest')));
       return '<div id="reconnectRoute" data-help="'+esc(tool())+'"></div>'+situations(t('按现象查找对应步骤','Which symptom matches your case?'),[
         ['#waiting-for-network',t('发送后卡在 waiting for network','Waiting for network after I send'),t('检查发送失败','Check the send error')],
+        ['#browser-works',t('网页能用，桌面端却重连','Browser works, desktop keeps reconnecting'),t('按报错对照','Match the error')],
         [link('computer'),t('还没发出，提示“正在重新连接到这台电脑”','Send is disabled before the first message'),t('检查本机连接','Check the local connection')],
         ['#network',t('第一条慢，重试后能收到回复','The first reply arrives after a delay'),t('对照网络设置','Compare network settings')],
         ['#case-3',t('重试到 5/5 仍没有回复','No reply after 5/5'),t('看最后一行报错','Read the last error')],
@@ -213,7 +247,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         [link('auth'),t('出现 401 Unauthorized','The final error is 401 Unauthorized'),t('核对登录','Check sign-in')],
         [link('capacity'),t('最后提示 Selected model is at capacity','The last error says “at capacity”'),t('检查模型与用量','Check model access')]
       ])+
-      waitingForNetwork()+sendTest()+
+      waitingForNetwork()+sendTest()+browserComparison()+
       routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc})+
       h('compare',t('新对话首条消息重连五次，怎么定位？','Why does the first message retry five times?'),
         p(t('保存草稿，先看服务状态。保持账号、模型、工作目录和网络不变，新建对话 A，发“只回复 OK”。收到完整回复后再发一次。在新对话 B 重复同样操作，分别记录首条和第二条是否重连。若首条一直失败，不必继续发送，直接看最后一行。','Save the draft and check service status. Keep the account, model, working directory and network fixed. In new chat A, send “Reply only OK” and repeat after a complete reply. Do the same in new chat B. Record retries on each turn. If the first message never completes, stop and check the final error.'))+
@@ -240,7 +274,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       plan('reconnect',1,null,p(a(tool('stream',1),t('回答到一半突然中断','Interrupted reply guide')))+more(1),{
         2:t('从原安装渠道更新应用，保存任务后完全退出再开。重试五次仍没回复，继续看下一节。','Update from the original installation channel, save your work, quit the app and reopen it. If five retries still produce no reply, continue to the next section.')
       })+
-      plan('reconnect',2,null,p(a('#proxy-route',t('10061 与 .env 只读检查','10061 and read-only .env check')))+p(a(link('auth'),'401 Unauthorized')+' · '+a(link('capacity'),'Selected model is at capacity')+' · '+a(tool('usage'),'Usage limit reached'))+
+      plan('reconnect',2,null,p(a('#browser-works',t('1006、403 和工作区路由超时','1006, 403 and workspace routing timeouts'))+' · '+a('#proxy-route',t('10061 与 .env 只读检查','10061 and read-only .env check')))+p(a(link('auth'),'401 Unauthorized')+' · '+a(link('capacity'),'Selected model is at capacity')+' · '+a(tool('usage'),'Usage limit reached'))+
         p(t('只有 API 请求返回 429 时，才按 API 错误正文区分限速和额度。','For an API request that returns 429, use the error body to tell a rate limit from a quota issue.'))+
         p(a(link('rate'),t('查看 API 429 排查','Check API error 429'))+' · '+a(tool('capacity'),t('打开模型满载工具','Open the capacity tool')))+more(2),{
           0:t('展开报错。看到 at capacity 就看本节末尾的模型满载指南。如果有明确的用量重置时间，等到那个时间再试。','Expand the last error. For “at capacity”, open the model guide at the end of this section. If the error lists a usage reset time, wait until then.')

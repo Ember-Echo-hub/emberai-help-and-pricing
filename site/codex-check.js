@@ -35,6 +35,12 @@ const CodexCheck=(()=>{
     if(oldSum&&next.checks[1])return 'sum';
     return null;
   }
+  // History is newest first. A missing cell is different from a scored zero.
+  function latestScores(rows){
+    const cells=[[null,null],[null,null]];
+    for(const [,round,kind,score] of rows.slice(0,6))cells[round][kind]??=score;
+    return cells;
+  }
   function node(tag,attrs,...content){
     const item=document.createElement(tag);
     for(const [k,v] of Object.entries(attrs))item.setAttribute(k,v);
@@ -85,6 +91,13 @@ const CodexCheck=(()=>{
       try{rows=read()}catch{return}
       if(!rows.length)return;
       list.append(wrap('cdxBar',node('b',{},t('对照记录','Saved runs')),button('clear',t('清空记录','Clear history'))));
+      const table=node('table',{class:'cdxPairs'},
+        node('caption',{},t('最近 6 条记录中各组最后一次得分','Latest score per group in the last six runs')),
+        node('thead',{},node('tr',{},...[t('轮次','Turn'),...conditions].map(s=>node('th',{scope:'col'},s)))),
+        node('tbody',{},...latestScores(rows).map((scores,round)=>node('tr',{},
+          node('th',{scope:'row'},rounds[round]),
+          ...scores.map(s=>s===null?node('td',{'aria-label':t('尚无记录','No saved run')},'—'):node('td',{},s+'/6'))))));
+      list.append(table,node('small',{},t('只比较同一行。“—”表示未保存。请确认模型、推理强度和工作目录相同。','Compare within each row. A dash means no saved run. Check that the model, effort and folder match.')));
       for(const [time,round,kind,score] of rows){
         const row=document.createElement('div');
         row.textContent=new Date(time).toLocaleString(en?'en-GB':'zh-CN')+' · '+rounds[round]+' · '+conditions[kind]+' · '+score+'/6';
@@ -168,6 +181,10 @@ const CodexCheck=(()=>{
       ['reconnect',2,t('每次都到 5/5，仍没回复','Still no reply after 5/5'),
         t('展开最后一行，记下错误码和时间。对比同一网络下普通聊天和新建 Codex 任务，再查看服务状态。','Expand the last error and note the code and time. Compare a regular chat and a fresh Codex task on the same network, then check service status.'),t('检查最终错误','Check the final error')]
     ];
+    if(document.getElementById('browser-works')){
+      paths.push(['#browser-works',0,t('网页能用，客户端仍重连','Browser works, app keeps reconnecting'),
+        t('看报错发生在登录、发送还是回答中途。对照 1006、10061、403 和工作区超时。','Note whether sign-in, send or the reply failed. Check 1006, 10061, 403 or a workspace timeout.'),t('按报错核对','Match the error')]);
+    }
     el.classList.add('cdxRoute');
     const select=node('select',{},node('option',{value:''},t('按现象或最后一行报错选择','Choose a symptom or final error')),
       ...paths.map((row,i)=>node('option',{value:i},row[2])));
@@ -177,9 +194,9 @@ const CodexCheck=(()=>{
       const row=paths[select.value];
       note.hidden=go.hidden=!row;
       if(!row)return;
-      note.textContent=row[3];go.href=url(row[0],row[1]);go.textContent=row[4]+' →';
+      note.textContent=row[3];go.href=row[0].startsWith('#')?row[0]:url(row[0],row[1]);go.textContent=row[4]+' →';
     });
   }
-  return {mount,grade,prompt,route,missedUpdate};
+  return {mount,grade,prompt,route,missedUpdate,latestScores};
 })();
 if(typeof module!=='undefined')module.exports=CodexCheck;

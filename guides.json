@@ -527,7 +527,12 @@
         "10054",
         "ECONNRESET",
         "连接被重置",
-        "流式连接断开"
+        "流式连接断开",
+        "workspace routing discovery timed out",
+        "workspace routing discovery failed",
+        "WebSocket 1006",
+        "open_timeout",
+        "1006"
       ],
       "lead": "发送后停在 waiting for network，先核对任务进度，再用空白对话测试。若首条重试后能回复，或输出中途断开，按实际现象分开排查。",
       "warning": "先保存未发送的文字。仅在 Windows 确实使用系统代理、当前版本支持对应选项时，才考虑修改配置。",
@@ -659,7 +664,12 @@
             "重连后没反应",
             "重试五次后仍失败",
             "os error 10061",
-            "WSAECONNREFUSED"
+            "WSAECONNREFUSED",
+            "workspace routing discovery timed out",
+            "workspace routing discovery failed",
+            "WebSocket 1006",
+            "open_timeout",
+            "1006"
           ],
           "refs": [
             "busy",
@@ -674,7 +684,7 @@
           "steps": [
             [
               "先读最后一行",
-              "展开报错。看到 at capacity 就按下方「提示所选模型已满」处理。有用量重置时间就等到那个时间再试。"
+              "展开报错。WebSocket 1006 表示异常关闭，记下是在连接建立前还是输出中途发生。若显示 workspace routing discovery timed out，先核对已执行的操作，再在同一工作区新开空白对话，只发“回复 OK”。看到 at capacity 就按下方「提示所选模型已满」处理。有用量重置时间就等到那个时间再试。"
             ],
             [
               "看到 401 就重新登录",
@@ -740,7 +750,7 @@
         }
       ],
       "task": "找最近一次首条请求从 WebSocket 握手到 HTTP 回退的时间线，分清代理端口失效、配置未加载、网关中断和服务返回错误。先核对当前客户端的配置目录、启动方式、实际代理来源和可用开关。只对匹配的情况动手，保留已有配置和其他应用的网络设置。",
-      "reviewed": "2026-12-28"
+      "reviewed": "2026-12-29"
     },
     {
       "id": "capacity",
@@ -6228,7 +6238,12 @@
         "stuck reconnecting",
         "reconnect fix",
         "reconnecting on every prompt",
-        "connection reset by peer"
+        "connection reset by peer",
+        "workspace routing discovery timed out",
+        "workspace routing discovery failed",
+        "WebSocket 1006",
+        "open_timeout",
+        "1006"
       ],
       "lead": "If Codex says “waiting for network” after you send, check progress before retrying in a fresh chat. A slow first turn and a partial reply need different checks.",
       "task": "Trace the most recent first request from the WebSocket handshake to the HTTP fallback. Check which client, configuration directory, startup method, proxy source and feature flags are in use. Distinguish an inactive port from an ignored setting, a gateway interruption or a server error. Fix only the confirmed cause and preserve existing settings for other apps.",
@@ -6309,7 +6324,7 @@
           "steps": [
             [
               "Read the last line",
-              "Expand the error. If it says “at capacity,” open the model capacity guide below. If it shows a usage reset time, wait until then."
+              "WebSocket 1006 means abnormal closure. Note whether it happened during connection setup or mid-reply. For workspace routing discovery timed out, check for completed work first, then ask for just OK in a fresh chat in the same workspace. If it says “at capacity,” open the model capacity guide below. If it shows a usage reset time, wait until then."
             ],
             [
               "For 401, sign back in",
@@ -6338,7 +6353,12 @@
             "stuck on 5/5",
             "every prompt fails",
             "os error 10061",
-            "WSAECONNREFUSED"
+            "WSAECONNREFUSED",
+            "workspace routing discovery timed out",
+            "workspace routing discovery failed",
+            "WebSocket 1006",
+            "open_timeout",
+            "1006"
           ]
         },
         {

@@ -41,12 +41,14 @@ function fieldChecks(base,en,guides){
     '[Does Codex switch models after Reconnecting 5/5?]('+href('reconnect','retry-test')+') Two CLI builds, 24 local runs and 108 requests.\n\n'+
     '[Does Codex lose context after a retry?]('+href('reconnect','retry-context')+') All 36 follow-up requests across six interrupted local sessions still carried the first user marker. [Why a child AGENTS.md can be missing]('+href('quality','instruction-size')+') compares two files with the same character count.\n\n'+
     '[Browser works but Codex keeps reconnecting?]('+href('reconnect','proxy-route')+') Compare a stopped provider with a stale proxy setting. Check for old entries without printing their values.\n\n'+
+    '[Where did the connection fail?]('+href('reconnect','browser-works')+') Compare sign-in, send errors and interrupted replies in [18 public Codex reports](./CODEX-NETWORK-CASES.md). [Compare new and existing chats by turn]('+href('quality','compare')+').\n\n'+
     '[Does a retry reload AGENTS.md?]('+href('quality','rule-reload')+') After a mid-turn edit, 0/60 local retries carried the new marker. [Read the experiment log](./CODEX-RECONNECTING.md)\n\n'+
     'See the [Windows proxy comparison]('+href('reconnect','windows-flags')+'), [worked follow-up scores]('+href('quality','scoring')+') and [AGENTS.md loading test]('+href('quality','instructions')+').':
     quote+'[Codex 等待网络，发送请求失败怎么办？]('+href('reconnect','waiting-for-network')+') 重发前先查任务记录和文件变更。[本机对照试验]('+href('reconnect','send-test')+')中，服务器读完请求后再断开，6 次都提示发送失败。\n\n'+
     '[Codex 重连到 5/5 会换模型、降智吗？]('+href('reconnect','retry-test')+') 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。\n\n'+
     '[Codex 重连后会丢上下文吗？]('+href('reconnect','retry-context')+') 本机模拟 6 轮断流，36 次追问请求都带着首轮标记。[降智还是项目指令没读到？]('+href('quality','instruction-size')+') 对照同样字符数的两份 AGENTS.md，查看哪条规则消失了。\n\n'+
     '[网页正常，Codex 却一直重连？]('+href('reconnect','proxy-route')+') 对照服务停用与代理失效，检查 .env 旧设置，无需公开配置。\n\n'+
+    '[登录、发送还是回答中途断开？]('+href('reconnect','browser-works')+') 按报错对照 [18 份公开报告](./CODEX-NETWORK-CASES.md)。[新旧对话按首轮和追问分别比较]('+href('quality','compare')+')。\n\n'+
     '[重连时改了 AGENTS.md，Codex 会读到新要求吗？]('+href('quality','rule-reload')+') 在本机追问发出后改文件，60 次自动重试都未带上新标记。[查看实验记录](./CODEX-RECONNECTING.md)\n\n'+
     '[Windows 代理开关实测]('+href('reconnect','windows-flags')+') · [为什么追问只得 4/6]('+href('quality','scoring')+') · [换目录后 AGENTS.md 还在吗]('+href('quality','instructions')+')';
 }

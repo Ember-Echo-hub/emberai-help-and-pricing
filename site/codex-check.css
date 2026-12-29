@@ -32,6 +32,12 @@
 .cdxLab .miss{font-weight:650;color:var(--title)}
 .cdxSave[hidden]{display:none}
 .cdxHistory .cdxBar{margin:0 0 6px;justify-content:space-between}
+.cdxHistory .cdxPairs{width:100%;table-layout:fixed;font-variant-numeric:tabular-nums;border-spacing:0}
+.cdxPairs caption{text-align:left;padding:0 0 7px;color:var(--sub);font-size:13px}
+.cdxLab .cdxHistory .cdxPairs :is(td,th),#guidePanel .cdxPairs :is(td,th){height:auto;text-align:center;vertical-align:middle;padding:7px 4px;line-height:1.4;white-space:normal;font-size:13px;overflow-wrap:anywhere;color:var(--ink)}
+.cdxHistory .cdxPairs th[scope=row],#guidePanel .cdxPairs th[scope=row]{font-weight:500;text-align:left;background:none;border-bottom:1px solid var(--rule)}
+.cdxHistory .cdxPairs td{font-weight:600}
+.cdxHistory .cdxPairs + small{margin:7px 0 12px}
 .cdxRoute .cdxGo{display:inline-block;margin-top:10px;text-decoration:none}
 .cdxRoute [role=status]{margin-top:10px;color:var(--sub)}
 .cdxRoute select,.cdxLab select{appearance:auto;white-space:normal;padding-inline-end:8px}

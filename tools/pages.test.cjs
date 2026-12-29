@@ -508,6 +508,65 @@ test('重连和降智的中英文日常问法、明确报错和分支选择',()=
   }
 });
 
+test('网页正常仍在重连的 18 份报告按编号去重，两种语言和离线版与原表一致',()=>{
+  const log=read('CODEX-NETWORK-CASES.md');
+  const counts=[...log.matchAll(/^\| \[#(\d+)\]\(https:\/\/github\.com\/openai\/codex\/issues\/\1\) \| (\d{4}-\d{2}-\d{2}) \| ([01]) \| ([01]) \| ([01]) \|/gm)];
+  assert.equal(counts.length,18);
+  assert.equal(new Set(counts.map(m=>m[1])).size,18);
+  assert.deepEqual([3,4,5].map(i=>counts.filter(m=>m[i]==='1').length),[10,5,9]);
+  const both=counts.filter(m=>m[3]==='1'&&m[5]==='1').map(m=>m[1]).sort();
+  assert.deepEqual(both,['53222','56594','58525']);
+  const summary=log.split('## 18 份报告的逐项核对')[1].split('| 来源')[0];
+  assert.deepEqual([...summary.matchAll(/\[#(\d+)\]/g)].map(m=>m[1]),both);
+  assert.ok(summary.includes('其中 3 份')&&summary.includes('Three mentioned both'));
+  assert.ok(counts.every(m=>m[2]<='2026-12-29'));
+  for(const lang of ['zh','en']){
+    const page=slug(lang,'reconnect'),quality=slug(lang,'quality'),md=read(lang==='zh'?'README.md':'README.en.md');
+    assert.ok(md.includes('](./CODEX-NETWORK-CASES.md)')&&md.includes('/'+page+'#browser-works'));
+    assert.ok(log.includes('/'+page+'#browser-works')&&log.includes('/'+quality+'#compare'));
+    for(const set of [files,local]){
+      const doc=markup(set[page+'index.html']),check=markup(set[quality+'index.html']);
+      const part=doc.split('id="browser-works">')[1].split('</section>')[0];
+      assert.equal((doc.match(/id="browser-works"/g)||[]).length,1);
+      assert.ok(doc.includes('href="#browser-works"'));
+      assert.ok(check.includes(page+(set===files?'':'index.html')+'#browser-works'));
+      assert.ok(part.includes(quality+(set===files?'':'index.html')+'#compare'));
+      for(const item of ['open_timeout','10061','1006','HTTP 403','workspace routing discovery timed out','CODEX-NETWORK-CASES.md',
+        'issues/41434','issues/53325','issues/44517','issues/68538','issues/68259','class="studyFinding"','class="citeSection"',
+        ...(lang==='zh'?['18 份','10 份','9 份','有 3 份同时']:['18 public','10 mentioned','9 mentioned','3 mentioned both'])])assert.ok(part.includes(item),item);
+      assert.doesNotMatch(part,/ProdClub|utm_|localStorage|<script/i);
+    }
+  }
+});
+
+test('1006、10061 和工作区路由超时都能定位到最后一行排查，保留 401 与满载入口',()=>{
+  const db=inputs.guides,translated=Search.bilingual(db.issues,db.english);
+  for(const lang of ['zh','en']){
+    const idx=Search.index(translated[lang],db.english);
+    for(const q of ['1006','10061','Codex 1006','Codex 10061','WebSocket 1006','open_timeout',
+      'workspace routing discovery timed out','workspace routing discovery failed','Codex 5/5 workspace routing discovery timed out']){
+      const rec=Search.match(idx,q)[0];
+      assert.equal(rec?.id,'reconnect',q);
+      assert.equal(Search.suggest(rec,q),2,q);
+      const steps=translated[lang].find(x=>x.id==='reconnect').plans[2].steps.flat().join(' ');
+      for(const hint of ['10061','WebSocket 1006','workspace routing discovery timed out'])assert.ok(steps.includes(hint));
+    }
+    assert.equal(Search.match(idx,'Codex Reconnecting 5/5 401 Unauthorized')[0].id,'codex-401');
+    assert.equal(Search.match(idx,'Codex 5/5 Selected model is at capacity')[0].id,'capacity');
+  }
+});
+
+test('新旧对话按相同轮次比较，零分保留，缺项不补分，使用最近六次内最后保存的一条',()=>{
+  const {latestScores}=require('../site/codex-check.js');
+  assert.deepEqual(latestScores([]),[[null,null],[null,null]]);
+  assert.deepEqual(latestScores([[9,0,1,0]]),[[null,0],[null,null]]);
+  const all=[[9,0,0,6],[8,1,0,5],[7,1,1,4],[6,1,1,3],[5,0,1,0],[4,1,0,6]];
+  assert.deepEqual(latestScores(all),[[6,0],[5,4]]);
+  assert.deepEqual(latestScores([[10,0,0,2],[9,0,0,6],[8,1,0,5],[7,1,1,4],[6,1,1,3],[5,0,0,0],[4,0,1,5]]),[[2,null],[5,4]]);
+  assert.deepEqual(latestScores(all.slice(2)),[[null,0],[6,4]]);
+  assert.equal(all[0][3],6);
+});
+
 test('质量自测两轮使用不同答案，拒绝非对象、错误类型和无效输入',()=>{
   const {prompt,grade}=require('../site/codex-check.js');
   const initial={ids:['A','D','E'],total:24,logic:'ZXY',code:'>=',guard:null};
