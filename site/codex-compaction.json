@@ -1,0 +1,1445 @@
+{
+  "checkedOn": "2026-12-29",
+  "platform": "Windows",
+  "source": "tools/codex-compact-check.cjs",
+  "roundsPerBuild": 3,
+  "scope": "Local HTTP and SSE fixtures with codex exec resume. No cloud calls or generated summaries. Each first response reports a synthetic 70000 input tokens and 10 output tokens. This is not an evaluation of a model.",
+  "fields": {
+    "mode": "plain = no compaction. omit = fixed summary omits the assistant marker. keep = fixed summary includes it.",
+    "thresholds": "model_auto_compact_token_limit in the isolated test configuration only.",
+    "cut": "First reply stream to the follow-up ended after response.created but before text. The automatic retry then completed.",
+    "initial": "First request of the isolated session.",
+    "compact": "Request to produce the local summary, or null when no compaction occurred.",
+    "follow": "First follow-up request, then the retry if present.",
+    "rule": "Project marker present in instructions or input.",
+    "task": "First user marker present.",
+    "reply": "Marker originally supplied by the assistant fixture appears anywhere in instructions or input, including the summary.",
+    "original": "A message with role assistant contains that marker.",
+    "summary": "The marker unique to the fixed summary is present.",
+    "ask": "Follow-up user marker present.",
+    "prompt": "Marker requesting a summary is present.",
+    "metadataFallbacks": "CLI invocations reporting fallback metadata, out of two per session."
+  },
+  "versions": [
+    {
+      "version": "0.177.3",
+      "reportedInput": 70000,
+      "thresholds": {
+        "plain": 110000,
+        "omit": 50000,
+        "keep": 50000
+      },
+      "trials": [
+        {
+          "round": 1,
+          "mode": "plain",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "plain",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "omit",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "omit",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "keep",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "keep",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "plain",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "plain",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "omit",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "omit",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "keep",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "keep",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "plain",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "plain",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "omit",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "omit",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "keep",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "keep",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        }
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "reportedInput": 70000,
+      "thresholds": {
+        "plain": 110000,
+        "omit": 50000,
+        "keep": 50000
+      },
+      "trials": [
+        {
+          "round": 1,
+          "mode": "plain",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "plain",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "omit",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "omit",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "keep",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 1,
+          "mode": "keep",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "plain",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "plain",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "omit",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "omit",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "keep",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 2,
+          "mode": "keep",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "plain",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "plain",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": null,
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": true,
+              "summary": false,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "omit",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "omit",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": false,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "keep",
+          "cut": false,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [],
+          "metadataFallbacks": 2
+        },
+        {
+          "round": 3,
+          "mode": "keep",
+          "cut": true,
+          "initial": {
+            "rule": true,
+            "task": true,
+            "reply": false,
+            "original": false,
+            "summary": false,
+            "ask": false,
+            "prompt": false
+          },
+          "compact": {
+            "rule": true,
+            "task": true,
+            "reply": true,
+            "original": true,
+            "summary": false,
+            "ask": false,
+            "prompt": true
+          },
+          "follow": [
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            },
+            {
+              "rule": true,
+              "task": true,
+              "reply": true,
+              "original": false,
+              "summary": true,
+              "ask": true,
+              "prompt": false
+            }
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "metadataFallbacks": 2
+        }
+      ]
+    }
+  ]
+}

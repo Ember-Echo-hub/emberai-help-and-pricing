@@ -308,7 +308,7 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
   files['sitemap-codex.txt']=routes.filter(([,id])=>Object.hasOwn(codexFocus,id))
     .map(([lang,id])=>base+slug(lang,id)+'\n').join('');
-  for(const file of ['codex-checks.json','codex-retries.json','codex-send-errors.json','codex-context.json','codex-instructions.json','codex-routes.json','codex-rule-edits.json'])files['assets/'+file]=read('site/'+file);
+  for(const file of ['codex-checks.json','codex-retries.json','codex-send-errors.json','codex-context.json','codex-instructions.json','codex-routes.json','codex-rule-edits.json','codex-compaction.json'])files['assets/'+file]=read('site/'+file);
   files['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n';
   files['404.html']='<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>404 | EmberAI 万事屋</title><style>body{margin:16vh auto;padding:24px;max-width:560px;font:17px/1.7 system-ui;color:#182724}a{color:#047655}</style><h1>404 · 找不到这个页面</h1><p lang="en">This guide could not be found.</p><a href="'+(local?'./index.html':base)+'">返回首页 / Home</a>　<a href="'+(local?'./zh/index.html':base+'zh/')+'">中文指南</a>　<a lang="en" href="'+(local?'./en/index.html':base+'en/')+'">English guides</a></html>\n';
   // 旧 /tool/ 书签和下载地址继续可用。这个副本不单独收录。
@@ -338,11 +338,13 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   return files;
 }
 // Only the production Pages artifact gets an unlisted IndexNow proof. No network
-// calls, account keys or submissions in the build. The proof expires on redeploy.
+// calls or URL submissions in the build. Keep the existing proof across deploys
+// when configured. The generated fallback retains the original setup behavior.
 function indexNowProof(env,base,local){
   if(local||env.GITHUB_ACTIONS!=='true'||env.GITHUB_REF!=='refs/heads/main'||
      env.GITHUB_REPOSITORY!=='Ember-Echo-hub/emberai-help-and-pricing'||siteURL(base)!==defaultSite)return {};
-  const key=randomBytes(16).toString('hex');
+  const key=env.EMBER_INDEXNOW_PROOF||randomBytes(16).toString('hex');
+  if(!/^[0-9a-f]{32}$/.test(key))throw Error('IndexNow 验证文件格式不正确');
   return {[key+'.txt']:key};
 }
 function build({local=false,base=process.env.PAGES_BASE_URL||process.env.SITE_URL||defaultSite,dir=path.join(root,local?'.preview':'_site')}={}){

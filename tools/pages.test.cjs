@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -640,13 +640,28 @@ test('六个首选专题的 Article、标题、日期、引用来源与可读正
     for(const name of sections)assert.ok(body.includes('class="chapter" id="'+name+'"'),name);
   }
 });
-test('只有正式仓库的线上站点构建可附带临时 IndexNow 验证文件，不写入源码、预览或网址清单',()=>{
+test('只有正式仓库的线上站点构建可附带 IndexNow 验证文件，不写入源码、预览或网址清单',()=>{
   const {indexNowProof,defaultSite}=require('./pages.cjs');
   const env={GITHUB_ACTIONS:'true',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:'Ember-Echo-hub/emberai-help-and-pricing'};
   const first=indexNowProof(env,defaultSite,false),[key]=Object.values(first);
   assert.match(key,/^[0-9a-f]{32}$/);
   assert.deepEqual(Object.keys(first),[key+'.txt']);
   assert.notDeepEqual(first,indexNowProof(env,defaultSite,false));
+  const configured={...env,EMBER_INDEXNOW_PROOF:key};
+  assert.deepEqual(indexNowProof(configured,defaultSite,false),first);
+  assert.deepEqual(indexNowProof({...configured,GITHUB_SHA:'next-release'},defaultSite,false),first);
+  assert.deepEqual(indexNowProof(configured,defaultSite,true),{});
+  assert.deepEqual(indexNowProof(configured,base,false),{});
+  for(const changed of [{GITHUB_ACTIONS:''},{GITHUB_REF:'refs/heads/demo'},{GITHUB_REPOSITORY:'another/website'}])
+    assert.deepEqual(indexNowProof({...configured,...changed},defaultSite,false),{});
+  for(const value of ['../'+key,key+'.txt','g'.repeat(32),key.slice(1),key+'0',key+'\n']){
+    assert.throws(()=>indexNowProof({...configured,EMBER_INDEXNOW_PROOF:value},defaultSite,false),e=>
+      e.message.includes('IndexNow')&&!e.message.includes(value));
+  }
+  const workflow=read('.github/workflows/pages.yml');
+  assert.equal(workflow.split('secrets.EMBER_INDEXNOW_PROOF').length,2);
+  assert.ok(workflow.includes('          EMBER_INDEXNOW_PROOF: ${{ secrets.EMBER_INDEXNOW_PROOF }}\n        run: npm run build:seo'));
+  assert.doesNotMatch(workflow,/https?:\/\/(?:api\.)?indexnow\.org|actions:\s*write/);
   assert.deepEqual(indexNowProof(env,defaultSite,true),{});
   assert.deepEqual(indexNowProof(env,base,false),{});
   for(const changed of [{GITHUB_ACTIONS:''},{GITHUB_REF:'refs/heads/demo'},{GITHUB_REPOSITORY:'another/website'}])
@@ -1057,5 +1072,75 @@ test('发送失败实测逐轮核对接收端计数、CLI 消息和中英文静�
     for(const k of [lab.checkedOn,...lab.versions.map(v=>v.version),lab.source,lab.options.join(' '),'assets/codex-send-errors.json',
       'request_max_retries=0','stream_max_retries=0','href="#waiting-for-network"','class="citeSection"'])assert.ok(doc.includes(k),k);
     assert.ok(doc.includes(lang==='en'?'no live model':'没有调用线上模型'));
+  }
+});
+
+test('上下文压缩与重试分开核对，两版 CLI 的原始标记、摘要、首次追问和重试都可复算',()=>{
+  const lab=JSON.parse(read('site/codex-compaction.json'));
+  const {inspect,thresholds,reportedInput}=require('./codex-compact-check.cjs');
+  assert.equal(lab.source,'tools/codex-compact-check.cjs');
+  assert.deepEqual(lab.versions.map(r=>r.version),JSON.parse(read('site/codex-context.json')).versions.map(r=>r.version));
+  assert.equal(lab.roundsPerBuild,3);
+  const fixture={stream:true,input:[{role:'user',content:'USER_TASK_627 FIXED_SUMMARY_488 ASSISTANT_PLAN_274'}]};
+  assert.deepEqual(inspect(fixture),{rule:false,task:true,reply:true,original:false,summary:true,ask:false,prompt:false});
+  fixture.input.push({role:'assistant',content:'ASSISTANT_PLAN_274'});
+  assert.ok(inspect(fixture).original);
+  const initial={rule:true,task:true,reply:false,original:false,summary:false,ask:false,prompt:false};
+  let requests=0,matchedRetries=0;
+  for(const version of lab.versions){
+    assert.equal(version.reportedInput,reportedInput);
+    assert.deepEqual(version.thresholds,thresholds);
+    assert.ok(thresholds.plain>reportedInput+10&&thresholds.omit<reportedInput&&thresholds.keep===thresholds.omit);
+    assert.equal(version.trials.length,18);
+    for(let round=1;round<=lab.roundsPerBuild;round++)for(const mode of ['plain','omit','keep'])for(const cut of [false,true]){
+      const rows=version.trials.filter(r=>r.round===round&&r.mode===mode&&r.cut===cut);
+      assert.equal(rows.length,1);
+      const r=rows[0];
+      assert.deepEqual(r.initial,initial);
+      assert.equal(r.metadataFallbacks,2);
+      assert.deepEqual(r.compact,mode==='plain'?null:{...initial,reply:true,original:true,prompt:true});
+      assert.equal(r.follow.length,cut?2:1);
+      assert.deepEqual(r.retries,cut?['1/5']:[]);
+      assert.deepEqual(r.follow[0],{...initial,ask:true,original:mode==='plain',reply:mode!=='omit',summary:mode!=='plain'});
+      if(cut){assert.deepEqual(r.follow[1],r.follow[0]);matchedRetries++}
+      requests+=1+Number(!!r.compact)+r.follow.length;
+    }
+  }
+  assert.equal(requests,114);assert.equal(matchedRetries,18);
+  const report=read('CODEX-RECONNECTING.md');
+  assert.ok(report.includes(requests+' 个 HTTP 请求')&&report.includes(matchedRetries+' 次自动重试'));
+});
+
+test('首轮用户、原助手消息和摘要里的细节各计一次，中英文和离线页与逐次记录一致',()=>{
+  const raw=read('site/codex-compaction.json'),lab=JSON.parse(raw);
+  assert.doesNotMatch(raw,/https?:\/\/|[A-Z]:\\\\|thread_id|authorization|<script|\.codex|@/i);
+  const log=read('CODEX-RECONNECTING.md'),rows=lab.versions.flatMap(v=>v.trials);
+  const ratios=['plain','omit','keep'].map(mode=>{
+    const part=rows.filter(r=>r.mode===mode).map(r=>r.follow[0]);
+    return ['task','original','reply'].map(k=>part.filter(v=>v[k]).length+'/'+part.length);
+  });
+  assert.deepEqual(ratios,[['12/12','12/12','12/12'],['12/12','0/12','0/12'],['12/12','0/12','12/12']]);
+  for(const values of ratios)assert.ok(log.includes(' | '+values.join(' | ')+' |'));
+  for(const lang of ['zh','en']){
+    const page=slug(lang,'quality'),reconnect=slug(lang,'reconnect');
+    assert.ok(log.includes('/'+page+'#compaction'));
+    assert.ok(read(lang==='zh'?'README.md':'README.en.md').includes('/'+page+'#compaction'));
+    for(const set of [files,local]){
+      const view=markup(set[page+'index.html']),other=markup(set[reconnect+'index.html']);
+      const body=view.split('id="compaction">')[1].split('</section>')[0];
+      assert.equal((view.match(/id="compaction"/g)||[]).length,1);
+      assert.equal(set['assets/codex-compaction.json'],raw);
+      assert.ok(view.includes('href="#compaction"'));
+      const tail=set===files?'':'index.html';
+      assert.ok(other.includes(page+tail+'#compaction'));
+      assert.ok(body.includes(reconnect+tail+'#retry-context'));
+      const shown=[...body.matchAll(/<tr>(.*?)<\/tr>/g)].slice(1).map(m=>[...m[1].matchAll(/<td [^>]*>([^<]+)<\/td>/g)].slice(1).map(n=>n[1]));
+      assert.deepEqual(shown,ratios);
+      for(const token of ['70,000','110,000','50,000','response.created',lab.source,lab.checkedOn,
+        ...lab.versions.map(v=>v.version),'class="studyFinding"','class="citeSection"','assets/codex-compaction.json',
+        ...(lang==='zh'?['18 次自动重试','摘要由实验者指定','未连接云端模型']:['18 automatic retries','summaries were scripted','cloud model'])])
+        assert.ok(body.includes(token),token);
+      assert.doesNotMatch(body,/utm_|ProdClub|localStorage|<script/i);
+    }
   }
 });

@@ -49,3 +49,29 @@ node tools/codex-rule-check.cjs "D:\Codex\codex.exe" 3
 模拟服务只监听本机回环地址。在断流组，前五次响应均在 `response.created` 之后、正文之前结束，第六次返回固定的 OK。实验没有调用云端模型，也没有检测桌面端 WebSocket、服务端路由或模型能力。
 
 如果界面显示 `waiting for network` 或 `error sending request`，先[核对原请求是否已经执行](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#send-test)。如果在新会话里也看不到新规则，再查[目录层级和文件字节上限](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#instruction-size)。
+
+## Codex 重连和上下文压缩有什么区别？ · Retry or compaction?
+
+**先核对漏掉的是谁说的。** 如果关键条件只出现在助手之前的计划里，把它明确写进下一次要求，再对照文件和测试结果。单独出现 `Reconnecting` 不能证明历史已压缩。
+
+[中文实验与追问示例](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#compaction) · [English results and example](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#compaction) · [逐次记录 / Observations](./site/codex-compaction.json) · [脚本 / Script](./tools/codex-compact-check.cjs)
+
+2026-12-29，Windows CLI 0.177.3 和 0.180.0-alpha.5.1 各运行 18 个独立会话。下表只统计每个会话首次发出的追问。首轮用户消息和助手回复各有一个不同的标记。
+
+| 条件 / Condition | 用户标记 / User marker | 原助手消息中有回复标记 / In assistant message | 任何位置有回复标记 / Anywhere |
+|---|---:|---:|---:|
+| 不压缩 / No compaction | 12/12 | 12/12 | 12/12 |
+| 摘要省略回复标记 / Summary omits marker | 12/12 | 0/12 | 0/12 |
+| 摘要保留回复标记 / Summary keeps marker | 12/12 | 0/12 | 12/12 |
+
+每行有 6 个会话在追问流开始后、收到正文前断开一次。18 次自动重试与各自断开前的请求相比，七个标记检查值均未变化。总计 114 个 HTTP 请求，包含 36 次首轮、24 次生成指定摘要的请求、36 次首次追问和 18 次重试。
+
+Each trial used a new project and a temporary home. On the follow-up, the CLI resumed the same session. The local fixture supplied the summary text. All 18 retries matched their initial follow-ups on the seven marker checks. This measures the client's outgoing request content. It cannot establish how often real summaries omit details or how a model uses its context.
+
+模拟服务报告首轮输入 70,000、输出 10 个 token，实际消息很短。实验用 110,000 和 50,000 两个阈值控制是否压缩。两版均提示使用备用模型元数据。没有连接云端模型，也没有评估桌面端或真实长对话。复现时无需改动个人配置，使用仓库根目录、Node.js 24、Git 和可信的本机 CLI。每个版本运行一次，替换下方程序路径。
+
+```powershell
+node tools/codex-compact-check.cjs "D:\Codex\codex.exe" 3
+```
+
+[官方配置说明](https://learn.chatgpt.com/docs/config-file/config-reference) · [CLI 压缩命令](https://learn.chatgpt.com/docs/developer-commands?surface=cli)

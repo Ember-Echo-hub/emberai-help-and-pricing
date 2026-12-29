@@ -62,6 +62,7 @@ function chapter(id,{t,h,p,copy,table,source,asset,a,external,cite,link,esc}){
     p(t('每格按追问请求计数。断流组有 6 个会话，每个会话包括首次追问和 5 次重试，共 36 次请求。新建会话时，项目规则还在，前一会话的用户标记和回复都没有出现。','Cells count follow-up requests. Each of six interrupted sessions sent one initial follow-up and five retries, giving 36 requests. Fresh sessions retained the project rule but neither the user marker nor the reply from the previous session.'))+
     p(t('如果重连后回答漏了要求，先确认仍在原会话。请它复述一条先前明确写过的验收条件，再对照文件变更。若换到新对话，带上目标、已做改动和验收条件。','If the next answer misses a requirement, check which conversation is open. Ask for one specific acceptance criterion from earlier and compare it with the file diff. In a fresh chat, supply the goal, changes and acceptance criteria.'))+
     p(t('重连过程中改了 AGENTS.md？本机测试中，等追问发出后才改文件，两版 Windows CLI 的 60 次自动重试都没带上新标记。等任务结束，先核对执行进度。','Changed AGENTS.md while Codex was reconnecting? Across two Windows CLI builds, none of the 60 automatic retries in the local late-edit test carried the new marker. Check progress after the turn finishes.')+' '+a(link('quality')+'#rule-reload',t('比较自动重试、恢复和新开会话','Compare a retry, a resume and a fresh session')))+
+    p(a(link('quality')+'#compaction',t('旧对话漏了上一步？区分重连和上下文压缩','Lost an earlier detail? Compare a retry with context compaction')))+
     p(a(link('quality')+'#compare',t('对照追问与一次写全的题目','Compare an update with a fully restated task'))+' · '+a('#retry-test',t('重试时请求的模型变了吗？','Did the requested model change?'))):
     p(t('两份根文件都在开头和末尾之间放了 12,000 个字符。填入英文字母 A，整个文件是 12,026 字节。改填汉字“中”，文件变成 36,026 字节。默认上限按 UTF-8 字节计算，根文件末尾和子目录的规则都可能排在上限之后。','Both root files held 12,000 characters between two markers. Repeating ASCII A produced a 12,026-byte file. Repeating U+4E2D, a three-byte character in UTF-8, produced 36,026 bytes. A byte limit can exclude both the end of the root file and a later project rule.'))+
     p(t('在出问题的工作目录里运行下方命令，只在本机查看输出。依次搜索根文件开头、末尾和子目录的三条独特规则。若只看到开头，先精简重复说明再复测。三条都在时，检查规则冲突，再做新旧对话对照。','Run the command below in the affected folder and keep the output private. Look for distinct rules at the start and end of the root file and in the child file. If only the start appears, shorten duplicated instructions and repeat. If all three appear, check conflicts and compare chats.'))+
@@ -175,4 +176,40 @@ function ruleChapter({t,h,p,copy,table,source,asset,a,external,cite,esc}){
     copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('每个 CLI 版本分别运行','Run once per build'))+'</details>'+cite());
 }
 
-module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,inspectProxy};
+function compactionChapter({t,h,p,table,copy,asset,external,a,link,esc,cite}){
+  const file='codex-compaction.json',lab=require('./codex-compaction.json');
+  const trials=lab.versions.flatMap(v=>v.trials);
+  const pairs=trials.filter(r=>r.cut);
+  const flags=['rule','task','reply','original','summary','ask','prompt'];
+  const same=pairs.filter(r=>flags.every(k=>r.follow[0][k]===r.follow[1][k])).length;
+  const group=(mode,label)=>{
+    const first=trials.filter(r=>r.mode===mode).map(r=>r.follow[0]);
+    return [label,rate(first,'task'),rate(first,'original'),rate(first,'reply')];
+  };
+  const builds=lab.versions.map(r=>r.version).join(t(' 和 ',' and '));
+  const data='<a href="'+esc(asset(file))+'" download="'+file+'">'+t('下载逐次记录（JSON）','Download the observations (JSON)')+'</a>';
+  const code=external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/'+lab.source,t('复现脚本','Reproduction script'));
+  const config=external('https://learn.chatgpt.com/docs/config-file/config-reference',t('压缩阈值说明','Compaction settings'));
+  const docs=external('https://learn.chatgpt.com/docs/developer-commands?surface=cli',t('CLI 的 /compact 命令','The /compact command'));
+  return h('compaction',t('Codex 重连后忘了上一步，和上下文压缩有关吗？','Can Codex lose track after a retry or context compaction?'),
+    '<p class="studyFinding">'+esc(t(
+      '单看重连次数，无法判断上下文有没有压缩。两版 Windows CLI 的本机模拟中，'+same+' 次自动重试前后，所查标记都没变。触发压缩时，上一轮助手回复中的细节能否在追问里找到，取决于测试摘要有没有保留它。',
+      'A retry count alone cannot tell you whether chat history was compacted. In a local replay on two Windows CLI builds, the markers matched across all '+same+' automatic retries. After compaction, a detail from the previous reply appeared in the follow-up only when the fixed test summary included it.'))+'</p>'+
+    p(t('比如你要求“导出表格”，助手随后提出“保留编号前面的零”。如果第二点也必须做到，把它写进验收条件。先核对已生成的文件，再决定是否重跑。','Suppose you asked for a spreadsheet and the assistant proposed preserving leading zeros in IDs. If that matters, state it explicitly and check the exported file before asking for another run.'))+
+    copy(t('先只读核对，不改文件。原目标是导出表格，编号前面的零必须保留。请对照现有输出列出已满足、未满足和无法验证的条件，给出各自的依据。','Check the existing spreadsheet without editing it. The export must preserve leading zeros in IDs. List what passes, what fails and what remains unverified, with evidence for each.'),t('把关键条件写回追问的示例','Example follow-up with the missing requirement'))+
+    p(t('每组看第一次追问发出的内容。首轮要求和助手细节各用一个不同的标记。','Each row counts the first follow-up per session. We used separate markers for the user’s request and a detail from the assistant’s reply.'))+
+    table(t(['模拟条件','用户标记','原助手消息含细节','任意位置含细节'],['Test condition','User marker','Marked assistant message','Reply marker anywhere']),[
+      group('plain',t('未压缩','No compaction')),
+      group('omit',t('摘要省略细节','Summary omits detail')),
+      group('keep',t('摘要保留细节','Summary includes detail'))
+    ])+
+    p(t('摘要由实验者指定。表格只检查发出的请求，不能用来估计真实摘要遗漏细节的概率，也不能据此判断模型降智。','The summaries were scripted. These counts describe outgoing requests. They cannot measure how often a real summary drops details or whether a model has regressed.'))+
+    p(a('#compare',t('对照新旧会话','Compare new and existing chats'))+' · '+a(link('reconnect')+'#retry-context',t('查看连续断流五次的对照','See the five-interruption test'))+' · '+data)+
+    '<details><summary>'+t('复核 '+trials.length+' 组本机实验','Review the '+trials.length+' local trials')+'</summary>'+
+    p(lab.checkedOn+' · '+builds+' · '+t('每版按压缩条件和是否断流分成六组，每组做三次。每次用 codex exec resume 恢复首轮会话。模拟服务报告的首轮输入用量固定为 70,000，未发送长对话。实验阈值为 110,000 或 50,000。每组一半在追问的 response.created 之后、正文之前断开一次。','Each build ran six combinations of summary and interruption conditions three times each. We resumed each session with codex exec resume. The mock reported 70,000 input tokens without sending a long chat. The test thresholds were 110,000 and 50,000. In half the trials per row, the follow-up stream ended once after response.created and before any text.'))+
+    p(t('本机 HTTP 与 SSE，客户端提示使用备用模型元数据。未连接云端模型，未测试桌面端。无需修改自己的压缩阈值。复现时在项目根目录使用 Node.js 24、Git 和可信的 CLI，替换示例程序路径。','This local HTTP and SSE test used fallback model metadata. It did not test a cloud model or desktop app. Leave your personal thresholds unchanged. From the repository root use Node.js 24, Git and a trusted CLI. Substitute your own executable path.'))+
+    copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('每个版本分别运行','Run once per build'))+
+    p(code+' · '+config+' · '+docs)+'</details>'+cite());
+}
+
+module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,inspectProxy};

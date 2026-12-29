@@ -34,6 +34,7 @@ jobs:
       - name: 根据 Pages 实际地址生成中英文静态站
         env:
           PAGES_BASE_URL: ${{ steps.site.outputs.base_url }}
+          EMBER_INDEXNOW_PROOF: ${{ secrets.EMBER_INDEXNOW_PROOF }}
         run: npm run build:seo
       - name: 仅上传静态网页
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

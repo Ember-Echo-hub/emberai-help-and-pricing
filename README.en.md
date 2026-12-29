@@ -17,7 +17,7 @@
 
 [Browser works but Codex keeps reconnecting?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#proxy-route) Compare a stopped provider with a stale proxy setting. Check for old entries without printing their values.
 
-[Where did the connection fail?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#browser-works) Compare sign-in, send errors and interrupted replies in [18 public Codex reports](./CODEX-NETWORK-CASES.md). [Compare new and existing chats by turn](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#compare).
+[Where did the connection fail?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#browser-works) Compare sign-in, send errors and interrupted replies in [18 public Codex reports](./CODEX-NETWORK-CASES.md). [Compare new and existing chats by turn](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#compare). [Retry or context compaction?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#compaction)
 
 [Does a retry reload AGENTS.md?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#rule-reload) After a mid-turn edit, 0/60 local retries carried the new marker. [Read the experiment log](./CODEX-RECONNECTING.md)
 
