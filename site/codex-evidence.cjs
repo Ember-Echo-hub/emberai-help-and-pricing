@@ -3,6 +3,8 @@
 // Each quoted result, HTML table and download describes the same local observations.
 const context=require('./codex-context.json');
 const rules=require('./codex-instructions.json');
+// The versioned site terms cover these downloads. The repository's MPL only covers listed modules.
+const studyTerms='https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/91a0171a4b6a216c7095a3c2a001c27617bb37aa/NOTICE.md';
 const studies={
   reconnect:{lab:context,file:'codex-context.json',anchor:'retry-context'},
   quality:{lab:rules,file:'codex-instructions.json',anchor:'instruction-size'}
@@ -47,7 +49,7 @@ function evidence(id,t){
 function dataset(info,page,base,creator){
   const url=page+'#'+info.anchor;
   return {'@type':'Dataset','@id':url,url,name:info.title,description:info.finding,
-    creator,datePublished:info.lab.checkedOn,
+    creator,datePublished:info.lab.checkedOn,license:studyTerms,isAccessibleForFree:true,
     distribution:{'@type':'DataDownload',contentUrl:base+'assets/'+info.file,encodingFormat:'application/json'}};
 }
 function chapter(id,{t,h,p,copy,table,source,asset,a,external,cite,link,esc}){
@@ -71,7 +73,8 @@ function chapter(id,{t,h,p,copy,table,source,asset,a,external,cite,link,esc}){
       'Each pair of turns used a temporary project and CODEX_HOME. The first answer was a fixed OK. We started fresh, ran codex exec resume normally, or resumed with interruptions. The local server ended the first five SSE streams after response.created but before text, then returned OK on the sixth request. Marker checks cannot verify the entire history, desktop WebSockets, server routing or model compliance.'):
     t('在临时 Git 仓库的 app 子目录运行 codex debug prompt-input。根文件使用 UTF-8、无 BOM、换行符 LF。app/AGENTS.md 只有 11 字节。第三组只给这条命令添加 -c project_doc_max_bytes=65536。没有修改用户配置。','We ran codex debug prompt-input in the app subdirectory of a temporary Git repository. The root file used UTF-8 without a BOM and LF line endings. The child app/AGENTS.md was 11 bytes. Only the third command used -c project_doc_max_bytes=65536. No user settings were changed.');
   return h(anchor,title,'<p class="studyFinding">'+esc(finding)+'</p>'+table(cols,rows)+detail+
-    p(data+' · '+code+' · '+(retry?source('commands',t('OpenAI 会话命令','OpenAI CLI commands')):source('agents',t('OpenAI 指令读取说明','OpenAI instruction discovery'))))+
+    p(data+' · '+code+' · '+(retry?source('commands',t('OpenAI 会话命令','OpenAI CLI commands')):source('agents',t('OpenAI 指令读取说明','OpenAI instruction discovery')))+
+      ' · '+external(studyTerms,t('数据使用说明','Data use terms')))+
     '<details><summary>'+t('实验条件与复现命令','Test conditions and reproduction')+'</summary>'+
     p(lab.checkedOn+' · Windows · Codex CLI '+versions+t('，每版每组 '+lab.roundsPerBuild+' 轮。',', '+lab.roundsPerBuild+' rounds per condition per build.'))+
     p(method)+p(t('在项目源码根目录运行。需 Node.js 24、Git 和可信的本机 Codex CLI。请替换示例路径。脚本一次运行两项实验。','From the repository root, use Node.js 24, Git and a trusted local Codex CLI. Replace the sample path. The script runs both experiments.'))+

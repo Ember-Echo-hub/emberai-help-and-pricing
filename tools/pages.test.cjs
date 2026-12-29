@@ -767,6 +767,8 @@ test('会话重连和指令截断的统计可从匿名逐次记录重算，网�
     assert.equal(study.url,base+page+'#'+anchor);
     assert.equal(study['@id'],study.url);
     assert.equal(study.datePublished,lab.checkedOn);
+    assert.equal(study.license,'https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/91a0171a4b6a216c7095a3c2a001c27617bb37aa/NOTICE.md');
+    assert.equal(study.isAccessibleForFree,true);
     assert.deepEqual(study.creator,schema.author);
     assert.equal(study.distribution.contentUrl,base+'assets/'+name);
     assert.equal(study.distribution.encodingFormat,'application/json');
@@ -776,6 +778,8 @@ test('会话重连和指令截断的统计可从匿名逐次记录重算，网�
       assert.ok(doc.includes('<p class="studyLink"><a href="#'+anchor+'">'));
       assert.ok(part.includes('<h2>'+study.name+'</h2>'));
       assert.ok(part.includes('<p class="studyFinding">'+study.description+'</p>'));
+      const terms=part.split('<a href="'+study.license+'"')[1]?.split('</a>')[0];
+      assert.ok(terms?.includes(lang==='zh'?'数据使用说明':'Data use terms'));
       for(const s of [...expected,'assets/'+name,lab.source,lab.checkedOn,...lab.versions.map(v=>v.version),'class="citeSection"'])assert.ok(part.includes(s),s);
       if(id==='quality'){
         const control=doc.split('id="restated">')[1].split('</details>')[0];
