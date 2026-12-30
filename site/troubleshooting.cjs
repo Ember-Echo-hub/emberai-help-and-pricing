@@ -1,5 +1,5 @@
 'use strict';
-const {prompt:qualityPrompt,grade}=require('./codex-check.js');
+const {prompt:qualityPrompt,restatedPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
@@ -23,12 +23,12 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
   const cite=()=>'<div class="citeGuide" hidden><button type="button" class="citeSection">'+t('复制本节引用','Copy section citation')+'</button><span role="status"></span></div>';
   const study=id=>studyChapter(id,{t,h,p,copy,table,source,asset,a,external,cite,link,esc});
   function restated(){
-    const task=qualityPrompt(t(false,true),false).replace('A OK 9','A HOLD 9').replace('B OK 4','B OK 12');
+    const task=restatedPrompt(t(false,true));
     return '<details id="restated"><summary>'+t('对照题：追问没改对，把更新后的条件一次写全再测','Control task: repeat all updated rules in one turn')+'</summary>'+
-      p(t('保留追问结果，在另一个新对话只发下面这道题。两种问法都应选出 B、D、E，合计 27。先记下旧分数，再回到自测区选“追问复测”给这次答案打分。','Keep the follow-up result. Send only this full task in a separate fresh chat. Both versions should select B, D, E and total 27. Note the previous score, then use the Follow-up tab to score this answer.'))+
+      p(t('先保存追问结果，在另一个新对话只发下面这道完整题。两种问法都应选出 B、D、E，合计 27。回到自测区选“一次写全”，对照题和追问会分行记录。','Save the follow-up result. In a separate fresh chat, send only this full task. Both versions should select B, D, E and total 27. Use the Control tab to record this score separately from the follow-up.'))+
       copy(task,t('一次写全的对照题','Restated task'))+
       p(t('若多次只有追问沿用 24，优先检查更新是否遗漏。若两种问法都错，逐项核对筛选、计算和输出格式。单轮低分不足以判断模型变了。','If only the follow-up repeatedly returns 24, check whether it missed the update. If both versions fail, compare filtering, arithmetic and formatting separately. A single low score cannot identify a model change.'))+
-      p(a('#test',t('返回自测区，按追问标准评分','Return to the test and select Follow-up')))+'</details>';
+      p(a('#test',t('回到自测区，按“一次写全”评分','Score this reply as a Control')))+'</details>';
   }
   function scoreExamples(){
     // Explicit fixtures, not model responses. Use the same grading code as the interactive test.
@@ -36,12 +36,15 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     const update={...first,ids:['B','D','E'],total:27};
     const rows=[
       [first,t('仍沿用首轮的编号与总和','Retained both first-turn values')],
+      [{...first,ids:['B','A','D','E'],total:36},t('只改了 B 时会得到 36，检查是否把 A 的 9 也算进去了','Changing only B gives 36. Check whether A still contributed 9.')],
+      [{...first,ids:['D','E'],total:15},t('只改了 A 时会得到 15，检查 B 是否仍按 4 被排除','Changing only A gives 15. Check whether B was excluded at its old value of 4.')],
+      [{...first,ids:['B','D'],total:21},t('少了 E 的 6，检查是否把“至少为 6”当成了“大于 6”','E is missing. Check whether the filter required more than 6, excluding 6 itself.')],
       [{...update,total:24},t('编号已更新，总和仍用旧值','Updated the IDs but kept the old sum')],
       [update,t('两处改动都已处理','Applied both changes')]
     ];
     return h('scoring',t('追问得了 4/6，能说明 Codex 降智吗？','Does a 4/6 follow-up mean Codex got worse?'),
-      p(t('不能。把首轮满分答案原样交给追问，评分器会给 4/6。原因是追问把 B 改成 12，并把 A 改成 HOLD，入选编号和总和都变了。这两个失分项可以来自同一次遗漏。','A 4/6 score can reflect one missed update. Reusing the correct first reply in the second turn loses two points. B now has 12 and A is on HOLD, so both the IDs and the total change.'))+
-      p(t('下面是本站评分器核对的构造样例，不是模型跑分。三组都保留了正确的单行格式、ZXY、&gt;= 和 null。','These are constructed replies scored by this page, not model benchmarks. All three keep the required one-line format, ZXY, &gt;= and null.'))+
+      '<p class="studyFinding">'+t('一次追问得 4/6，不能据此判定 Codex 降智。本页的四组构造样例都得 4/6，分别对应沿用首轮答案、只更新 A、只更新 B 和漏掉等于 6 的记录。区分它们要看入选编号和总和。','A 4/6 follow-up alone cannot establish a drop in Codex performance. Four constructed examples score 4/6 here. One repeats the first answer, two apply just one change each, and one excludes the record at the cutoff. Compare the IDs and the sum to tell them apart.')+'</p>'+
+      p(t('追问把 B 改成 12，并把 A 改成 HOLD。漏改一处就可能同时丢掉排序和求和两分。下表用本站评分器核对六组样例，均保留正确的单行格式、ZXY、&gt;= 和 null。','The follow-up sets B to 12 and A to HOLD. A single missed change can lose both the ordering and sum points. All six examples below use this page’s scorer and keep the correct one-line format, ZXY, &gt;= and null.'))+
       table(t(['追问中的编号和总和','得分','如何解读'],['Follow-up IDs and sum','Score','Interpretation']),
         rows.map(([sample,label])=>[sample.ids.join(', ')+' · '+sample.total,grade(JSON.stringify(sample),true).score+'/6',label]))+
       p(t('先核对粘贴的是哪轮回答。若追问连续漏改，展开下方对照题，把变更后的全部条件写成一条新消息再试。能算对，优先排查跨轮更新。仍然算错，再单独核对筛选条件和计算。','Check which reply you pasted. If the follow-up repeatedly fails, try the restated task below. A correct result points to a possible missed update across turns. Otherwise, check the filter and arithmetic separately.'))+
@@ -246,7 +249,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       h('compare',t('新对话正常，旧对话却越改越偏？','New chat works, old chat loses track?'),
         p(t('先看两次回答是否都完整。如果一次只收到半段 JSON 就断了，先核对进度，等连接恢复后再测。','Check that both replies finished. If a connection dropped halfway through the JSON, check progress and retry the test once the connection recovers.')+' '+
           a(link('reconnect')+'#browser-works',t('按最后一行报错排查','Check the final connection error')))+
-        p(a('#test',t('在自测区保存对照记录','Save runs in the response check'))+' · '+t('每次选好“新对话”或“已有对话”。最近 6 条记录按首轮、追问分行，每格显示该组最后保存的一次。横向比较同一行，“—”表示还缺记录。','Choose New chat or Existing chat for each run. The table uses the latest saved score per group from your last six runs. Compare across the same row. A dash means a missing run.'))+
+        p(a('#test',t('在自测区保存对照记录','Save runs in the response check'))+' · '+t('每次选好“新对话”或“已有对话”。最近 6 条记录按首轮、追问和一次写全分行，每格显示该组最后保存的一次。“—”表示还缺记录。旧版中按追问保存的对照成绩仍留在原行，比较前请按新标签复测。','Choose New chat or Existing chat for each run. The last six runs show the latest score in each group, with a separate row for controls. A dash means a missing run. Control scores saved under Follow-up in earlier versions remain there. Retest using the new tab before comparing.'))+
         p(t('先记下客户端版本、工作区、模型和推理强度。在两个新对话里分别完成首轮和追问。再用相同题目测一次出现问题的旧对话。一次只改一个条件，首轮只和首轮比。','Record the app version, workspace, selected model and reasoning effort. Run both turns in two fresh chats. Repeat in the affected chat. Change one variable at a time and compare like turns.'))+
         table([t('复测现象','Observation'),t('下一步','Next check')],[
           [t('新对话两次正常，旧对话漏要求','Only the older chat misses constraints'),t('另起对话，只带入目标、已完成的改动和验收条件。对涉及文件的任务，核对实际文件差异。','Start fresh with the goal, completed changes and acceptance criteria. Inspect the actual file diff.')],

@@ -1249,3 +1249,63 @@ test('网站和离线版的执行次数与逐次日志一致，重连与质量�
     }
   }
 });
+
+test('一次写全与追问的输入不同但答案一致，在线、预览和离线评分采用同一套题',()=>{
+  const {prompt,restatedPrompt,grade}=require('../site/codex-check.js');
+  for(const lang of ['zh','en']){
+    const en=lang==='en',task=restatedPrompt(en);
+    assert.equal(task,prompt(en,false).replace('A OK 9','A HOLD 9').replace('B OK 4','B OK 12'));
+    assert.ok(task.includes('A HOLD 9')&&task.includes('B OK 12'));
+    assert.notEqual(task,prompt(en,true));
+    for(const set of [files,local]){
+      const doc=markup(set[slug(lang,'quality')+'index.html']);
+      const panel=doc.split('id="restated">')[1].split('</details>')[0];
+      const content=panel.split('<pre><code>')[1].split('</code>')[0].replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#39;',"'");
+      assert.equal(content,task);
+      assert.ok(panel.includes(en?'Control tab':'选“一次写全”'));
+    }
+    const records=[...task.matchAll(/\b([A-E]) (OK|HOLD) (\d+)/g)];
+    assert.equal(records.length,5);
+    const chosen=records.filter(m=>m[2]==='OK'&&+m[3]>=6).sort((x,y)=>y[3]-x[3]||x[1].localeCompare(y[1]));
+    const answer={ids:chosen.map(r=>r[1]),total:chosen.reduce((s,r)=>s+Number(r[3]),0),logic:'ZXY',code:'>=',guard:null};
+    assert.deepEqual(grade(JSON.stringify(answer),true).expected,answer);
+    assert.equal(grade(JSON.stringify(answer),true).score,6);
+  }
+});
+
+test('一次写全单列保存，不把旧追问得分、零分和缺失值混在一起',()=>{
+  const {latestScores}=require('../site/codex-check.js');
+  const prior=[[1,1,0,4],[0,0,0,6]];
+  assert.deepEqual(latestScores(prior),[[6,null],[4,null]]);
+  assert.deepEqual(latestScores([[2,2,0,6],...prior]),[[6,null],[4,null],[6,null]]);
+  const mixed=[[4,2,1,0],[3,2,0,5],[2,2,0,6],...prior];
+  assert.deepEqual(latestScores(mixed),[[6,null],[4,null],[5,0]]);
+  const later=Array.from({length:6},(_,i)=>[10-i,0,0,6]);
+  assert.deepEqual(latestScores([...later,...mixed]),[[6,null],[null,null]]);
+  assert.equal(mixed[0][3],0);
+});
+
+test('同为 4/6 的四种情况只按完整编号和合计匹配，任意低分不推定为漏改',()=>{
+  const {missedUpdate,grade}=require('../site/codex-check.js');
+  const sample=(ids,total)=>JSON.stringify({ids,total,logic:'ZXY',code:'>=',guard:null});
+  const matrix=[
+    ['ADE',24,'both'],['BADE',36,'oldStatus'],['DE',15,'oldValue'],['BD',21,'cutoff'],
+    ['BDE',24,'sum'],['BDE',27,null]
+  ];
+  for(const [i,[order,sum,reason]] of matrix.entries()){
+    const raw=sample([...order],sum),gradeValue=grade(raw,true).score;
+    assert.equal(gradeValue,i<4?4:i+1);
+    assert.equal(missedUpdate(raw),reason);
+    for(const lang of ['zh','en'])for(const set of [files,local]){
+      const chapter=markup(set[slug(lang,'quality')+'index.html']).split('id="scoring">')[1].split('</section>')[0];
+      assert.ok(chapter.includes('<p class="studyFinding">')&&chapter.includes(lang==='zh'?'四组构造样例':'Four constructed examples'));
+      const rows=chapter.split('<tr>').filter(r=>r.includes('>'+[...order].join(', ')+' · '+sum+'</td>'));
+      assert.equal(rows.length,1);assert.ok(rows[0].includes('>'+gradeValue+'/6</td>'));
+    }
+  }
+  for(const ids of [['A','B','D','E'],['B','A','D','E',''],['BAD','E'],['E','D'],['BD'],[['B'],'D'],['B','E'],[],null,'BD']){
+    for(const s of [15,21,36])assert.equal(missedUpdate(sample(ids,s)),null);
+  }
+  for(const raw of [sample(['B','D'],'21'),sample(['B','D'],15),sample(['D','E'],36),sample(['B','D'],21).replace('{','{\n'),sample(['B','D'],21).replace('{','{"total":21,')])
+    assert.equal(missedUpdate(raw),null);
+});

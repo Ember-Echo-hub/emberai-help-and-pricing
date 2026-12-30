@@ -5,6 +5,9 @@
   const lab=$('#qualityLab'),route=$('#reconnectRoute');
   if(lab){
     CodexCheck.mount(lab,en);
+    $('#restated a[href="#test"]')?.addEventListener('click',e=>{
+      if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)lab.querySelector('[data-q="control"]')?.click();
+    });
     const openControl=()=>{if(location.hash==='#restated')$('#restated').open=true};
     openControl();
     addEventListener('hashchange',openControl);
