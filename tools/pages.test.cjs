@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json','assets/codex-startup.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -1142,5 +1142,50 @@ test('首轮用户、原助手消息和摘要里的细节各计一次，中英�
         assert.ok(body.includes(token),token);
       assert.doesNotMatch(body,/utm_|ProdClub|localStorage|<script/i);
     }
+  }
+});
+
+test('MCP 启动对照逐次核对握手、首次请求、断流重试和最终结果',()=>{
+  const raw=read('site/codex-startup.json'),lab=JSON.parse(raw);
+  assert.doesNotMatch(raw,/https?:\/\/|[A-Z]:\\\\|thread_id|authorization|<script|\.codex|@/i);
+  assert.equal(lab.roundsPerBuild,3);
+  assert.equal(new Set(lab.versions.map(v=>v.version)).size,2);
+  assert.match(read(lab.source),/server\.listen\(0,'127\.0\.0\.1'\)/);
+  let posts=0,retries=0;
+  for(const {trials} of lab.versions){
+    assert.equal(trials.length,24);
+    for(let round=1;round<=3;round++)for(const mode of ['none','ready','optional','required'])for(const cut of [false,true]){
+      const row=trials.find(r=>r.round===round&&r.mode===mode&&r.cut===cut);
+      const fail=mode==='required',again=!fail&&cut;
+      assert.deepEqual(row,{round,mode,cut,started:mode!=='none',listed:mode==='ready',posts:fail?0:again?2:1,
+        retries:again?['1/5']:[],fallback:!fail,requiredFailure:fail,completed:!fail,ok:!fail,exit:fail?1:0});
+      posts+=row.posts;retries+=row.retries.length;
+    }
+  }
+  assert.equal(posts,54);assert.equal(retries,18);
+});
+
+test('本机任务页面区分创建待确认、Work 报错和 CLI 实验，保留中英文及离线证据链接',()=>{
+  const raw=read('site/codex-startup.json'),lab=JSON.parse(raw);
+  const replies=['12/12','6/12','12/12'];
+  for(const lang of ['zh','en'])for(const set of [files,local]){
+    const route=slug(lang,'computer'),view=markup(set[route+'index.html']);
+    for(const anchor of ['creation-pending','work-model','startup-test']){
+      assert.equal(view.split('id="'+anchor+'"').length,2);
+      assert.ok(view.includes('href="#'+anchor+'"'));
+    }
+    for(const piece of ['Task creation is not yet confirmed','conversation_execution_target requires a Work model',
+      '49497#issuecomment-5944863127','/issues/50014','/issues/68288','68288#issuecomment-7745873745'])
+      assert.ok(view.includes(piece),piece);
+    const body=view.split('id="startup-test">')[1].split('</section>')[0];
+    const shown=[...body.matchAll(/<tr>(.*?)<\/tr>/g)].slice(1).map(m=>[...m[1].matchAll(/<td [^>]*>([^<]+)<\/td>/g)].slice(1).map(n=>n[1]));
+    assert.deepEqual(shown,[replies,replies,replies,['0/12','0/12','0/12']]);
+    assert.equal(set['assets/codex-startup.json'],raw);
+    for(const token of [lab.source,lab.checkedOn,...lab.versions.map(v=>v.version),'class="studyFinding"',
+      'class="citeSection"','codex mcp list','assets/codex-startup.json','download="codex-startup.json"',
+      ...(lang==='zh'?['48 次运行','18 次重试','54 次完整','未复现桌面端']:['48 runs','18 actual retries','54 complete','did not reproduce'])])
+      assert.ok(body.includes(token),token);
+    assert.doesNotMatch(body,/utm_|ProdClub|localStorage|<script/i);
+    if(set===files)assert.ok(set['sitemap.xml'].includes('<loc>'+base+route+'</loc><lastmod>'+lab.checkedOn+'</lastmod>'));
   }
 });

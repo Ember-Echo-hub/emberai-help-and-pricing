@@ -3,7 +3,7 @@ const {prompt:qualityPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
-const {chapter:studyChapter,routeChapter,ruleChapter,compactionChapter}=require('./codex-evidence.cjs');
+const {chapter:studyChapter,routeChapter,ruleChapter,compactionChapter,startupChapter}=require('./codex-evidence.cjs');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -199,6 +199,35 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     const x=items.get(id).example;
     return h('case',t('本机案例','Local case notes'),note('<b>'+esc(x.state)+'</b>'+esc(x.text),'check'));
   };
+  function creationChecks(){
+    const discussion='https://github.com/openai/codex/issues/';
+    const work=external(discussion+'50014',t('云端任务报告 #50014','Cloud task report #50014'));
+    const chat=external(discussion+'68288',t('普通聊天报告 #68288','Regular chat report #68288'));
+    const follow=external(discussion+'68288#issuecomment-7745873745',t('后续排查记录','Follow-up diagnostics'));
+    const pending=external(discussion+'49497#issuecomment-5944863127',t('任务创建提示原帖 #49497','Task creation message in #49497'));
+    return h('creation-pending',t('还没确认任务创建成功，能再发一次吗？','Should I resend if chat creation is not yet confirmed?'),
+      '<p class="studyFinding">'+esc(t(
+        '看到 “Task creation is not yet confirmed” 时，先保留草稿，等客户端核对结果。按项目和时间查看任务列表，能找到就打开原任务。仍在确认时先别重复提交，尤其是涉及写文件或发布的任务。',
+        'If Codex says “Task creation is not yet confirmed”, keep your draft while it checks the outcome. Look for the original task by project and time. Open it if present. Avoid a second submission while the first is pending, especially for file edits or deployments.'
+      ))+'</p>'+
+      p(t('先核对提示原文。','Check the wording. ')+pending+t(
+        '里显示的是任务创建待确认。它和发送键从未启用、发出后等待网络是三种不同现象。若最后明确失败，先核对已有产物和执行记录，再决定是否重试。',
+        ' shows a pending task. A disabled Send button and a connection error after sending are separate cases. If the task later fails, check the run history and any files it touched before trying again.'
+      ))+p(a(link('reconnect')+'#waiting-for-network',t('发送后出现等待网络','Waiting for network after sending')))+cite())+
+      h('work-model',t('为什么普通聊天也会报 requires a Work model？','Why can a regular chat say “requires a Work model”?'),
+      '<p class="literal"><code class="sendError">conversation_execution_target requires a Work model</code></p>'+
+      '<p class="studyFinding">'+esc(t('两份报告都出现了 “requires a Work model”。一份发生在云端任务，另一份出现在普通聊天。先对照运行位置和同一时间的其他报错，单凭这句话无法判断模型降级。','Two users saw “requires a Work model”, one in a cloud task and one in ordinary chat. Check the run location and any accompanying errors. This line alone cannot establish a model downgrade.'))+'</p>'+
+      table(t(['公开报告','当时的现象','可以核对什么'],['User report','What happened','What to compare']),t([
+        ['#50014','桌面云端任务报错，本机可用，网页版能回复。','用无副作用的短问题对比同账号的网页版和桌面端，记录任务运行位置。'],
+        ['#68288','普通文字聊天也报错。后续另有必需 MCP 服务初始化及授权刷新错误。','如果同一时间出现初始化失败，记下服务名和脱敏提示。先查该服务，保留原有配置。']
+      ],[
+        ['#50014','A cloud task in the desktop app failed. Local execution worked and web chat replied.','Compare web and desktop with a harmless short message on the same account. Note the selected run location.'],
+        ['#68288','Ordinary text chat failed too. The reporter later saw a required MCP server fail during authorization refresh.','If you see a startup error at the same time, keep the server name and redacted error. Check that service without deleting its configuration.']
+      ]))+
+      p(work+' · '+chat+' · '+follow)+
+      p(a('#startup-test',t('本机实验怎样区分启动失败和重连？','How did the local test distinguish startup failure from a retry?'))+' · '+a(link('mcp'),t('核对 MCP 启动与授权','Check MCP startup and authorization')))+cite());
+  }
+
   const report=(zh,en)=>h('support',t('仍然失败时怎么反馈？','What to send to support'),
     p(t('复制模板，在官方支持窗口补齐实际情况。去掉账号、密钥、文件路径和私人对话。','Fill in the details in the official support window. Omit account identifiers, secrets, private paths and conversation content.'))+
     copy(t(zh,en),t('问题反馈模板','Support message'))+p(contact()));
@@ -286,6 +315,9 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         ['#case-1',t('能打字，但发送键一直是灰色的','I can type, but Send stays disabled'),t('对照本机任务','Test a local task')],
         [link('reconnect')+'#waiting-for-network',t('发送后出现 error sending request','I get “error sending request” after sending'),t('核对任务与网络','Check progress and network')],
         [link('reconnect'),t('已发出，随后从 1/5 数到 5/5','It sends, then retries from 1/5 to 5/5'),t('排查重试','Check retries')],
+        ['#creation-pending',t('任务还在确认是否创建成功','Task creation is not yet confirmed'),t('核对原任务','Check the original task')],
+        ['#work-model',t('提示 requires a Work model','It says “requires a Work model”'),t('对照运行位置','Compare run locations')],
+        ['#startup-test',t('必需 MCP 服务启动失败','Required MCP service failed to start'),t('区分启动和重连','Compare startup and retries')],
         [link('workCli'),t('运行工具时才提示 CODEX_CLI_PATH','A tool reports CODEX_CLI_PATH'),t('检查程序路径','Check the launch path')]
       ])+
       plan('local-reconnect',0,t('同一账号做三次对照','Compare three cases with one account'),open('local-reconnect'))+
@@ -302,6 +334,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           ['An old task works, a new task stalls','Keep the old task. Try a new one in the same local folder and record the time.'],
           ['Send works, but files are unavailable','Check the selected project and permissions separately.']
         ]))+p(status()+' · '+a(tool('read-only'),t('文件只读或不能修改','File access checks'))))+
+      creationChecks()+startupChapter({t,h,p,table,copy,asset,external,esc,cite})+
       h('evidence',t('相同提示，不同环境','Reports from other Windows users'),
         p(t('以下是两位 Windows 用户的公开反馈。用它们对照现象，不能单凭版本号判断原因。','Two Windows users reported these symptoms. Their version numbers alone do not establish the cause.'))+
         table(t(['反馈日期与版本','用户观察到的现象'],['Date and app version','What the user observed']),t([

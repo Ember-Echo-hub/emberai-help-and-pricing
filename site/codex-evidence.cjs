@@ -212,4 +212,46 @@ function compactionChapter({t,h,p,table,copy,asset,external,a,link,esc,cite}){
     p(code+' · '+config+' · '+docs)+'</details>'+cite());
 }
 
-module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,inspectProxy};
+function startupChapter({t,h,p,table,copy,asset,external,esc,cite}){
+  const file='codex-startup.json',lab=require('./codex-startup.json');
+  const trials=lab.versions.flatMap(v=>v.trials);
+  const group=mode=>trials.filter(r=>r.mode===mode);
+  const reached=rows=>rows.filter(r=>r.posts>0).length;
+  const recovered=trials.filter(r=>r.retries.length&&r.completed&&r.ok).length;
+  const posts=trials.reduce((n,r)=>n+r.posts,0);
+  const must=group('required'),opt=group('optional');
+  const builds=lab.versions.map(v=>v.version).join(t(' 和 ',' and '));
+  function row(mode,label){
+    const subset=group(mode);
+    const fraction=n=>n+'/'+subset.length;
+    return [label,fraction(reached(subset)),fraction(subset.filter(r=>r.retries.length).length),
+      fraction(subset.filter(r=>r.ok&&r.completed).length)];
+  }
+  const data='<a href="'+esc(asset(file))+'" download="'+file+'">'+t('逐次记录（JSON）','Run data (JSON)')+'</a>';
+  const script=external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/'+lab.source,t('复现脚本','Test script'));
+  const config=external('https://learn.chatgpt.com/docs/extend/mcp?surface=cli',t('官方 MCP 启动设置','MCP startup settings'));
+  return h('startup-test',t('MCP 启动失败和请求重连，怎么区分？','Did Codex send a request before MCP startup failed?'),
+    '<p class="studyFinding">'+esc(t(
+      '在两版 Windows CLI 的本机模拟中，同一 MCP 服务启动即退出，设为必需时有 '+reached(must)+'/'+must.length+' 次运行向模拟接口发出完整请求，设为可选时为 '+reached(opt)+'/'+opt.length+'。实验未连接真实模型，也未复现桌面端的 Work 报错。',
+      'In a local test on two Windows CLI builds, the same MCP process exited at startup. The local endpoint received a complete request in '+reached(must)+'/'+must.length+' runs with the server required and '+reached(opt)+'/'+opt.length+' with it optional. This test used no live model and did not reproduce the desktop Work error.'
+    ))+'</p>'+
+    p(t('如果提示 <code>required MCP servers failed to initialize</code>，先检查错误里指明的服务。在已经出现 <code>Reconnecting 1/5</code> 的对话里，另看最后一行连接错误和任务进度。不要为了测试而删除服务或取消项目的必需设置。',
+      'For <code>required MCP servers failed to initialize</code>, check the named service first. If you saw <code>Reconnecting 1/5</code>, also check the final connection error and progress on the task. Keep required tools and project settings in place.'))+
+    p(t('在 CLI 中可用 <code>codex mcp list</code> 核对服务名。列表只表示已配置。请勿公开粘贴完整输出。本实验未缓存工具目录，使用默认的连接检查。若你的配置允许用缓存目录满足启动条件，结果可能不同。',
+      'In the CLI, use <code>codex mcp list</code> to check configured names. A listing alone does not confirm a live connection. Keep the output private. We used the default connection check with no cached tool catalog. A setup that accepts a cached catalog at startup may behave differently.'))+
+    table(t(['本机条件','请求到达','出现重试','收到固定回复'],['Local setup','Request arrived','Retried','Received OK']),[
+      row('none',t('不配置测试服务','No test server')),
+      row('ready',t('必需，正常启动','Required, ready')),
+      row('optional',t('可选，启动即退出','Optional, exited')),
+      row('required',t('必需，启动即退出','Required, exited'))
+    ])+
+    p(t('表格按运行次数计。每组一半预设在首次请求后断流一次。接口未收到请求时，断流条件不触发。实际发生的 '+recovered+' 次重试都收到了本机固定回复 OK。',
+      'Each column counts runs. Half of each group was set to interrupt the first response once. No request meant no interruption. All '+recovered+' actual retries received the fixed local reply OK.'))+
+    p(data+' · '+script+' · '+config+' · '+external(studyTerms,t('使用说明','Terms of use')))+
+    '<details><summary>'+t('如何复现这 '+trials.length+' 次运行？','How to reproduce all '+trials.length+' runs')+'</summary>'+
+    p(lab.checkedOn+' · Windows · Codex CLI '+esc(builds)+t('。每次新建空项目和临时 CODEX_HOME，用只读模式运行。正常的测试服务返回空工具列表，失败的服务在握手前退出。共有 '+posts+' 次完整的本机 HTTP 请求，含重试。完成的运行均出现备用模型元数据提示，不能据此判断真实模型能力。',' · Each run used a fresh empty project, temporary CODEX_HOME and read-only mode. The ready server returned an empty tool list. The failing process exited before the handshake. There were '+posts+' complete local HTTP requests including retries. Completed runs reported fallback model metadata. No model capability was measured.'))+
+    p(t('在仓库根目录使用 Node.js 24、Git 和可信的本机 CLI。替换示例路径，每个版本运行一次。','From the repository root, use Node.js 24, Git and a trusted local CLI. Substitute the path and run once per build.'))+
+    copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('本机对照命令','Local test command'))+'</details>'+cite());
+}
+
+module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,startupChapter,inspectProxy};

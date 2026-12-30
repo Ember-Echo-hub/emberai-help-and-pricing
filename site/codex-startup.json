@@ -1,0 +1,740 @@
+{
+  "checkedOn": "2026-12-30",
+  "platform": "Windows",
+  "source": "tools/codex-startup-check.cjs",
+  "roundsPerBuild": 3,
+  "scope": "Isolated codex exec with an empty project and a new CLI home per run. Stdio fixture, local HTTP and Server-Sent Events. No real model or account. This does not reproduce a desktop error or establish the cause of a real incident.",
+  "fields": {
+    "mode": "none = no fixture. ready = required server returns an empty tools list. optional and required = same fixture exits before initialization with required set to false or true, respectively.",
+    "cut": "Local endpoint is configured to close the first reply stream before message text. The interruption can only occur if a request arrives.",
+    "started": "Fixture child process wrote a startup marker.",
+    "listed": "Fixture handled tools/list.",
+    "posts": "Number of fully received POST /v1/responses bodies at the local provider, including retries.",
+    "retries": "Reconnecting counters in CLI JSON error events.",
+    "fallback": "CLI mentioned fallback model metadata.",
+    "requiredFailure": "CLI reported required MCP server initialization failure.",
+    "completed": "CLI emitted turn.completed.",
+    "ok": "CLI emitted the fixed local reply OK.",
+    "exit": "CLI exit code."
+  },
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {
+          "round": 1,
+          "mode": "none",
+          "cut": false,
+          "started": false,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "none",
+          "cut": true,
+          "started": false,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "ready",
+          "cut": false,
+          "started": true,
+          "listed": true,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "ready",
+          "cut": true,
+          "started": true,
+          "listed": true,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "optional",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "optional",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "required",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "required",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "none",
+          "cut": false,
+          "started": false,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "none",
+          "cut": true,
+          "started": false,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "ready",
+          "cut": false,
+          "started": true,
+          "listed": true,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "ready",
+          "cut": true,
+          "started": true,
+          "listed": true,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "optional",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "optional",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "required",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "required",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "none",
+          "cut": false,
+          "started": false,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "none",
+          "cut": true,
+          "started": false,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "ready",
+          "cut": false,
+          "started": true,
+          "listed": true,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "ready",
+          "cut": true,
+          "started": true,
+          "listed": true,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "optional",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "optional",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "required",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "required",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {
+          "round": 1,
+          "mode": "none",
+          "cut": false,
+          "started": false,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "none",
+          "cut": true,
+          "started": false,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "ready",
+          "cut": false,
+          "started": true,
+          "listed": true,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "ready",
+          "cut": true,
+          "started": true,
+          "listed": true,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "optional",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "optional",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "required",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "required",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "none",
+          "cut": false,
+          "started": false,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "none",
+          "cut": true,
+          "started": false,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "ready",
+          "cut": false,
+          "started": true,
+          "listed": true,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "ready",
+          "cut": true,
+          "started": true,
+          "listed": true,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "optional",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "optional",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "required",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "required",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "none",
+          "cut": false,
+          "started": false,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "none",
+          "cut": true,
+          "started": false,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "ready",
+          "cut": false,
+          "started": true,
+          "listed": true,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "ready",
+          "cut": true,
+          "started": true,
+          "listed": true,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "optional",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 1,
+          "retries": [],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "optional",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 2,
+          "retries": [
+            "1/5"
+          ],
+          "fallback": true,
+          "requiredFailure": false,
+          "completed": true,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "required",
+          "cut": false,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "required",
+          "cut": true,
+          "started": true,
+          "listed": false,
+          "posts": 0,
+          "retries": [],
+          "fallback": false,
+          "requiredFailure": true,
+          "completed": false,
+          "ok": false,
+          "exit": 1
+        }
+      ]
+    }
+  ]
+}
