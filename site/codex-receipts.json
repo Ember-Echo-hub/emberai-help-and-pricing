@@ -1,0 +1,87 @@
+{
+  "checkedOn": "2026-12-30",
+  "source": "tools/codex-receipt-check.cjs",
+  "platform": "Windows",
+  "roundsPerBuild": 3,
+  "scope": "Two local Codex CLI builds and a scripted loopback Responses endpoint. Temporary projects and homes. An isolated stdio MCP tool returns numbered receipts and keeps its own invocation count. No real model, accounts, remote tools or user files. The endpoint chooses whether to request a tool. This cannot establish real-world frequencies, billing, server behavior, or exactly-once execution.",
+  "configuration": "Node.js 24, codex exec in read-only mode, HTTP POST with SSE, WebSockets off. No request_max_retries or stream_max_retries override. No live service. The mock uses a fixed model label. Fallback metadata is reported separately.",
+  "fields": {
+    "sent": "One-based POST numbers for which the fixture emitted a new function_call item. Every call gets a distinct call_id.",
+    "inputs": "One array per completely read POST in time order. Each number is a test receipt found in a function_call_output in that POST. Repeated copies of one number alone do not prove another invocation.",
+    "before": "Number of calls already recorded by the tool at the time each request was read, before the endpoint responds.",
+    "calls": "Final count from the tool process log, incremented only on tools/call. Handshakes and tools/list are not counted.",
+    "retries": "Visible Reconnecting counters in CLI JSON error events, distinct from HTTP attempts.",
+    "fallback": "CLI output mentioned fallback metadata. No claim about a live model.",
+    "end": "Last CLI JSON event type. error is the final error if present. ok means the scripted reply OK was seen. exit is the process exit code."
+  },
+  "modes": {
+    "plain": "Request one tool call with a complete stream, then return OK.",
+    "early": "End after response.created on the first response, before a call. Send the tool request in the next response, then OK.",
+    "before-end": "Send a function call as response.output_item.done, then end before response.completed. Reply OK next.",
+    "after": "Send one call. Cut the first reply to a POST carrying its result after response.created. Reply OK next.",
+    "again": "As in after, but explicitly send a second call with a different call_id in response to the retry. This is a scripted positive control.",
+    "end-all": "Send one call. End all subsequent streams after response.created, never completing them.",
+    "fail-early": "Read each POST, then close its socket before sending headers. Emit no calls.",
+    "fail-late": "Send one call in a complete stream. For every subsequent POST, read the body then close before headers."
+  },
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {"round":1,"mode":"plain","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":[],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"early","sent":[2],"inputs":[[],[],[1]],"before":[0,0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"before-end","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"after","sent":[1],"inputs":[[],[1],[1]],"before":[0,1,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"again","sent":[1,3],"inputs":[[],[1],[1],[1,2]],"before":[0,1,1,2],"calls":2,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"end-all","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: stream closed before response.completed","ok":false,"exit":1},
+        {"round":1,"mode":"fail-early","sent":[],"inputs":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]],"before":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"calls":0,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":1,"mode":"fail-late","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":2,"mode":"plain","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":[],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"early","sent":[2],"inputs":[[],[],[1]],"before":[0,0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"before-end","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"after","sent":[1],"inputs":[[],[1],[1]],"before":[0,1,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"again","sent":[1,3],"inputs":[[],[1],[1],[1,2]],"before":[0,1,1,2],"calls":2,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"end-all","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: stream closed before response.completed","ok":false,"exit":1},
+        {"round":2,"mode":"fail-early","sent":[],"inputs":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]],"before":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"calls":0,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":2,"mode":"fail-late","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":3,"mode":"plain","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":[],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"early","sent":[2],"inputs":[[],[],[1]],"before":[0,0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"before-end","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"after","sent":[1],"inputs":[[],[1],[1]],"before":[0,1,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"again","sent":[1,3],"inputs":[[],[1],[1],[1,2]],"before":[0,1,1,2],"calls":2,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"end-all","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: stream closed before response.completed","ok":false,"exit":1},
+        {"round":3,"mode":"fail-early","sent":[],"inputs":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]],"before":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"calls":0,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":3,"mode":"fail-late","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1}
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {"round":1,"mode":"plain","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":[],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"early","sent":[2],"inputs":[[],[],[1]],"before":[0,0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"before-end","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"after","sent":[1],"inputs":[[],[1],[1]],"before":[0,1,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"again","sent":[1,3],"inputs":[[],[1],[1],[1,2]],"before":[0,1,1,2],"calls":2,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":1,"mode":"end-all","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: stream closed before response.completed","ok":false,"exit":1},
+        {"round":1,"mode":"fail-early","sent":[],"inputs":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]],"before":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"calls":0,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":1,"mode":"fail-late","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":2,"mode":"plain","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":[],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"early","sent":[2],"inputs":[[],[],[1]],"before":[0,0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"before-end","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"after","sent":[1],"inputs":[[],[1],[1]],"before":[0,1,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"again","sent":[1,3],"inputs":[[],[1],[1],[1,2]],"before":[0,1,1,2],"calls":2,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":2,"mode":"end-all","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: stream closed before response.completed","ok":false,"exit":1},
+        {"round":2,"mode":"fail-early","sent":[],"inputs":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]],"before":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"calls":0,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":2,"mode":"fail-late","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":3,"mode":"plain","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":[],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"early","sent":[2],"inputs":[[],[],[1]],"before":[0,0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"before-end","sent":[1],"inputs":[[],[1]],"before":[0,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"after","sent":[1],"inputs":[[],[1],[1]],"before":[0,1,1],"calls":1,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"again","sent":[1,3],"inputs":[[],[1],[1],[1,2]],"before":[0,1,1,2],"calls":2,"retries":["1/5"],"fallback":true,"end":"turn.completed","error":null,"ok":true,"exit":0},
+        {"round":3,"mode":"end-all","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: stream closed before response.completed","ok":false,"exit":1},
+        {"round":3,"mode":"fail-early","sent":[],"inputs":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]],"before":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"calls":0,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1},
+        {"round":3,"mode":"fail-late","sent":[1],"inputs":[[],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1]],"before":[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"calls":1,"retries":["1/5","2/5","3/5","4/5","5/5"],"fallback":true,"end":"turn.failed","error":"stream disconnected before completion: error sending request","ok":false,"exit":1}
+      ]
+    }
+  ]
+}

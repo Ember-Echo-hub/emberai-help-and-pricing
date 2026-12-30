@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json','assets/codex-startup.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -1006,7 +1006,10 @@ test('等待网络的两行原始错误可直接阅读、搜索和定位，复�
     assert.equal((intro.match(/Reconnecting\.\.\. waiting for network/g)||[]).length,1);
     const site=files[route+'index.html'];
     const article=extract(site,/<script type="application\/ld\+json">(.+?)<\/script>/g).map(s=>JSON.parse(s)).find(o=>o['@type']==='Article');
-    assert.equal(article.url,url);assert.equal(article.dateModified,inputs.guides.issues.find(i=>i.id==='reconnect').reviewed);
+    assert.equal(article.url,url);
+    // The offline entry retains its own review date when only the online experiment changes.
+    const reviewDates=[inputs.guides.issues.find(i=>i.id==='reconnect').reviewed,JSON.parse(read('site/codex-receipts.json')).checkedOn];
+    assert.equal(article.dateModified,reviewDates.sort().at(-1));
     for(const k of ['net','sendCase','networkCase','app'])assert.ok(article.citation.includes(inputs.guides.sources[k][1]));
     for(const line of phrase.split('\n'))assert.ok(article.description.includes(line));
     assert.ok(files['sitemap.xml'].includes('<loc>'+url+'</loc><lastmod>'+article.dateModified+'</lastmod>'));
@@ -1187,5 +1190,62 @@ test('本机任务页面区分创建待确认、Work 报错和 CLI 实验，保�
       assert.ok(body.includes(token),token);
     assert.doesNotMatch(body,/utm_|ProdClub|localStorage|<script/i);
     if(set===files)assert.ok(set['sitemap.xml'].includes('<loc>'+base+route+'</loc><lastmod>'+lab.checkedOn+'</lastmod>'));
+  }
+});
+
+test('5/5 之前是否执行过工具，按模拟服务、请求中的回执和工具自身日志分别核对',()=>{
+  const raw=read('site/codex-receipts.json'),lab=JSON.parse(raw);
+  assert.doesNotMatch(raw,/https?:\/\/|[A-Z]:\\\\|thread_id|authorization|<script|\.codex|@/i);
+  const steps=['1/5','2/5','3/5','4/5','5/5'];
+  const plan={
+    plain:[2,0,[1]],early:[3,1,[2]],'before-end':[2,1,[1]],after:[3,1,[1]],again:[4,1,[1,3]],
+    'end-all':[7,5,[1]],'fail-early':[30,5,[]],'fail-late':[31,5,[1]]
+  };
+  assert.equal(lab.roundsPerBuild,3);assert.equal(new Set(lab.versions.map(v=>v.version)).size,2);
+  assert.deepEqual(Object.keys(lab.modes).sort(),Object.keys(plan).sort());
+  assert.ok(read(lab.source).includes("server.listen(0,'127.0.0.1')"));
+  const rowCount=lab.versions.flatMap(v=>v.trials).length;assert.equal(rowCount,48);
+  for(const {trials} of lab.versions){
+    assert.equal(trials.length,24);
+    for(let round=1;round<=lab.roundsPerBuild;round++)for(const [mode,[posts,retries,sent]] of Object.entries(plan)){
+      const r=trials.find(v=>v.mode===mode&&v.round===round),failed=retries===5;
+      assert.deepEqual(r.sent,sent);assert.equal(r.inputs.length,posts);assert.equal(r.calls,sent.length);
+      assert.deepEqual(r.before,r.inputs.map((_,i)=>sent.filter(n=>n<=i).length));
+      assert.deepEqual(r.inputs,r.before.map(n=>Array.from({length:n},(_,i)=>i+1)));
+      assert.deepEqual(r.retries,steps.slice(0,retries));
+      assert.equal(r.ok,!failed);assert.equal(r.fallback,true);assert.equal(r.exit,Number(failed));
+      assert.equal(r.end,failed?'turn.failed':'turn.completed');
+      assert.equal(r.error,failed?'stream disconnected before completion: '+(mode==='end-all'?'stream closed before response.completed':'error sending request'):null);
+    }
+  }
+});
+
+test('网站和离线版的执行次数与逐次日志一致，重连与质量检查可双向查阅',()=>{
+  const raw=read('site/codex-receipts.json'),lab=JSON.parse(raw),all=lab.versions.flatMap(v=>v.trials);
+  const expected=['fail-early','fail-late','end-all','after','again'].map(k=>{
+    const r=all.find(t=>t.mode===k);
+    return [r.retries.at(-1),String(r.inputs.length),String(r.calls)];
+  });
+  for(const lang of ['zh','en']){
+    const retry=slug(lang,'reconnect'),quality=slug(lang,'quality');
+    assert.ok(read(lang==='zh'?'README.md':'README.en.md').includes('/'+retry+'#receipt-test'));
+    for(const set of [files,local]){
+      const r=markup(set[retry+'index.html']),q=markup(set[quality+'index.html']);
+      const suffix=set===files?'':'index.html';
+      const body=r.split('id="receipt-test">')[1].split('</section>')[0];
+      const tab=[...body.matchAll(/<tr>(.*?)<\/tr>/g)].slice(1).map(m=>[...m[1].matchAll(/<td [^>]*>([^<]+)<\/td>/g)].slice(1).map(n=>n[1]));
+      assert.deepEqual(tab,expected);assert.equal(set['assets/codex-receipts.json'],raw);
+      assert.ok(r.split('id="waiting-for-network">')[1].split('</section>')[0].includes('href="#receipt-test"'));
+      assert.equal(r.split('id="receipt-test"').length,2);
+      assert.ok(body.includes(quality+suffix+'#verify'));
+      const verify=q.split('id="verify">')[1].split('</section>')[0];
+      for(const word of ['#50771','#70741',retry+suffix+'#receipt-test',lang==='zh'?'A、B、B':'A, B and B'])
+        assert.ok(verify.includes(word),word);
+      for(const word of ['error sending request','6/6','5/5','class="studyFinding"','class="citeSection"','assets/codex-receipts.json',
+        lab.source,lab.checkedOn,...lab.versions.map(v=>v.version),String(all.reduce((n,t)=>n+t.inputs.length,0)),
+        ...(lang==='zh'?['30 个请求','哪些步骤','没有连接真实模型']:['30 requests','actual','No live model'])])
+        assert.ok(body.includes(word),word);
+      for(const key of [retry,quality])assert.ok(set['sitemap.xml'].includes('<loc>'+base+key+'</loc><lastmod>'+lab.checkedOn+'</lastmod>'));
+    }
   }
 });

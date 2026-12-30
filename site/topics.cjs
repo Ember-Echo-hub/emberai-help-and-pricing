@@ -40,7 +40,7 @@ const topics={
   refs:['plus','paid','invoices','overlap','refund','support']
  },
  quality:{
-  path:'codex/quality-check',icon:'code',tool:'codex-quality',review:'2026-12-29',tip:true,related:['agents','reconnect','prompts'],
+  path:'codex/quality-check',icon:'code',tool:'codex-quality',review:'2026-12-30',tip:true,related:['agents','reconnect','prompts'],
   title:["Codex 降智怎么办？用两轮自测排查漏步骤和不听指令","Codex quality drop? Test ignored instructions and missed updates"],
   short:['Codex 降智自测与排查','Codex quality check'],
   hint:['复制测试题，核对六项要求并对比新旧对话','Check six requirements and compare new and existing chats.'],
@@ -58,7 +58,7 @@ const topics={
   refs:['agents']
  },
  reconnect:{
-  path:'codex/reconnecting-5-5',icon:'loop',tool:'reconnect',related:['computer','quality','capacity','transport'],review:'2026-12-29',tip:true,
+  path:'codex/reconnecting-5-5',icon:'loop',tool:'reconnect',related:['computer','quality','capacity','transport'],review:'2026-12-30',tip:true,
   title:['Codex 一直重连怎么办？等待网络与 Reconnecting 5/5 排查','Codex stuck on “waiting for network” or Reconnecting 5/5?'],
   short:['Codex 反复重连 1/5 到 5/5','Codex Reconnecting 1/5 to 5/5'],
   desc:['Codex 卡在 Reconnecting... waiting for network，接着显示 Connection failed: error sending request？先确认任务进度，再对照网页和桌面端。另附 Reconnecting 1/5 到 5/5 排查和两版 CLI 实测。','“Reconnecting... waiting for network” then “Connection failed: error sending request”? Check progress before retrying. See Reconnecting 1/5 to 5/5 tests.'],

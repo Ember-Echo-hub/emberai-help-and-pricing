@@ -3,7 +3,7 @@ const {prompt:qualityPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
-const {chapter:studyChapter,routeChapter,ruleChapter,compactionChapter,startupChapter}=require('./codex-evidence.cjs');
+const {chapter:studyChapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter}=require('./codex-evidence.cjs');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -98,7 +98,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     const real=t('在公开的用户报告中，','In public reports, ');
     return h('waiting-for-network',t('Codex 卡在等待网络怎么办？','How do I fix “waiting for network” in Codex?'),
       '<p class="literal"><code class="sendError" lang="en">'+esc(message)+'</code></p>'+
-      p(t('发送消息后看到这两行，先查任务进度。即使接收端读完了请求，也可能出现这个错误。','If these lines appear after you send, check progress first. The receiver may have read the entire request.')+' '+a('#send-test',t('查看对照实验','See the disconnect experiment')))+
+      p(t('发送消息后看到这两行，先查任务进度。即使接收端读完了请求，也可能出现这个错误。','If these lines appear after you send, check progress first. The receiver may have read the entire request.')+' '+a('#send-test',t('查看对照实验','See the disconnect experiment'))+' · '+a('#receipt-test',t('重连前工具执行过吗？','Did a tool already run?')))+
       p(status()+' · '+t('若相关服务正在故障中，先保留草稿，恢复后再试。','If an incident affects your service, save your draft and retest after recovery.'))+
       steps('reconnect',3,{
         0:t('查看任务记录和文件变更。若刚才要求提交代码或上传文件，还要去目标位置核对结果。只继续尚未完成的部分。','Inspect the task log and changed files. If you requested a commit or upload, check the destination as well. Resume only the work that is still missing.'),
@@ -260,6 +260,13 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       h('verify',t('说完成了，代码却没改？','Claims completion without changes?'),
         p(t('先核对工作区和分支，查看改动文件、测试命令、退出状态和失败项。没有运行结果就标为未验证。下面这段可以直接发回原对话。','Check the workspace, branch, changed files, test commands, exit status and failures. Treat missing evidence as unverified. Send this in the original chat.'))+
         copy(t('只读复核上一次任务，不改文件，不重新执行有副作用的操作。逐条列出我的要求、实际改动路径、现有验证结果和未完成项。没有证据的写“未验证”。','Review the last task read-only. Do not edit files or repeat side effects. For each requirement list changed paths, existing verification results and remaining work. Mark anything without evidence as unverified.'),t('核对任务完成情况','Verify completion'))+
+        '<h3>'+t('为什么总要我说“继续”？怎样判断漏了步骤？','Why do I keep having to say “continue”?')+'</h3>'+
+        p(t('把“准备做”“运行过”和“已验收”分开记录。用户报告 ','Separate a plan from an attempt and a verified result. In ')+
+          external('https://github.com/openai/codex/issues/50771','#50771')+t(' 提到承诺继续后对话就结束了。另一份 ',' a user reported the turn ending after a promise to continue. In ')+
+          external('https://github.com/openai/codex/issues/70741','#70741')+t(' 提到成批处理时漏掉记录。两种现象都值得核对，单凭报告无法判定模型能力下降。',' a user reported missing records in a batch. Neither report alone measures a model regression.'))+
+        p(t('例如，要求核对 A、B、C 三份材料，却收到了 A、B、B。总数仍是 3，实际漏了 C。按唯一编号核对输入和结果，再抽查每份结果的证据。若中间重连，先确认已经落地的动作。','For example, a request for A, B and C might yield A, B and B. The count is still three, but C is missing. Match each input ID to its output and check the evidence. After a disconnect, first verify what ran.'))+
+        p(a(link('reconnect')+'#receipt-test',t('看本机实测，重连 5/5 前工具可能已执行','Local test of tool execution before retry 5/5')))+
+        copy(t('先核对原任务的输入清单和已有结果，列出漏项与重复项。只继续已经授权、尚未完成且不会造成重复提交的部分。逐项附上可核对的结果，无法确认的单列。','Match the original input list to existing results. Identify missing and duplicate items. Continue only unfinished, authorized steps that cannot repeat a submission. Include evidence for each result and flag anything still uncertain.'),t('继续未完成的步骤','Resume unfinished steps'))+
         note(t('这是短任务对照练习。无法据此测量整体智能、判断服务端路由或证明版本回退有效。不要为了一个低分更改全局配置。','This short exercise cannot measure overall intelligence, identify server routing or prove that a rollback helps. Avoid global changes based on a low score.'))+
         p(button(tool(check.id),t('核对模型和工作区设置','Check model and workspace settings'))))+
       report('客户端和版本：___。模型与推理强度：___。同一题目在新旧对话中的结果：___。稳定漏掉的要求：___。已去除私密信息的复现步骤：___。','Client/version: ___. Model and effort: ___. Results in fresh versus existing chats: ___. Repeatedly missed requirement: ___. Redacted reproduction steps: ___.');
@@ -278,6 +285,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         [link('capacity'),t('最后提示 Selected model is at capacity','The last error says “at capacity”'),t('检查模型与用量','Check model access')]
       ])+
       waitingForNetwork()+sendTest()+browserComparison()+
+      receiptChapter({t,h,p,table,copy,asset,external,a,link,esc,cite})+
       routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc})+
       h('compare',t('新对话首条消息重连五次，怎么定位？','Why does the first message retry five times?'),
         p(t('保存草稿，先看服务状态。保持账号、模型、工作目录和网络不变，新建对话 A，发“只回复 OK”。收到完整回复后再发一次。在新对话 B 重复同样操作，分别记录首条和第二条是否重连。若首条一直失败，不必继续发送，直接看最后一行。','Save the draft and check service status. Keep the account, model, working directory and network fixed. In new chat A, send “Reply only OK” and repeat after a complete reply. Do the same in new chat B. Record retries on each turn. If the first message never completes, stop and check the final error.'))+

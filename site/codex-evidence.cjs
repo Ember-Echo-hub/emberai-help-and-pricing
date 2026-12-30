@@ -254,4 +254,44 @@ function startupChapter({t,h,p,table,copy,asset,external,esc,cite}){
     copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('本机对照命令','Local test command'))+'</details>'+cite());
 }
 
-module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,startupChapter,inspectProxy};
+function receiptChapter({t,h,p,table,copy,asset,external,a,link,esc,cite}){
+  const file='codex-receipts.json',lab=require('./codex-receipts.json');
+  const rows=lab.versions.flatMap(v=>v.trials),group=k=>rows.filter(r=>r.mode===k);
+  const freq=(k,n)=>group(k).filter(r=>r.calls===n).length+'/'+group(k).length;
+  const hit=group('fail-late'),again=group('again');
+  const posted=hit[0].inputs.filter(x=>x.includes(1)).length;
+  const requestCount=rows.reduce((n,r)=>n+r.inputs.length,0);
+  const modes=[
+    ['fail-early',t('首次请求起就收不到响应头','No headers from the start')],
+    ['fail-late',t('工具返回结果后收不到响应头','No headers after the tool result')],
+    ['end-all',t('工具返回结果后，后续回复流都中断','Every later stream cut short')],
+    ['after',t('返回结果后断一次，随后恢复','One cut after the result, then recovery')],
+    ['again',t('恢复后明确再发一个调用指令','New tool call issued on recovery')]
+  ];
+  const matrix=modes.map(([k,label])=>{
+    const row=group(k)[0];
+    return [label,row.retries.at(-1)||'0',String(row.inputs.length),String(row.calls)];
+  });
+  const data='<a href="'+esc(asset(file))+'" download="'+file+'">'+t('逐次记录（JSON）','Run data (JSON)')+'</a>';
+  const script=external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/'+lab.source,t('复现脚本','Reproduction script'));
+  return h('receipt-test',t('重连到 5/5，刚才的操作执行过吗？','Did the tool already run before Reconnecting 5/5?'),
+    '<p class="studyFinding">'+esc(t(
+      '看到 5/5 和 “error sending request”，先查执行记录。两版 Windows CLI 的本机模拟中，工具调用前就断开的 '+freq('fail-early',0)+' 次运行没有执行工具。工具返回结果后才断开的 '+freq('fail-late',1)+' 次运行已执行一次。两组最后的报错相同。',
+      'After 5/5 and “error sending request”, check the execution log before resending. In local simulations on two Windows CLI builds, the tool ran zero times in '+freq('fail-early',0)+' runs with an early disconnect and once in '+freq('fail-late',1)+' runs with a disconnect after the tool result. Both groups ended with the same error.'
+    ))+'</p>'+
+    p(t('如果刚才要求提交代码，先查目标分支和提交记录。上传文件就核对目标位置和文件内容。找不到可靠回执时，把该步标成“待核实”，暂时不要重发。','For a commit, check the target branch and its history. For an upload, check the destination and file contents. If you cannot verify the outcome, leave that step pending.'))+
+    p(t('第二组每次运行有 '+posted+' 个请求带着同一个结果编号，工具自己的日志却只记了一次。这种重发与收到新的调用指令不同。','In the second group, '+posted+' requests per run carried the same receipt number. The tool logged a single execution. Sending the result again differs from issuing a new tool call.'))+
+    table(t(['模拟条件','末次重连','请求数','执行数'],['Local test','Last retry','POSTs','Tool runs']),matrix)+
+    p(t('表中是每次运行的计数，包含首次请求。每组在两版 CLI 上共测 '+hit.length+' 次。最后一组由模拟端明确要求第二次执行，'+again.length+' 次均执行了两次。真实服务是否重复执行还得看实际记录。','Counts are per run and include the initial POST. Each case ran '+hit.length+' times across both builds. In the last case the fixture deliberately requested another call. All '+again.length+' runs logged two executions. Check real actions at their destination.'))+
+    p(data+' · '+script+' · '+external(studyTerms,t('使用说明','Terms of use'))+' · '+a(link('quality')+'#verify',t('只说会继续，实际完成了哪些步骤？','What did Codex actually finish?')))+
+    '<details><summary>'+t('为什么显示的重连次数和请求数不同？怎样复现？','Why do the counters differ? How to reproduce the test')+'</summary>'+
+    p(t('重连列取自客户端最后一次 Reconnecting 事件，请求数按本机接口完整读到的 HTTP POST 计。没有收到响应头和已经收到部分事件流是两种不同条件。表中数字不能套用于其他客户端、网络、扣费或真实服务。','The retry column comes from the last CLI Reconnecting event. The endpoint counts fully received HTTP POSTs. Missing response headers and an incomplete event stream are different conditions. These counts cannot be applied to other clients, networks, charges or production services.'))+
+    p(lab.checkedOn+' · Windows · Codex CLI '+lab.versions.map(v=>v.version).join(' / ')+t(
+      '。完整记录含正常、调用前中断和工具指令刚发完就中断等 8 个条件，共 '+rows.length+' 次运行，收到 '+requestCount+' 个完整请求。每次用临时项目和空的 CODEX_HOME。仅在本机运行只返回编号的 MCP 工具，模拟端指定调用时机，使用 HTTP 事件流和默认重试设置。没有连接真实模型。两版都使用了备用模型元数据。OK 来自模拟端。',
+      '. The 8 cases included a normal run, a cut before a call and a cut just after the call item. The endpoint recorded '+requestCount+' complete requests across '+rows.length+' runs. Each used a temporary project, a fresh CODEX_HOME, a local MCP receipt tool, HTTP event streams and default retry settings. The fixture scripted the calls and the final OK. Both builds reported fallback model metadata. No live model was used.'
+    ))+
+    p(t('在仓库根目录使用 Node.js 24、Git 和可信的本机 CLI。每个版本各运行一次，替换示例路径。','Use Node.js 24, Git and a trusted CLI. From the repository root, substitute the local path and run once per build.'))+
+    copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('工具执行对照','Tool execution test'))+'</details>'+cite());
+}
+
+module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,inspectProxy};

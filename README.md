@@ -9,6 +9,8 @@
 
 [Codex 等待网络，发送请求失败怎么办？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#waiting-for-network) 重发前先查任务记录和文件变更。[本机对照试验](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#send-test)中，服务器读完请求后再断开，6 次都提示发送失败。
 
+[5/5 后要重新提交吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#receipt-test) 本机模拟中，有一组每次运行都有 30 个请求带着同一个回执，工具只执行了一次。
+
 [Codex 重连到 5/5 会换模型、降智吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#retry-test) 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。
 
 [Codex 重连后会丢上下文吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#retry-context) 本机模拟 6 轮断流，36 次追问请求都带着首轮标记。[降智还是项目指令没读到？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#instruction-size) 对照同样字符数的两份 AGENTS.md，查看哪条规则消失了。

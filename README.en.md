@@ -11,6 +11,8 @@
 
 [Troubleshoot the Codex send error](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#waiting-for-network). Check task history and changed files before resending. In [six local tests](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#send-test), the server read the full request and then disconnected. All six still showed a send error.
 
+[Resend after 5/5?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#receipt-test) In one local test condition, 30 POSTs carried the same receipt from a single tool call.
+
 [Does Codex switch models after Reconnecting 5/5?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#retry-test) Two CLI builds, 24 local runs and 108 requests.
 
 [Does Codex lose context after a retry?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#retry-context) All 36 follow-up requests across six interrupted local sessions still carried the first user marker. [Why a child AGENTS.md can be missing](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#instruction-size) compares two files with the same character count.

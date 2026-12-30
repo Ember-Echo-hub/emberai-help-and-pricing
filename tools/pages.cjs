@@ -310,7 +310,7 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
   files['sitemap-codex.txt']=routes.filter(([,id])=>Object.hasOwn(codexFocus,id))
     .map(([lang,id])=>base+slug(lang,id)+'\n').join('');
-  for(const file of ['codex-checks.json','codex-retries.json','codex-send-errors.json','codex-context.json','codex-instructions.json','codex-routes.json','codex-rule-edits.json','codex-compaction.json','codex-startup.json'])files['assets/'+file]=read('site/'+file);
+  for(const file of ['codex-checks.json','codex-retries.json','codex-send-errors.json','codex-context.json','codex-instructions.json','codex-routes.json','codex-rule-edits.json','codex-compaction.json','codex-startup.json','codex-receipts.json'])files['assets/'+file]=read('site/'+file);
   files['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n';
   files['404.html']='<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>404 | EmberAI 万事屋</title><style>body{margin:16vh auto;padding:24px;max-width:560px;font:17px/1.7 system-ui;color:#182724}a{color:#047655}</style><h1>404 · 找不到这个页面</h1><p lang="en">This guide could not be found.</p><a href="'+(local?'./index.html':base)+'">返回首页 / Home</a>　<a href="'+(local?'./zh/index.html':base+'zh/')+'">中文指南</a>　<a lang="en" href="'+(local?'./en/index.html':base+'en/')+'">English guides</a></html>\n';
   // 旧 /tool/ 书签和下载地址继续可用。这个副本不单独收录。
