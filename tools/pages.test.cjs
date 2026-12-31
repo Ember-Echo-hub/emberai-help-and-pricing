@@ -62,6 +62,23 @@ test('HTTPS 地址适配项目目录、独立域名和大小写，拒绝伪造�
   assert.match(custom['zh/index.html'],/href="https:\/\/guide.example.org\/zh\/"/);
   assert.ok(!custom['sitemap.xml'].includes(base));
 });
+test('英文重连和降智的长标题保留完整问题，分享卡片及较短的 5/5 标题保留站名',()=>{
+  for(const build of [files,local])for(const id of ['computer','quality','reconnect']){
+    const html=build[slug('en',id)+'index.html'];
+    const headline=topics[id].title[1],branded=headline+' | EmberAI';
+    const actual=html.match(/<title>([^<]+)<\/title>/)[1];
+    assert.equal(actual,id==='reconnect'?branded:headline);
+    assert.ok(actual.length<70);
+    assert.ok(html.includes('<h1 id="article">'+headline+'</h1>'));
+    assert.ok(html.includes('property="og:site_name" content="EmberAI"'));
+    assert.ok(html.includes('property="og:title" content="'+branded+'"'));
+    const article=extract(html,/<script type="application\/ld\+json">(.+?)<\/script>/g)
+      .map(s=>JSON.parse(s)).find(obj=>obj['@type']==='Article');
+    assert.equal(article.headline,headline);
+    const zh=build[slug('zh',id)+'index.html'];
+    assert.ok(zh.includes('<title>'+topics[id].title[0]+' | EmberAI 万事屋</title>'));
+  }
+});
 test('每页都有唯一标题、描述、语言、规范链接、分享图与可直接阅读的正文',()=>{
   const titles=new Set(),descriptions=new Set();
   assert.equal(routes.length,3+Object.keys(topics).length*2);

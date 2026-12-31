@@ -139,6 +139,8 @@ function renderPage(ctx,locale,id){
   ]}:{'@context':'https://schema.org','@type':isRoot?'WebSite':'CollectionPage',name:isRoot?'EmberAI 万事屋':homeTitle,url:canon,inLanguage:isRoot?['zh-Hans','en']:languages[locale]};
   const shareImage=(id==='prompts'||id==='quality'?id:'help')+(isEn?'-en':'');
   const focus=codexFocus[id],study=evidence(id,t);
+  // 必应提示英文重点页标题过长时，只省略站名后缀，保留完整问题和分享标题。
+  const pageTitle=isEn&&focus&&title.length>=70?tr(entry.title):title;
   const referenceUrl=key=>{
     const href=guides.sources[key][1];
     return isEn?href.replace('/zh-cn/','/').replace('/zh-hans-cn/','/en/').replace('hl=zh-Hans','hl=en'):href;
@@ -153,7 +155,7 @@ function renderPage(ctx,locale,id){
   }:null;
   if(study)structured.hasPart=dataset(study,canon,base,structured.author);
   const metadata=
-    '<title>'+esc(title)+'</title>\n<meta name="description" content="'+esc(desc)+'">\n<link rel="canonical" href="'+canon+'">\n'+
+    '<title>'+esc(pageTitle)+'</title>\n<meta name="description" content="'+esc(desc)+'">\n<link rel="canonical" href="'+canon+'">\n'+
     alts.map(([tag,u])=>'<link rel="alternate" hreflang="'+tag+'" href="'+u+'">').join('\n')+'\n'+
     '<meta property="og:type" content="'+(entry?'article':'website')+'"><meta property="og:site_name" content="'+brand+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canon+'"><meta property="og:image" content="'+base+'assets/'+shareImage+'.png"><meta name="twitter:card" content="summary_large_image">\n'+
     jsonLd(ld)+(structured?jsonLd(structured):'');
