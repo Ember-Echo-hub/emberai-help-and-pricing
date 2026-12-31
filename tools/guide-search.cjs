@@ -37,10 +37,15 @@ const GuideSearch=(()=>{
     });
   }
   // A busy notice alone is different from a final network, sign-in or usage error.
+  const hasBusy=q=>/server(?:is)?busyreconnecting|服务(?:器|端)?(?:繁忙|忙|正忙)(?:正在)?(?:重新连接|重连)/.test(q);
+  const endedStream=q=>/streamdisconnected|streamclosed|回答中断|输出中断|流中断/.test(q);
+  const limited=q=>/usagelimit|用量上限|用量限制|额度用完|应用限额/.test(q);
   function busyRetry(query){
     const q=clean(query);
-    return /server(?:is)?busyreconnecting|服务(?:器|端)?(?:繁忙|忙|正忙)(?:正在)?(?:重新连接|重连)/.test(q)&&
-      !/waitingfornetwork|errorsendingrequest|等待网络|发送请求失败|atcapacity|usagelimit|用量上限|401|429|insufficientquota|ratelimitexceeded/.test(q);
+    return hasBusy(q)&&
+      !endedStream(q)&&!limited(q)&&
+      !/waitingfornetwork|errorsendingrequest|等待网络|发送请求(?:失败|时出错|时发生错误)|atcapacity|模型已满|模型满载|容量上限|容量已满|unauthorized|invalidapikey|tokenexchangefailed|insufficientquota|ratelimitexceeded/.test(q)&&
+      !/(?:^|\D)(?:401|429)(?!\d)/.test(query.normalize('NFKC'));
   }
   // 先用完整错误代码和短语定位。带时间戳的日志也可命中，泛化词权重更低。
   function match(records,query,group='all') {
@@ -96,13 +101,16 @@ const GuideSearch=(()=>{
     const sendFailure=/waitingfornetwork|errorsendingrequest|等待网络|发送请求(?:时出错|时发生错误|失败)/.test(q);
     // The last explicit error is more specific than a generic "waiting for network" banner.
     let sendCause;
-    if(sendFailure){
+    if(sendFailure||hasBusy(q)){
       const status=raw.normalize('NFKC');
       if(q.includes('tokenexchangefailed'))sendCause='cli-auth';
       else if(/(?:incorrect|invalid)apikey/.test(q))sendCause='api-key';
       else if(/(?:^|\D)401(?!\d)/.test(status)||q.includes('unauthorized'))sendCause=apiAuth?'api-key':'codex-401';
       else if(q.includes('insufficientquota'))sendCause='api-quota';
       else if(!appLimit&&(/(?:^|\D)429(?!\d)/.test(status)||q.includes('ratelimitexceeded')))sendCause='api-rate';
+      else if(hasBusy(q)&&appLimit)sendCause='app-limit';
+      else if(hasBusy(q)&&limited(q))sendCause='usage';
+      else if(hasBusy(q)&&!sendFailure&&endedStream(q))sendCause='stream';
     }
     const concreteError=sendFailure||reconnecting||startProblem||/401|403|404|429|atcapacity|unauthorized|invalidapikey|额度|降智|56luna|codexclipath|invalidtransport|登录失败|无法登录|用量/.test(q);
     const hits=[];

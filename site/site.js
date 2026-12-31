@@ -103,11 +103,16 @@
       const id=matches[0]?.id;
       const anchor=id==='reconnect'&&GuideSearch.suggest(matches[0],raw)===3?'#waiting-for-network':
         {'duplicate-charge':'#twice','payment-auth':'#case-4','card-declined':'#case-3','api-quota':'#quota'}[id];
-      if((id==='capacity'||id==='reconnect')&&GuideSearch.busyRetry(raw))add('reconnect','#server-busy');
+      const retrying=GuideSearch.busyRetry(raw);
+      if((id==='capacity'||id==='reconnect')&&retrying)add('reconnect','#server-busy');
       if(id)add(main[id],anchor);
       if(q.includes('agentsmd'))add('prompts');
       if(/webvs|appstore|googleplay|iphone|android|苹果|安卓|官网|subscription|开通/.test(q))add('plans');
       for(const item of matches){
+        if(item.id==='capacity'&&retrying){
+          results.push([item.url.replace('#help/capacity','#help/server-busy'),t('核对重试结果','Check the retry outcome')]);
+          continue;
+        }
         const index=GuideSearch.suggest(item,raw);
         results.push([item.url+(index?'/'+(index+1):''),item.title]);
       }

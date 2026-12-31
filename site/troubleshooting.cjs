@@ -384,10 +384,22 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     },
     capacity(){
       return raw('capacity')+situations(t('换模型后发生了什么？','What happens after you switch?'),[
+        ['#after-retry',t('先出现 Server is busy，最后提示模型满载','Retries ended at capacity'),t('核对原任务','Check the original task')],
         ['#case-1',t('另一个模型能正常回复','Another model replies'),t('接着做原任务','Resume the task')],
         ['#case-2',t('换了模型或新对话仍然失败','Other models or new chats also fail'),t('对照账号与服务','Check scope and status')],
         ['#usage',t('有 Usage limit reached 或重置时间','I see a usage limit or a reset time'),t('核对剩余用量','Check usage')]
       ])+
+      h('after-retry',t('先重连，最后提示模型满载，要重发任务吗？','Retries ended at capacity. Should I resend the task?'),
+        '<p class="studyFinding">'+t(
+          '先等重试结束，再检查原任务。Server is busy, reconnecting 只表示还在尝试。最后出现 Selected model is at capacity 时，也要核对已经执行的操作。',
+          'Wait for retries to finish and check the original task. “Server is busy, reconnecting” means a retry is underway. Even if the final message is “Selected model is at capacity”, check what already ran.')+'</p>'+
+        p(t('两版 Windows CLI 的本机模拟里，同一个满载提示既可能直接出现，也可能在 1/5 或 5/5 后出现。只看最后的提示，无法还原尝试次数。真实服务的执行结果要另查。',
+          'In local tests on two Windows CLI builds, the same capacity message appeared immediately, after 1/5 or after 5/5. The last message alone cannot tell you how many retries occurred. Check the actual result separately.'))+
+        choices([
+          [link('reconnect')+'#server-busy',t('还在从 1/5 重试到 5/5','Retries are still in progress'),t('对照三种结果','Compare outcomes')],
+          [link('reconnect')+'#receipt-test',t('文件已改，或者已有提交回执','A file changed or a submission has a receipt'),t('核对已做的操作','Verify prior actions')],
+          [link('quality')+'#missing-reply',t('恢复后只回答了一部分','Part of the reply is missing'),t('区分中断和漏项','Check the reply')]
+        ])+cite())+
       plan('capacity',0,t('换模型后安全续做','Resume without repeating changes'),open('capacity'))+
       plan('capacity',1,t('每个模型都报错','If every model fails'),
         p(status()+' · '+a(tool('capacity',1),t('打开多模型排查','Open checks for all models')))+

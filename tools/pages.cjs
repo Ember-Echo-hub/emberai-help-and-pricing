@@ -80,9 +80,14 @@ function renderHome({html,local,snap,atlasHash},metadata){
   const shelf=Object.entries(languages).map(([lang,tag])=>{
     const en=lang==='en',prefix='./'+lang+'/';
     const links=ids=>'<div class="shelfLinks">'+ids.map(key=>'<a href="./'+slug(lang,key)+file+'">'+escape(topics[key].short[Number(en)])+'<span aria-hidden="true">›</span></a>').join('')+'</div>';
+    const checks='<div class="shelfLinks" role="group" aria-label="'+(en?'Before you retry':'重试前先核对')+'">'+[
+      ['reconnect','waiting-for-network','发送请求失败，要重发吗？','A send error. Should I retry?'],
+      ['reconnect','browser-works','网页能用，为什么应用一直重连？','Why does the app retry when the web works?'],
+      ['quality','missing-reply','重连后漏了要求，算降智吗？','Did a retry cut the reply short?']
+    ].map(([key,id,zh,english])=>'<a href="./'+slug(lang,key)+file+'#'+id+'">'+escape(en?english:zh)+'<span aria-hidden="true">›</span></a>').join('')+'</div>';
     return '<section class="guideShelf" lang="'+tag+'"><div><h2>'+(en?'Popular guides':'常用指南')+'</h2>'+
       '<a href="./tool/index.html" download="EmberAI.html">'+offlineLabel(en,local)+'</a>'+
-      '<a href="'+prefix+file+'">'+(en?'All guides':'全部指南')+' →</a></div>'+links(featured)+
+      '<a href="'+prefix+file+'">'+(en?'All guides':'全部指南')+' →</a></div>'+links(featured)+checks+
       '<details><summary>'+(en?'More troubleshooting guides ('+otherGuides.length+')':'更多排障指南（'+otherGuides.length+'）')+'</summary>'+links(otherGuides)+'</details></section>';
   }).join('');
   const fallback='<noscript><style>header,footer,main>.page{display:none!important}.guideShelf{display:block!important}.plainIntro{padding-block:32px 8px}.plainIntro h2{font-size:24px;margin-bottom:12px}</style>'+
@@ -304,7 +309,7 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
     let s=renderPage(ctx,locale,key);
     if(local)s=s.replace('</head>','<meta name="robots" content="noindex,follow"></head>');
     files[route+'index.html']=s;
-    const lastmod=s.match(/<time datetime="([\d-]+)"/i)?.[1]||indexModified;
+    const lastmod=s.match(/<time datetime="([\d-]+)"/i)?.[1]||(route?indexModified:([indexModified,'2026-12-31'].sort().at(-1)));
     entries.push('  <url><loc>'+base+route+'</loc><lastmod>'+lastmod+'</lastmod></url>');
   }
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';

@@ -1431,3 +1431,52 @@ test('重连与漏项的双语章节可直接到达，页面表格与 CLI 记录
     }
   }
 });
+
+test('重试中的提示不替代最后的容量、流中断、登录、发送和用量错误',()=>{
+  const merged=Search.bilingual(inputs.guides.issues,inputs.guides.english);
+  const dbs=[Search.index(merged.zh,inputs.guides.english),...[files,local].flatMap(set=>
+    ['zh','en'].map(lang=>JSON.parse(set[lang+'/index.html'].match(/id="catalog">(.+?)<\/script>/)[1]).issues))];
+  for(const prefix of ['Server is busy, reconnecting 3/5','Codex 服务器繁忙，正在重新连接 1/5']){
+    for(const [msg,id] of [
+      ['Selected model is at capacity','capacity'],['所选模型已满','capacity'],['模型满载','capacity'],
+      ['stream disconnected before completion','stream'],['Stream closed early','stream'],['回答中断','stream'],
+      ['Connection failed: error sending request','reconnect'],['等待网络','reconnect'],['发送请求时出错','reconnect'],
+      ['Usage limit reached','usage'],['已达到用量上限','usage'],['额度用完','usage'],
+      ['App usage limit','app-limit'],['应用限额','app-limit'],['API 429','api-rate'],['rate_limit_exceeded','api-rate'],
+      ['insufficient_quota','api-quota'],['401 Unauthorized','codex-401'],['invalid_api_key','api-key']
+    ]){
+      const q=prefix+'\n'+msg;
+      assert.equal(Search.busyRetry(q),false,q);
+      for(const db of dbs){
+        const list=Search.match(db,q);assert.equal(list[0].id,id,q);
+        if(id==='reconnect')assert.equal(Search.suggest(list[0],q),3,q);
+      }
+    }
+    for(const q of [prefix,'2026-04-29 04:01 '+prefix+' request 4015']){
+      assert.equal(Search.busyRetry(q),true,q);
+      assert.equal(Search.match(dbs[0],q)[0].id,'capacity',q);
+    }
+  }
+});
+test('首页保留原目录，三个问题直达实测章节，满载页可核对结果再操作',()=>{
+  for(const set of [files,local])for(const lang of ['zh','en']){
+    const suffix=set===local?'index.html':'',root=markup(set['index.html']);
+    const targets=[['reconnect','waiting-for-network'],['reconnect','browser-works'],['quality','missing-reply']];
+    for(const [topic,section] of targets){
+      assert.ok(root.includes('href="./'+slug(lang,topic)+suffix+'#'+section+'"'));
+      assert.ok(root.includes('href="./'+slug(lang,topic)+suffix+'"'));
+    }
+    const c=markup(set[slug(lang,'capacity')+'index.html']);
+    const b=c.split('id="after-retry"')[1].split('</section>')[0];
+    assert.ok(c.includes('href="#after-retry"')&&c.includes('href="#usage"'));
+    assert.ok(b.includes('Server is busy, reconnecting')&&b.includes('Selected model is at capacity'));
+    for(const [topic,section] of [['reconnect','server-busy'],['reconnect','receipt-test'],['quality','missing-reply']])
+      assert.ok(b.includes('href="../../../'+slug(lang,topic)+suffix+'#'+section+'"'));
+    assert.ok(b.includes('studyFinding')&&b.includes('citeSection'));
+    assert.ok(c.includes('<time datetime="'+topics.capacity.review+'">'));
+    assert.ok(set['sitemap.xml'].includes('<loc>'+base+slug(lang,'capacity')+'</loc><lastmod>'+topics.capacity.review+'</lastmod>'));
+  }
+  const rows=require('../site/codex-busy.json').versions.flatMap(v=>v.trials);
+  const full=rows.filter(r=>r.error?.includes('at capacity'));
+  assert.deepEqual([...new Set(full.map(t=>t.retries.at(-1)||'none'))].sort(),['1/5','5/5','none']);
+});

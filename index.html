@@ -2894,10 +2894,15 @@ const GuideSearch=(()=>{
     });
   }
   // A busy notice alone is different from a final network, sign-in or usage error.
+  const hasBusy=q=>/server(?:is)?busyreconnecting|服务(?:器|端)?(?:繁忙|忙|正忙)(?:正在)?(?:重新连接|重连)/.test(q);
+  const endedStream=q=>/streamdisconnected|streamclosed|回答中断|输出中断|流中断/.test(q);
+  const limited=q=>/usagelimit|用量上限|用量限制|额度用完|应用限额/.test(q);
   function busyRetry(query){
     const q=clean(query);
-    return /server(?:is)?busyreconnecting|服务(?:器|端)?(?:繁忙|忙|正忙)(?:正在)?(?:重新连接|重连)/.test(q)&&
-      !/waitingfornetwork|errorsendingrequest|等待网络|发送请求失败|atcapacity|usagelimit|用量上限|401|429|insufficientquota|ratelimitexceeded/.test(q);
+    return hasBusy(q)&&
+      !endedStream(q)&&!limited(q)&&
+      !/waitingfornetwork|errorsendingrequest|等待网络|发送请求(?:失败|时出错|时发生错误)|atcapacity|模型已满|模型满载|容量上限|容量已满|unauthorized|invalidapikey|tokenexchangefailed|insufficientquota|ratelimitexceeded/.test(q)&&
+      !/(?:^|\D)(?:401|429)(?!\d)/.test(query.normalize('NFKC'));
   }
   // 先用完整错误代码和短语定位。带时间戳的日志也可命中，泛化词权重更低。
   function match(records,query,group='all') {
@@ -2953,13 +2958,16 @@ const GuideSearch=(()=>{
     const sendFailure=/waitingfornetwork|errorsendingrequest|等待网络|发送请求(?:时出错|时发生错误|失败)/.test(q);
     // The last explicit error is more specific than a generic "waiting for network" banner.
     let sendCause;
-    if(sendFailure){
+    if(sendFailure||hasBusy(q)){
       const status=raw.normalize('NFKC');
       if(q.includes('tokenexchangefailed'))sendCause='cli-auth';
       else if(/(?:incorrect|invalid)apikey/.test(q))sendCause='api-key';
       else if(/(?:^|\D)401(?!\d)/.test(status)||q.includes('unauthorized'))sendCause=apiAuth?'api-key':'codex-401';
       else if(q.includes('insufficientquota'))sendCause='api-quota';
       else if(!appLimit&&(/(?:^|\D)429(?!\d)/.test(status)||q.includes('ratelimitexceeded')))sendCause='api-rate';
+      else if(hasBusy(q)&&appLimit)sendCause='app-limit';
+      else if(hasBusy(q)&&limited(q))sendCause='usage';
+      else if(hasBusy(q)&&!sendFailure&&endedStream(q))sendCause='stream';
     }
     const concreteError=sendFailure||reconnecting||startProblem||/401|403|404|429|atcapacity|unauthorized|invalidapikey|额度|降智|56luna|codexclipath|invalidtransport|登录失败|无法登录|用量/.test(q);
     const hits=[];
@@ -4793,7 +4801,7 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
     let topic='all',rows=[],current,branch=0,selected=false,wasGuide=false;
     let lastScroll=0,listTop=0,toastTimer;
     const active=()=>root.dataset.tool==='help';
-    const link=(item,choice=0)=>'#help/'+item.id+(choice?'/'+(choice+1):'');
+    const link=(item,choice=0)=>item.retrying?'#help/server-busy':'#help/'+item.id+(choice?'/'+(choice+1):'');
     const btn=(name,label,extra='')=>'<button class="btn bordered copyBtn '+extra+'" data-copy="'+name+'">'+icon('copy')+label+'</button>';
     const badge=(text)=>'<span class="caseFlag">'+esc(text)+'</span>';
     function explain(){
@@ -4818,6 +4826,39 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
       if(/退款|误扣|扣款|被拒|重复|失败|declined|refund|error|charged/.test(q))return false;
       return /各国价格|各区价格|各地区价格|各国订阅|全球比价|订阅比价|订阅价格|^(?:价格|月费|比价|多少钱|pricing|prices?)$|(?:chatgpt|gpt|plus|pro|go|会员|订阅).*?(?:月费|多少钱|价格|比价|pricing|cost|price)|prices? by country|subscription pric|price comparison|(?:price of|how much).*(?:chatgpt|plus)/i.test(q);
     }
+    // A retry notice has no final error yet. Keep the original query out of titles, links and copied text.
+    function issueForSearch(item){
+      if(item?.id!=='capacity')return item;
+      const busy=location.hash==='#help/server-busy'||
+        (!/^#help\/capacity(?:\/|$)/.test(location.hash)&&GuideSearch.busyRetry(search.value));
+      if(!busy)return item;
+      const lead=tr('先等当前重试结束。即使到 5/5，也可能收到回复。先核对任务进度和最后一条提示，再决定下一步。',
+        'Let the current retries finish. A reply can still arrive at 5/5. Check task progress and the final message before deciding what to do.');
+      return {...item,retrying:true,title:tr('服务器繁忙，正在重连，要再发一次吗？','Server is busy and reconnecting. Should I resend?'),
+        error:'Server is busy, reconnecting…',short:tr('先确认上次任务的结果','Check the original task first'),lead,
+        plans:[{label:'',steps:[
+          [tr('等这次重试结束','Wait for the final message'),tr('还在重试时不要重复发送。收到完整回复后，先核实原任务的结果。','Avoid sending the task twice. If a complete reply arrives, verify the result of the original task.')],
+          [tr('核对已经执行的操作','Check what already ran'),tr('查看任务记录、文件变更或提交回执。如果状态不明，先在目标位置核对，不要重复操作。','Check the task history, changed files or submission receipt. If the outcome is unclear, verify it at the destination before acting.')],
+          [tr('根据最后一行继续','Follow the last message'),tr('如果最后提示模型满载，再试可用模型。有重置时间就按用量提示处理。如果连接中断，核实进度后只补未完成的部分。',
+            'If the last error says the model is at capacity, try an available model. Follow any usage reset notice. If the stream ended early, resume only the work you confirmed is missing.')]
+        ],check:tr('已核对任务结果，剩余操作只执行一次。','The task result is verified and each remaining action runs once.'),
+        extra:[tr('如果最后仍有报错，请单独搜索最后一行。分享前去掉账号、密钥和私人路径。','Search the help center for the last error on its own. Remove account details, secrets and private paths before sharing.')] }]};
+    }
+    function evidenceLink(i){
+      if(!inSite)return '';
+      let section;
+      if(i.retrying)section=['reconnecting-5-5','server-busy',tr('5/5 后的三种结果','Three outcomes at 5/5')];
+      else if(i.id==='capacity')section=['selected-model-at-capacity','after-retry',tr('先重连、后满载怎么办？','What if retries end at capacity?')];
+      else if(i.id==='codex-quality')section=['quality-check','scoring',tr('对照追问失分样例','Compare follow-up scores')];
+      else if(i.id==='local-reconnect')section=['reconnecting-to-this-computer','compare',tr('对照本机和网页结果','Compare local and web results')];
+      else if(i.id==='reconnect')section=GuideSearch.suggest(i,search.value)===3?
+        ['reconnecting-5-5','waiting-for-network',tr('重发前的核对步骤','Checks before resending')]:
+        ['reconnecting-5-5','browser-works',tr('按最后一行报错查原因','Check the final error')];
+      if(!section)return '';
+      const [page,anchor,label]=section;
+      const path=(home?'./':'../')+tr('zh','en')+'/codex/'+page+'/'+(siteMenu.content==='local'?'index.html':'')+'#'+anchor;
+      return ' <a class="nextIssue guideProof" href="'+path+'">'+esc(label)+icon('right')+'</a>';
+    }
     function renderIndex(){
       const query=search.value;
       rows=GuideSearch.match(records,query,topic).map(i=>registry.get(i.id));
@@ -4826,7 +4867,7 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
       $('clearHelp').hidden=!query;
       $('helpShortcut').hidden=!!query;
       for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.topic===topic);
-      list.innerHTML=rows.map(i=>'<a class="issue" data-issue="'+i.id+'" href="'+link(i,GuideSearch.suggest(i,query))+'">'+
+      list.innerHTML=rows.map(issueForSearch).map(i=>'<a class="issue" data-issue="'+i.id+'" href="'+link(i,GuideSearch.suggest(i,query))+'">'+
         icon(i.icon)+'<span><b>'+esc(i.title)+'</b><small>'+esc(i.short||i.error)+'</small></span>'+icon('right')+'</a>').join('')||
         '<div class="noMatch"><b>'+tr('没找到匹配的问题','No matching issues')+'</b><p>'+
         tr('试试只搜最后一行报错，或换个分类。','Try just the last line of the error, or switch categories.')+
@@ -4918,7 +4959,15 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
     }
     detail.addEventListener('change',e=>{if(e.target.matches('[data-clause]'))fillLetter()});
     // 同一条提示词给任一获准操作这台电脑的助手。预览和复制始终取同一个分支、同一种语言。
-    const agentFor=(i,n)=>agentCards[i.id]?.[n];
+    const retryCard={
+      via:'codex',
+      title:['先核对重试结果','Verify the outcome first'],
+      prompt:[
+        'Codex 提示 Server is busy, reconnecting。请先只读核对原任务的最新状态、已写入的文件或提交回执。如果还在重试，等它结束。看不到记录时直接说明缺什么。请区分已完成、待确认和未完成的步骤，再按最后一条提示给出下一步。不要重发任务、重复提交、改设置或输出私人日志。',
+        'Codex shows “Server is busy, reconnecting”. Check the current task status, changed files or submission receipts in read-only mode. If retries are ongoing, wait for the outcome. Say which evidence is unavailable. Separate completed, uncertain and unfinished steps, then suggest what to do based on the final message. Do not resend, submit again, change settings or expose private logs.'
+      ]
+    };
+    const agentFor=(i,n)=>i.retrying?retryCard:agentCards[i.id]?.[n];
     const promptText=(i,n)=>agentFor(i,n)?.prompt[Number(englishUI)]||'';
     const buddyLink=()=>'<a class="buddyLink" href="https://www.workbuddy.cn/" target="_blank" rel="noopener noreferrer">'+tr('WorkBuddy 官网','WorkBuddy website')+icon('out')+'</a>';
     function renderAgent(i,n){
@@ -4985,6 +5034,7 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
       for(const button of detail.querySelectorAll('[data-branch]'))button.setAttribute('aria-pressed',+button.dataset.branch===branch);
     }
     function displayIssue(i,index=0,reveal=true){
+      i=issueForSearch(i);
       current=i;
       clearTimeout(toastTimer);$('copyStatus').textContent='';
       detail.classList.toggle('withLetter',!!i?.support);
@@ -5005,7 +5055,7 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
         '<button data-branch="'+n+'" aria-controls="helpActions">'+esc(p.label)+'</button>').join('')+'</div>';
       detail.innerHTML='<div class="detailHead"><h2 id="issueTitle" tabindex="-1">'+esc(i.title)+'</h2>'+btn('steps',tr('复制步骤','Copy steps'))+'</div>'+
         '<div class="errorLine">'+icon(i.support?'mail':'terminal')+'<code>'+esc(i.error)+'</code>'+
-        (i.support?'<button id="jumpLetter" aria-controls="letterPanel">'+tr('查看话术','View message')+icon('down')+'</button>':'')+'</div><p class="shortLead">'+esc(i.lead)+'</p>'+
+        (i.support?'<button id="jumpLetter" aria-controls="letterPanel">'+tr('查看话术','View message')+icon('down')+'</button>':'')+'</div><p class="shortLead">'+esc(i.lead)+evidenceLink(i)+'</p>'+
         (i.warning?'<p class="caution"><strong>'+tr('注意','Note')+'</strong>'+esc(i.warning)+'</p>':'')+
         (i.id==='codex-quality'||i.id==='reconnect'?'<div id="codexCheck"></div>':'')+
         choices+'<div id="helpActions"></div>';
@@ -5025,8 +5075,19 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
       renderSteps();
       highlight(reveal);
     }
+    function guideHash(hash,push=false){
+      if(location.hash===hash)return;
+      try{
+        if(push)history.pushState({viaGuideList:!selected},'',hash);
+        else history.replaceState(hash==='#help'?null:history.state,'',hash);
+      }catch(error){
+        // Some file viewers allow fragment navigation but reject History API writes.
+        if(location.protocol!=='file:'||error.name!=='SecurityError')throw error;
+        location.hash=hash;
+      }
+    }
     function replaceHash(hash){
-      if(location.hash!==hash)history.replaceState(hash==='#help'?null:history.state,'',hash);
+      guideHash(hash);
       renderedHash=location.hash;
     }
     function choose(index){
@@ -5108,7 +5169,7 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
       if(url.href!==location.href)try{history.replaceState(history.state,'',url.href)}catch{}
     }
     const inSite=siteMenu&&(location.protocol==='https:'||location.protocol==='http:'||
-      (siteMenu.content==='local'&&(home||location.pathname.endsWith('/tool/index.html'))));
+      (siteMenu.content==='local'&&location.pathname.endsWith(home?'/index.html':'/tool/index.html')));
     if(!inSite){
       // 单独保存的离线文件没有网站目录，提供能在本页打开的专题。
       docs.setAttribute('aria-haspopup','dialog');
@@ -5196,12 +5257,12 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
         return false;
       }
       const [,key,num]=location.hash.match(/^#help\/([a-z][a-z0-9-]*)(?:\/([1-9]\d?))?$/)||[];
-      const item=registry.get(key);
+      const item=registry.get(key==='server-busy'?'capacity':key);
       selected=!!item;
       if(item&&!rows.includes(item)){topic='all';search.value='';renderIndex()}
-      if(!list.children.length)renderIndex();
+      if(!list.children.length||Boolean(current?.retrying)!==(key==='server-busy'))renderIndex();
       syncLayout();
-      const showing=item||(rows.includes(current)?current:rows[0]);
+      const showing=item||rows.find(row=>row.id===current?.id)||rows[0];
       displayIssue(showing,item?Number(num||1)-1:GuideSearch.suggest(showing,search.value));
       if(!cameFromGuide||narrow.matches&&selected)window.scrollTo({top:0,behavior:'instant'});
       if(narrow.matches&&selected)$('issueTitle')?.focus({preventScroll:true});
@@ -5228,7 +5289,7 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
       event.preventDefault();
       lastScroll=scrollY;listTop=list.scrollTop;
       const hash=a.getAttribute('href');
-      if(location.hash!==hash)history.pushState({viaGuideList:!selected},'',hash);
+      guideHash(hash,true);
       display();
       if(!event.detail)$('issueTitle').focus({preventScroll:true});
     });

@@ -12,7 +12,7 @@ const diagnostics={
     refs:['local','windows','app','net','workLocal','workSend','support']
   },
   capacity:{
-    path:'codex/selected-model-at-capacity',tool:'capacity',icon:'layers',related:['reconnect','model','auth'],
+    path:'codex/selected-model-at-capacity',review:'2026-12-31',tool:'capacity',icon:'layers',related:['reconnect','model','auth'],
     title:['Codex 报 Selected model is at capacity，换模型仍然失败怎么办？','Codex “Selected Model Is at Capacity” Even After Switching Models'],
     short:['所选模型已满，换模型仍失败','Selected model is at capacity'],
     hint:['分清模型繁忙、用量限制和多模型报错','Check model availability, usage limits and retries.'],
