@@ -94,6 +94,9 @@
         const topic=topics[k];
         if(topic&&!results.some(([url])=>url.split('#')[0]===topic[0]))results.push([topic[0]+anchor,topic[1]]);
       };
+      const first=matches[0];
+      const target=first?.id==='local-reconnect'&&first.plans[GuideSearch.suggest(first,raw)];
+      if(target?.anchor)results.push([topics.computer[0]+'#'+target.anchor,target.title]);
       if(Object.hasOwn(names,q))add(names[q]);
       if(/agents?md/.test(q)&&/不生效|没生效|没照做|不遵守|忽略|没读|未加载|截断|缺失|notworking|notload|notread|ignor|truncat|missing/.test(q))add('agents');
       if(/提示词|职业推荐|自由搭配|prompt|^agents?md$|(?:编辑|写|生成|修改|导入|下载|保存|edit|create|generate|write).*agents?md|agents?md.*(?:生成|修改|怎么写|放哪|编辑|generator|builder|template|location)/.test(q))add('prompts');
@@ -114,7 +117,8 @@
           continue;
         }
         const index=GuideSearch.suggest(item,raw);
-        results.push([item.url+(index?'/'+(index+1):''),item.title]);
+        const label=item.plans[index]?.anchor?t('查看分步检查','Step-by-step checks'):item.title;
+        results.push([item.url+(index?'/'+(index+1):''),label]);
       }
       $('#found').textContent=results.length?t('最相关的结果','Top matches'):t('没有匹配项，请缩短关键词或查看下方分类。','No match. Try fewer words or browse the topics below.');
       $('.directory').hidden=!!results.length;

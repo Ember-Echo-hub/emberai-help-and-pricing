@@ -18,6 +18,7 @@ const GuideSearch=(()=>{
         const e=t.plans[n],hints=[...new Set([...(p.hints||[]),...(e.hints||[])])];
         plans.push({...p,hints});
         const plan={...p,label:e.label,steps:e.steps,check:e.check,extra:e.extra,hints};
+        if(p.anchor)Object.assign(plan,{title:e.title,lead:e.lead});
         if(p.snippet)plan.snippet={...p.snippet,...e.snippet,after:p.snippet.after};
         if(p.alternative)plan.alternative=e.alternative;
         translated.push(plan);
@@ -48,12 +49,29 @@ const GuideSearch=(()=>{
       !/(?:^|\D)(?:401|429)(?!\d)/.test(query.normalize('NFKC'));
   }
   // 先用完整错误代码和短语定位。带时间戳的日志也可命中，泛化词权重更低。
+  // Only a specific target error selects these steps. Keep generic setup and model searches unchanged.
+  function targetPlan(issue,q){
+    if(issue?.id!=='local-reconnect')return 0;
+    const prefix='conversationexecutiontarget';
+    let at=-1,pick=0;
+    issue.plans.forEach((p,i)=>{
+      if(!p.anchor||!p.error)return;
+      const code=clean(p.error),detail=code.slice(prefix.length);
+      if(!code.startsWith(prefix)||!detail)return;
+      let pos=q.lastIndexOf(code);
+      if(pos<0&&(q===detail||q.includes('codex')||q.includes('chatgpt')||q.startsWith('work')))pos=q.lastIndexOf(detail);
+      if(pos>at){at=pos;pick=i}
+    });
+    return pick;
+  }
   function match(records,query,group='all') {
     const raw=query.trim(), q=clean(raw);
     const filter=({issue})=>group==='all'||(group==='case'?!!issue.example:group==='support'?!!issue.support:issue.products.includes(group));
     const candidates=records.filter(filter);
     if(!raw)return candidates.map(r=>r.issue);
     if(!q)return [];
+    const computer=candidates.find(r=>r.issue.id==='local-reconnect')?.issue;
+    if(targetPlan(computer,q))return [computer];
     const hint=/^(chatgpt|codex|api|gpt)/.exec(q)?.[0]||'';
     const rest=hint?q.slice(hint.length):q;
     const product=hint==='gpt'?'chatgpt':hint;
@@ -170,6 +188,7 @@ const GuideSearch=(()=>{
   function suggest(item,query){
     if(!item||!query)return 0;
     const q=clean(query);
+    if(item.id==='local-reconnect')return targetPlan(item,q);
     if(item.id==='reconnect'&&busyRetry(query))return 2;
     if(item.id==='capacity'&&/所有模型|每个模型|换了?模型(也|仍)|allmodels|everymodel|afterswitchingmodels/.test(q))return 1;
     if(item.id==='payment-not-approved'){

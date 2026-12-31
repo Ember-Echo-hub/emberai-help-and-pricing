@@ -223,6 +223,28 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
     const x=items.get(id).example;
     return h('case',t('本机案例','Local case notes'),note('<b>'+esc(x.state)+'</b>'+esc(x.text),'check'));
   };
+  // Keep the public guide, local search and offline steps in sync for each target error.
+  function targetChecks(){
+    const item=items.get('local-reconnect');
+    const show=(n,context)=>{
+      const plan=item.plans[n];
+      return h(plan.anchor,plan.title,
+        '<p class="literal"><code class="sendError">'+esc(plan.error)+'</code></p>'+
+        '<p class="studyFinding">'+esc(plan.lead)+'</p>'+context+
+        steps(item.id,n)+open(item.id,n)+cite());
+    };
+    return show(2,
+      p(t('这条提示没有给出唯一原因。','The message does not identify a single cause. ')+
+        source('app',t('OpenAI 桌面端排障说明','OpenAI’s desktop troubleshooting guide'))+
+        t('列出了同步任务访问文件的条件。任务开始时电脑离线，这一轮可能在云端运行，无法使用本机文件。',
+          ' explains that if the computer was offline when the turn began, a synced task may run in the cloud without access to local files.')))+
+      show(3,
+      p(source('studyMode',t('OpenAI 学习模式说明','OpenAI’s study mode guide'))+
+        t('列出的入口是普通聊天和临时聊天。',' lists regular and Temporary Chat as supported. In ')+
+        source('studyWork',t('报告 #63787','report #63787'))+
+        t('中，用户在 Work 里能选「学习」，发送时才报错。同样的问题在普通聊天里可以发送。这个对照仅适用于开启学习模式的情形。',
+          ', a user could select Study in Work but sending failed. The same question went through in Chat. This comparison only applies when Study was enabled.')));
+  }
   function creationChecks(){
     const discussion='https://github.com/openai/codex/issues/';
     const work=external(discussion+'50014',t('云端任务报告 #50014','Cloud task report #50014'));
@@ -248,7 +270,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         ['#50014','A cloud task in the desktop app failed. Local execution worked and web chat replied.','Compare web and desktop with a harmless short message on the same account. Note the selected run location.'],
         ['#68288','Ordinary text chat failed too. The reporter later saw a required MCP server fail during authorization refresh.','If you see a startup error at the same time, keep the server name and redacted error. Check that service without deleting its configuration.']
       ]))+
-      p(work+' · '+chat+' · '+follow)+
+      p(work+' · '+chat+' · '+follow)+open('local-reconnect',1)+
       p(a('#startup-test',t('本机实验怎样区分启动失败和重连？','How did the local test distinguish startup failure from a retry?'))+' · '+a(link('mcp'),t('核对 MCP 启动与授权','Check MCP startup and authorization')))+cite());
   }
 
@@ -351,6 +373,8 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         [link('reconnect'),t('已发出，随后从 1/5 数到 5/5','It sends, then retries from 1/5 to 5/5'),t('排查重试','Check retries')],
         ['#creation-pending',t('任务还在确认是否创建成功','Task creation is not yet confirmed'),t('核对原任务','Check the original task')],
         ['#work-model',t('提示 requires a Work model','It says “requires a Work model”'),t('对照运行位置','Compare run locations')],
+        ['#installation',t('提示 installation is not registered','It says “installation is not registered”'),t('核对设备与工作区','Check device and workspace')],
+        ['#study-mode',t('选择学习后提示 requires Codex harness routing','Study returns “requires Codex harness routing”'),t('核对聊天模式','Check the chat mode')],
         ['#startup-test',t('必需 MCP 服务启动失败','Required MCP service failed to start'),t('区分启动和重连','Compare startup and retries')],
         [link('workCli'),t('运行工具时才提示 CODEX_CLI_PATH','A tool reports CODEX_CLI_PATH'),t('检查程序路径','Check the launch path')]
       ])+
@@ -368,7 +392,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           ['An old task works, a new task stalls','Keep the old task. Try a new one in the same local folder and record the time.'],
           ['Send works, but files are unavailable','Check the selected project and permissions separately.']
         ]))+p(status()+' · '+a(tool('read-only'),t('文件只读或不能修改','File access checks'))))+
-      creationChecks()+startupChapter({t,h,p,table,copy,asset,external,esc,cite})+
+      creationChecks()+targetChecks()+startupChapter({t,h,p,table,copy,asset,external,esc,cite})+
       h('evidence',t('相同提示，不同环境','Reports from other Windows users'),
         p(t('以下是两位 Windows 用户的公开反馈。用它们对照现象，不能单凭版本号判断原因。','Two Windows users reported these symptoms. Their version numbers alone do not establish the cause.'))+
         table(t(['反馈日期与版本','用户观察到的现象'],['Date and app version','What the user observed']),t([

@@ -4098,9 +4098,11 @@ Codex 能读文件却保存不了，通常是打开的项目范围不对，或�
 
 还没发出消息，发送键就是灰色的。先确认任务选的是这台电脑，再对照普通聊天和新建的本地任务。
 
-内容核对 · 2026-12-27
+内容核对 · 2026-12-31
 
 **注意**　先保留草稿和已有任务。不要反复提交，也不要清空本地应用数据。
+
+### 正在连接这台电脑
 
 1. **对照普通聊天**　复制未发送的文字。在同一账号和工作区打开普通聊天，发一句「只回复 OK」。如果这里也失败，先查看服务状态。
 2. **新建本机任务**　回到出问题的模式，新建空白任务，确认运行位置是这台电脑。选一个有权使用的本地文件夹，输入「只回复 OK」，看发送键能否使用。
@@ -4113,3 +4115,63 @@ Codex 能读文件却保存不了，通常是打开的项目范围不对，或�
 
 - 只有网页能用时，先确认任务是否依赖本地文件。网页能回答问题，不能证明本机文件已经可以访问。
 - 若已成功发送，之后才出现 Reconnecting 1/5 到 5/5，请打开「首次发消息时反复重连」。
+
+### 提示需要 Work 模型，先查什么？
+
+先记录报错发生在普通聊天、Work 还是 Codex，以及任务是在这台电脑还是云端运行。这行提示本身无法证明模型降级。
+
+[查看对应指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/#work-model) · [English guide](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/#work-model)
+
+~~~
+conversation_execution_target requires a Work model
+~~~
+
+1. **保留原任务**　记下报错和时间。查看任务列表和文件改动，避免重复发送原操作。
+2. **对照普通聊天**　在同一账号和工作区新开普通聊天，发送「只回复 OK」。记录它能否正常回复。
+3. **核对运行位置**　如果只在 Work 出错，记下本机或云端。若同时看到必需的 MCP 服务启动失败，单独记录脱敏后的服务错误。
+
+**怎么算修好了**　原先报错的模式和运行位置也能回复测试消息。
+
+**还没解决？**
+
+- 仍失败时，向支持提供应用版本、时区、出错模式和两次对照结果，去掉账号和私人路径。
+
+### 提示 installation is not registered，先查哪台电脑？
+
+先保存草稿，找到存放项目文件的那台电脑。这句提示不足以判断安装损坏，先保留应用数据。
+
+[查看对应指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/#installation) · [English guide](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/#installation)
+
+~~~
+conversation_execution_target installation is not registered
+~~~
+
+1. **核对设备**　在项目电脑上打开桌面应用，确认电脑在线，登录的是原账号和工作区。
+2. **比较新旧任务**　保留原会话。用同一运行位置新建空白任务，只发「只回复 OK」，记录是只有旧任务失败，还是两边都失败。
+3. **单独检查文件访问**　需要本机文件时，选一个已获授权的测试目录，只读核对一个已知文件名。云端能回复不代表能访问该目录。
+
+**怎么算修好了**　原先出错的任务能够继续，需要本机文件时也能看到预期文件。
+
+**还没解决？**
+
+- 公开排障说明未给出这句提示的唯一原因。向支持提供脱敏原文、时间、系统和应用版本，以及旧任务和新任务的结果。
+
+### Work 里选了学习模式却发不出去？
+
+如果选了「学习」才出现这条提示，请在普通聊天或临时聊天里使用学习模式。OpenAI 列出的可用范围不包含 Work。
+
+[查看对应指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/#study-mode) · [English guide](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/#study-mode)
+
+~~~
+conversation_execution_target requires Codex harness routing
+~~~
+
+1. **确认触发条件**　记下提示出现前是否开启了「学习」。没开启时，先记录实际使用的模式，不要把这条报错直接归因给学习功能。
+2. **换到聊天入口**　需要学习模式时，在普通聊天或临时聊天选择「学习」，用一道无需文件的例题试发。
+3. **保留项目任务**　原 Work 任务继续保留。新聊天不会自动获得任务的本机文件，不要为了复测上传项目资料。
+
+**怎么算修好了**　聊天入口能在学习模式下发出例题并收到引导式回复。
+
+**还没解决？**
+
+- 普通聊天也报错时，记录应用版本、时间和两个入口的结果，向支持提供脱敏提示。

@@ -1207,7 +1207,11 @@ test('本机任务页面区分创建待确认、Work 报错和 CLI 实验，保�
       ...(lang==='zh'?['48 次运行','18 次重试','54 次完整','未复现桌面端']:['48 runs','18 actual retries','54 complete','did not reproduce'])])
       assert.ok(body.includes(token),token);
     assert.doesNotMatch(body,/utm_|ProdClub|localStorage|<script/i);
-    if(set===files)assert.ok(set['sitemap.xml'].includes('<loc>'+base+route+'</loc><lastmod>'+lab.checkedOn+'</lastmod>'));
+    if(set===files){
+      // The page may be updated after the startup experiment. Keep the experiment's date in the chapter.
+      assert.ok(topics.computer.review>=lab.checkedOn);
+      assert.ok(set['sitemap.xml'].includes('<loc>'+base+route+'</loc><lastmod>'+topics.computer.review+'</lastmod>'));
+    }
   }
 });
 
@@ -1496,4 +1500,70 @@ test('首页保留原目录，三个问题直达实测章节，满载页可核�
   const rows=require('../site/codex-busy.json').versions.flatMap(v=>v.trials);
   const full=rows.filter(r=>r.error?.includes('at capacity'));
   assert.deepEqual([...new Set(full.map(t=>t.retries.at(-1)||'none'))].sort(),['1/5','5/5','none']);
+});
+
+test('执行目标报错分别指向 Work 模型、设备核对与学习模式，保留原有电脑重连入口',()=>{
+  const item=inputs.guides.issues.find(i=>i.id==='local-reconnect');
+  const cases=[
+    ['requires a Work model','work-model'],
+    ['installation is not registered','installation'],
+    ['requires Codex harness routing','study-mode']
+  ];
+  const lib=Search.bilingual(inputs.guides.issues,inputs.guides.english);
+  for(const lang of ['zh','en']){
+    // Both language selectors use the same bilingual search records. The detail below is localized.
+    const list=lib[lang],db=Search.index(lib.zh,inputs.guides.english);
+    const localIssue=list.find(i=>i.id===item.id);
+    for(const [n,[text,anchor]] of cases.entries()){
+      const literal='conversation_execution_target '+text,plan=localIssue.plans[n+1];
+      assert.equal(plan.error,literal);assert.equal(plan.anchor,anchor);
+      assert.ok(plan.title&&plan.lead&&!plan.title.includes('5/5'));
+      assert.equal(/\p{Script=Han}/u.test(plan.title+plan.lead),lang==='zh');
+      for(const term of [literal,literal.toLowerCase(),text,'ChatGPT Work '+text,'Codex '+literal+' 怎么办','Error:\n'+literal+'.']){
+        for(const category of ['all','ChatGPT','Codex']){
+          const match=Search.match(db,term,category)[0];
+          assert.equal(match?.id,item.id,term);
+          assert.equal(Search.suggest(match,term),n+1,term);
+        }
+        assert.ok(!Search.match(db,term,'API').some(m=>m.id===item.id));
+      }
+    }
+    for(const term of ['Reconnecting to this computer…','正在重新连接到这台电脑','发送键灰了']){
+      const found=Search.match(db,term)[0];assert.equal(found.id,item.id);assert.equal(Search.suggest(found,term),0);
+    }
+    for(const term of ['installation','requires','Model','conversation_execution_target','Printer installation is not registered','Harness setup','not registered']){
+      assert.equal(Search.suggest(localIssue,term),0,term);
+    }
+    assert.equal(Search.suggest(localIssue,'conversation_execution_target requires a Work model\nconversation_execution_target requires Codex harness routing'),3);
+  }
+});
+
+test('电脑重连页提供可直接访问的中英文执行目标对照与学习模式出处，在线和离线分支一致',()=>{
+  const lib=Search.bilingual(inputs.guides.issues,inputs.guides.english);
+  for(const lang of ['zh','en'])for(const set of [files,local]){
+    const route=slug(lang,'computer'),article=markup(set[route+'index.html']).split('<article>')[1].split('</article>')[0];
+    const copies=lib[lang].find(t=>t.id==='local-reconnect').plans;
+    assert.equal(copies.length,4);
+    assert.ok(article.includes('href="#compare"'));
+    for(let i=1;i<=3;i++){
+      const plan=copies[i];
+      assert.equal(article.split('id="'+plan.anchor+'"').length,2);
+      assert.ok(article.includes('href="#'+plan.anchor+'"'));
+      const section=article.split('id="'+plan.anchor+'">')[1].split('</section>')[0];
+      assert.ok(section.includes(plan.error));
+      assert.ok(section.includes('#help/local-reconnect/'+(i+1)+'"'));
+      assert.ok(section.includes('class="citeSection"')&&section.includes('class="studyFinding"'));
+      assert.doesNotMatch(section,/utm_|ProdClub|localStorage|<script/i);
+      if(i===2)assert.ok(section.includes('learn.chatgpt.com/docs/reference/troubleshooting'));
+      if(i===3){
+        assert.ok(section.includes('help.openai.com/en/articles/11780217-'));
+        assert.ok(section.includes('github.com/openai/codex/issues/63787'));
+      }
+    }
+    const raw=set[route+'index.html'];
+    const articleData=extract(raw,/<script type="application\/ld\+json">(.+?)<\/script>/g).map(v=>JSON.parse(v)).find(v=>v['@type']==='Article');
+    for(const key of ['studyMode','studyWork'])assert.ok(articleData.citation.includes(inputs.guides.sources[key][1]));
+    assert.equal(articleData.dateModified,topics.computer.review);
+    assert.equal(articleData.headline,topics.computer.title[Number(lang==='en')]);
+  }
 });

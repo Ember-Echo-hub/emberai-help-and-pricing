@@ -3,13 +3,13 @@
 const checked='2026-12-27';
 const diagnostics={
   computer:{
-    path:'codex/reconnecting-to-this-computer',review:'2026-12-30',tool:'local-reconnect',icon:'link',related:['reconnect','workCli','transport'],
+    path:'codex/reconnecting-to-this-computer',review:'2026-12-31',tool:'local-reconnect',icon:'link',related:['reconnect','workCli','transport'],
     title:['Codex 卡在“正在重新连接到这台电脑”，发送键灰了怎么办？','ChatGPT Work Stuck on “Reconnecting to This Computer” on Windows'],
     short:['正在重新连接到这台电脑','Reconnecting to this computer'],
     hint:['发送键变灰，普通聊天却能用','Send is disabled in Work, but regular chat works.'],
     desc:['ChatGPT Work 或 Codex 借助本机工作时，发送键灰色且一直显示“正在重新连接到这台电脑”？对照普通聊天、新旧本地任务与运行位置，附反馈模板。','If Send stays disabled in a local task, compare regular Chat, Work and Codex on Windows. Check new and existing tasks, then copy a report for support.'],
     lead:["看到“正在重新连接到这台电脑”，能输入却发不出去，先复制草稿，确认任务选中了这台电脑。用同一账号分别试普通聊天和新建本机任务。若消息已经发出，之后才重试到 5/5，按发送后的重连排查。","If “Reconnecting to this computer” leaves Send disabled, copy your draft and confirm the task targets this computer. Compare regular chat and a new local task on the same account. For retries that start after sending, use the 5/5 guide."],
-    refs:['local','windows','app','net','workLocal','workSend','support']
+    refs:['local','windows','app','net','workLocal','workSend','support','studyMode','studyWork']
   },
   capacity:{
     path:'codex/selected-model-at-capacity',review:'2026-12-31',tool:'capacity',icon:'layers',related:['reconnect','model','auth'],
@@ -170,6 +170,7 @@ for(const entry of Object.values(diagnostics)){
   entry.tip=true;
 }
 const labels={
+  studyMode:'OpenAI study mode availability',studyWork:'User report on Study in Work #63787',
   workLocal:'User report on local connections #66690',workSend:'User report on a disabled Send button #65661',
   modeIncident:'OpenAI incident on June 16, 2026 (resolved)',capacityAll:'User report across models #66017',capacityRetry:'User report on retries #67459',
   appWindows:'ChatGPT Windows app',repairWin:'Microsoft app repair',local:'Choose a run location',windows:'Windows desktop app',

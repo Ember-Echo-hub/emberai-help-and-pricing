@@ -424,6 +424,14 @@
     "winsock": [
       "Microsoft · Windows 套接字错误码",
       "https://learn.microsoft.com/en-us/windows/win32/winsock/windows-sockets-error-codes-2"
+    ],
+    "studyMode": [
+      "OpenAI 学习模式的适用范围",
+      "https://help.openai.com/en/articles/11780217-using-study-mode-in-chatgpt"
+    ],
+    "studyWork": [
+      "Work 选择学习模式的用户报告 #63787",
+      "https://github.com/openai/codex/issues/63787"
     ]
   },
   "issues": [
@@ -5599,7 +5607,7 @@
     },
     {
       "id": "local-reconnect",
-      "reviewed": "2026-12-27",
+      "reviewed": "2026-12-31",
       "title": "一直显示「正在重新连接到这台电脑」",
       "products": [
         "ChatGPT",
@@ -5649,7 +5657,7 @@
       "task": "只核对模式、运行位置、环境和公开服务状态，区分发送前的连接等待与发送后的 5/5 重试。",
       "plans": [
         {
-          "label": "",
+          "label": "正在连接这台电脑",
           "steps": [
             [
               "对照普通聊天",
@@ -5673,8 +5681,99 @@
             "只有网页能用时，先确认任务是否依赖本地文件。网页能回答问题，不能证明本机文件已经可以访问。",
             "若已成功发送，之后才出现 Reconnecting 1/5 到 5/5，请打开「首次发消息时反复重连」。"
           ]
+        },
+        {
+          "anchor": "work-model",
+          "error": "conversation_execution_target requires a Work model",
+          "label": "Work model",
+          "title": "提示需要 Work 模型，先查什么？",
+          "lead": "先记录报错发生在普通聊天、Work 还是 Codex，以及任务是在这台电脑还是云端运行。这行提示本身无法证明模型降级。",
+          "steps": [
+            [
+              "保留原任务",
+              "记下报错和时间。查看任务列表和文件改动，避免重复发送原操作。"
+            ],
+            [
+              "对照普通聊天",
+              "在同一账号和工作区新开普通聊天，发送「只回复 OK」。记录它能否正常回复。"
+            ],
+            [
+              "核对运行位置",
+              "如果只在 Work 出错，记下本机或云端。若同时看到必需的 MCP 服务启动失败，单独记录脱敏后的服务错误。"
+            ]
+          ],
+          "check": "原先报错的模式和运行位置也能回复测试消息。",
+          "extra": [
+            "仍失败时，向支持提供应用版本、时区、出错模式和两次对照结果，去掉账号和私人路径。"
+          ],
+          "refs": [
+            "local",
+            "app",
+            "support"
+          ]
+        },
+        {
+          "anchor": "installation",
+          "error": "conversation_execution_target installation is not registered",
+          "label": "安装未注册",
+          "title": "提示 installation is not registered，先查哪台电脑？",
+          "lead": "先保存草稿，找到存放项目文件的那台电脑。这句提示不足以判断安装损坏，先保留应用数据。",
+          "steps": [
+            [
+              "核对设备",
+              "在项目电脑上打开桌面应用，确认电脑在线，登录的是原账号和工作区。"
+            ],
+            [
+              "比较新旧任务",
+              "保留原会话。用同一运行位置新建空白任务，只发「只回复 OK」，记录是只有旧任务失败，还是两边都失败。"
+            ],
+            [
+              "单独检查文件访问",
+              "需要本机文件时，选一个已获授权的测试目录，只读核对一个已知文件名。云端能回复不代表能访问该目录。"
+            ]
+          ],
+          "check": "原先出错的任务能够继续，需要本机文件时也能看到预期文件。",
+          "extra": [
+            "公开排障说明未给出这句提示的唯一原因。向支持提供脱敏原文、时间、系统和应用版本，以及旧任务和新任务的结果。"
+          ],
+          "refs": [
+            "app",
+            "local",
+            "support"
+          ]
+        },
+        {
+          "anchor": "study-mode",
+          "error": "conversation_execution_target requires Codex harness routing",
+          "label": "学习模式",
+          "title": "Work 里选了学习模式却发不出去？",
+          "lead": "如果选了「学习」才出现这条提示，请在普通聊天或临时聊天里使用学习模式。OpenAI 列出的可用范围不包含 Work。",
+          "steps": [
+            [
+              "确认触发条件",
+              "记下提示出现前是否开启了「学习」。没开启时，先记录实际使用的模式，不要把这条报错直接归因给学习功能。"
+            ],
+            [
+              "换到聊天入口",
+              "需要学习模式时，在普通聊天或临时聊天选择「学习」，用一道无需文件的例题试发。"
+            ],
+            [
+              "保留项目任务",
+              "原 Work 任务继续保留。新聊天不会自动获得任务的本机文件，不要为了复测上传项目资料。"
+            ]
+          ],
+          "check": "聊天入口能在学习模式下发出例题并收到引导式回复。",
+          "extra": [
+            "普通聊天也报错时，记录应用版本、时间和两个入口的结果，向支持提供脱敏提示。"
+          ],
+          "refs": [
+            "studyMode",
+            "studyWork",
+            "support"
+          ]
         }
-      ]
+      ],
+      "question": "你看到哪条提示？"
     }
   ],
   "supportReviewed": "2026-12-26",
@@ -9523,7 +9622,7 @@
       "task": "Check the mode, run location, environment and service status. Distinguish a disabled Send button from retries after a message goes out.",
       "plans": [
         {
-          "label": "",
+          "label": "Connecting to this computer",
           "steps": [
             [
               "Check regular chat",
@@ -9547,8 +9646,78 @@
             "If only the web app works, check whether the task requires local files. A web reply does not confirm access to files on this computer.",
             "If the message goes out and then counts from Reconnecting 1/5 to 5/5, use the guide for retries on the first message."
           ]
+        },
+        {
+          "label": "Work model",
+          "title": "Why does the app require a Work model?",
+          "lead": "Record whether you were using Chat, Work or Codex and where the task ran. This line alone cannot show that the model was downgraded.",
+          "steps": [
+            [
+              "Keep the original task",
+              "Note the message and time. Check the task list and any file changes before sending the original request again."
+            ],
+            [
+              "Test regular Chat",
+              "In the same account and workspace, start a new regular chat. Send “Reply only OK” and note whether it works."
+            ],
+            [
+              "Check where it ran",
+              "If only Work fails, note whether it ran locally or in the cloud. If a required MCP server also failed to start, record its redacted error separately."
+            ]
+          ],
+          "check": "The same mode and run location that failed can now return a test reply.",
+          "extra": [
+            "If it persists, share the app version, time zone, mode and comparison with support. Remove account details and private paths."
+          ]
+        },
+        {
+          "label": "Not registered",
+          "title": "Which computer should I check for “installation is not registered”?",
+          "lead": "Save the draft and find the computer that holds the project. This message alone cannot diagnose a damaged installation. Keep app data intact.",
+          "steps": [
+            [
+              "Check the device",
+              "Open the desktop app on the project computer. Keep it online and confirm the same account and workspace are active."
+            ],
+            [
+              "Compare tasks",
+              "Keep the old conversation. Start a blank task in the same run location and send “Reply only OK”. Note whether only the old task fails or both do."
+            ],
+            [
+              "Check file access separately",
+              "If you need local files, check a known filename in a permitted test folder without changing it. A cloud reply cannot confirm local file access."
+            ]
+          ],
+          "check": "The original task can continue and, if needed, can see the expected file.",
+          "extra": [
+            "The troubleshooting guide does not identify a single cause for this message. Give support the redacted error, time, OS and app versions, and the two test results."
+          ]
+        },
+        {
+          "label": "Study mode",
+          "title": "Can I use Study in Work?",
+          "lead": "If this message appeared after selecting Study, use Study in a regular or Temporary Chat. OpenAI excludes Work from the supported modes.",
+          "steps": [
+            [
+              "Check the trigger",
+              "Record whether Study was on when the message appeared. If it was off, note your actual mode and leave the cause open."
+            ],
+            [
+              "Try Chat",
+              "In a regular or Temporary Chat, select Study and send a sample question that needs no files."
+            ],
+            [
+              "Keep the project task",
+              "Keep the original Work task. A new chat does not automatically get its local files. Leave project data out of the test."
+            ]
+          ],
+          "check": "You can send the sample question in Study and get a guided reply in Chat.",
+          "extra": [
+            "If regular Chat also fails, share the app version, time and both results with support. Redact the error first."
+          ]
         }
-      ]
+      ],
+      "question": "Which message do you see?"
     }
   },
   "agents": {

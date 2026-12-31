@@ -88,6 +88,10 @@ function validateEnglish({issues,english,clauses}){
       const e=t.plans[n],tag=i.id+'/'+(n+1);
       assert.ok(text(e.label)===!!p.label&&text(e.check)&&hasLines(e.extra)&&p.extra.length===e.extra.length,tag+' 英文分支不完整');
       assert.ok(e.steps.length===p.steps.length&&e.steps.every(s=>s.length===2&&hasLines(s)),tag+' 英文步骤缺失');
+      if(p.anchor){
+        assert.ok(i.id==='local-reconnect'&&/^[a-z][a-z-]*$/.test(p.anchor)&&p.error?.startsWith('conversation_execution_target '),tag);
+        assert.ok([p.title,p.lead,e.title,e.lead].every(hasText)&&text(e.title)&&text(e.lead),tag);
+      }
       if(e.hints)assert.ok(hasLines(e.hints),tag+' 英文搜索词无效');
       assert.equal(!!p.snippet,!!e.snippet,tag+' 英文代码片段不一致');
       if(p.snippet){
@@ -249,7 +253,8 @@ function manual(data,base=require('./site-url.cjs').currentSite()){
     if(i.warning)out.push('**注意**　'+i.warning,'');
     manualAgent(out,data,i);
     for(const p of i.plans){
-      if(p.label)out.push('### '+p.label,'');
+      if(p.label)out.push('### '+(p.title||p.label),'');
+      if(p.anchor)out.push(p.lead,'','[查看对应指南]('+base+'zh/'+topics.computer.path+'/#'+p.anchor+') · [English guide]('+base+'en/'+topics.computer.path+'/#'+p.anchor+')','');
       if(p.error)out.push('~~~',p.error,'~~~','');
       p.steps.forEach(([title,desc],n)=>{
         out.push((n+1)+'. **'+title+'**　'+inline(desc));

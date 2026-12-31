@@ -192,7 +192,8 @@ function renderPage(ctx,locale,id){
     const records={topics:Object.fromEntries(keys.map(k=>[k,[link(k),tr(topics[k].short)]])),main:guideByIssue,
       names:Object.fromEntries(keys.flatMap(k=>[...topics[k].short,...topics[k].title].map(s=>[Search.clean(s),k]))),
       issues:Search.index(lib.zh,guides.english).map(({issue,words,products},n)=>({words,products,
-        issue:{id:issue.id,products:issue.products,title:topicsHere[n].title,url:tool(issue.id),plans:issue.plans.map(p=>({hints:p.hints}))}}))};
+        issue:{id:issue.id,products:issue.products,title:topicsHere[n].title,url:tool(issue.id),plans:topicsHere[n].plans.map(p=>p.anchor?
+          {anchor:p.anchor,error:p.error,title:p.title}:{hints:p.hints})}}))};
     const byPath=area=>keys.filter(k=>topics[k].path.startsWith(area+'/'));
     const groups=[
       ['all','book',t('全部指南','All guides'),t('全部','All'),keys],

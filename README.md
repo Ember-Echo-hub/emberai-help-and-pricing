@@ -55,7 +55,7 @@
 
 <!-- SCOPE -->
 
-中英文排障工具收录 **47 个问题、84 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。
+中英文排障工具收录 **47 个问题、87 套处理步骤**。按错误原文搜索，选择实际情况，照着步骤复测。支持复制客服模板和部分问题的本机助手提示词。
 
 [提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents) 提供 **10 种职业、17 个任务模板和 96 条提示词**。选好后可以直接复制，也可以下载到项目里长期使用。[如何生成和修改 AGENTS.md →](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/agents-md-generator/)
 
