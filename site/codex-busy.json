@@ -1,0 +1,906 @@
+{
+  "checkedOn": "2026-12-31",
+  "platform": "Windows",
+  "source": "tools/codex-busy-check.cjs",
+  "roundsPerBuild": 3,
+  "transport": "Local HTTP 200 event streams only. Default retry counts. No WebSocket, external service, account, model or partial assistant output. Each trial used an empty temporary project and home.",
+  "requestCheck": {
+    "model": "gpt-5.4",
+    "effort": "high",
+    "input": "Every complete POST was checked for the same synthetic task marker. No request bodies or identifiers retained."
+  },
+  "posts": {
+    "ok": "Simulated OK followed by response.completed",
+    "busy": "response.failed with server_is_overloaded and no retry hint",
+    "wait": "Same error with Retry-After 1 in response.error.headers",
+    "cut": "Stream ended just after response.created with no completion or failure event"
+  },
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {
+          "round": 1,
+          "mode": "control",
+          "posts": [
+            "ok"
+          ],
+          "retries": [],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "bare",
+          "posts": [
+            "busy"
+          ],
+          "retries": [],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "recover",
+          "posts": [
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "stop",
+          "posts": [
+            "wait",
+            "busy"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "fifth",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "full",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "cut",
+          "posts": [
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "alternate",
+          "posts": [
+            "wait",
+            "cut",
+            "wait",
+            "cut",
+            "wait",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "control",
+          "posts": [
+            "ok"
+          ],
+          "retries": [],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "bare",
+          "posts": [
+            "busy"
+          ],
+          "retries": [],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "recover",
+          "posts": [
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "stop",
+          "posts": [
+            "wait",
+            "busy"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "fifth",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "full",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "cut",
+          "posts": [
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "alternate",
+          "posts": [
+            "wait",
+            "cut",
+            "wait",
+            "cut",
+            "wait",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "control",
+          "posts": [
+            "ok"
+          ],
+          "retries": [],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "bare",
+          "posts": [
+            "busy"
+          ],
+          "retries": [],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "recover",
+          "posts": [
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "stop",
+          "posts": [
+            "wait",
+            "busy"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "fifth",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "full",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "cut",
+          "posts": [
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "alternate",
+          "posts": [
+            "wait",
+            "cut",
+            "wait",
+            "cut",
+            "wait",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {
+          "round": 1,
+          "mode": "control",
+          "posts": [
+            "ok"
+          ],
+          "retries": [],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "bare",
+          "posts": [
+            "busy"
+          ],
+          "retries": [],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "recover",
+          "posts": [
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "stop",
+          "posts": [
+            "wait",
+            "busy"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "fifth",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 1,
+          "mode": "full",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "cut",
+          "posts": [
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 1,
+          "mode": "alternate",
+          "posts": [
+            "wait",
+            "cut",
+            "wait",
+            "cut",
+            "wait",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "control",
+          "posts": [
+            "ok"
+          ],
+          "retries": [],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "bare",
+          "posts": [
+            "busy"
+          ],
+          "retries": [],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "recover",
+          "posts": [
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "stop",
+          "posts": [
+            "wait",
+            "busy"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "fifth",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 2,
+          "mode": "full",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "cut",
+          "posts": [
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 2,
+          "mode": "alternate",
+          "posts": [
+            "wait",
+            "cut",
+            "wait",
+            "cut",
+            "wait",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "control",
+          "posts": [
+            "ok"
+          ],
+          "retries": [],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "bare",
+          "posts": [
+            "busy"
+          ],
+          "retries": [],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "recover",
+          "posts": [
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "stop",
+          "posts": [
+            "wait",
+            "busy"
+          ],
+          "retries": [
+            "1/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "fifth",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "ok"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.completed",
+          "error": null,
+          "ok": true,
+          "exit": 0
+        },
+        {
+          "round": 3,
+          "mode": "full",
+          "posts": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "Selected model is at capacity. Please try a different model.",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "cut",
+          "posts": [
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        },
+        {
+          "round": 3,
+          "mode": "alternate",
+          "posts": [
+            "wait",
+            "cut",
+            "wait",
+            "cut",
+            "wait",
+            "cut"
+          ],
+          "retries": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5",
+            "5/5"
+          ],
+          "end": "turn.failed",
+          "error": "stream disconnected before completion: stream closed before response.completed",
+          "ok": false,
+          "exit": 1
+        }
+      ]
+    }
+  ]
+}

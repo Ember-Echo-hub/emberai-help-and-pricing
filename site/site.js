@@ -8,6 +8,10 @@
     $('#restated a[href="#test"]')?.addEventListener('click',e=>{
       if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)lab.querySelector('[data-q="control"]')?.click();
     });
+    $('#missing-reply a[href="#test"]')?.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||lab.querySelector('textarea').value)return;
+      lab.querySelector('[data-q="follow"]')?.click();
+    });
     const openControl=()=>{if(location.hash==='#restated')$('#restated').open=true};
     openControl();
     addEventListener('hashchange',openControl);
@@ -99,6 +103,7 @@
       const id=matches[0]?.id;
       const anchor=id==='reconnect'&&GuideSearch.suggest(matches[0],raw)===3?'#waiting-for-network':
         {'duplicate-charge':'#twice','payment-auth':'#case-4','card-declined':'#case-3','api-quota':'#quota'}[id];
+      if((id==='capacity'||id==='reconnect')&&GuideSearch.busyRetry(raw))add('reconnect','#server-busy');
       if(id)add(main[id],anchor);
       if(q.includes('agentsmd'))add('prompts');
       if(/webvs|appstore|googleplay|iphone|android|苹果|安卓|官网|subscription|开通/.test(q))add('plans');
@@ -111,7 +116,9 @@
       for(const [url,label] of results.slice(0,6)){
         const a=document.createElement('a'),detail=document.createElement('small');
         a.href=url;
-        a.textContent=url.endsWith('#waiting-for-network')?
+        a.textContent=url.endsWith('#server-busy')?
+          t('Codex 服务器繁忙，正在重新连接','Codex · Server is busy, reconnecting'):
+          url.endsWith('#waiting-for-network')?
           t('Codex 等待网络，发送请求失败','Codex waiting for network · Error sending request'):label;
         detail.textContent=url.includes('#help')?t('工具','Tool'):t('指南','Guide');
         a.append(detail);

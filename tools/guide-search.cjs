@@ -36,6 +36,12 @@ const GuideSearch=(()=>{
       return {issue,words:[...new Set(terms.map(clean).filter(Boolean))],products:issue.products.map(clean)};
     });
   }
+  // A busy notice alone is different from a final network, sign-in or usage error.
+  function busyRetry(query){
+    const q=clean(query);
+    return /server(?:is)?busyreconnecting|服务(?:器|端)?(?:繁忙|忙|正忙)(?:正在)?(?:重新连接|重连)/.test(q)&&
+      !/waitingfornetwork|errorsendingrequest|等待网络|发送请求失败|atcapacity|usagelimit|用量上限|401|429|insufficientquota|ratelimitexceeded/.test(q);
+  }
   // 先用完整错误代码和短语定位。带时间戳的日志也可命中，泛化词权重更低。
   function match(records,query,group='all') {
     const raw=query.trim(), q=clean(raw);
@@ -84,6 +90,7 @@ const GuideSearch=(()=>{
     const relay=/ccswitch|中转站|apikeybaseurl|openai官方直连|openai官方登录|openaiofficial/.test(q);
     const viaTool=relay||q.includes('workbuddy');
     const reconnecting=/重连|重新连接|reconnecting|websocket/.test(q)||/[1-5]\s*\/\s*5/.test(raw.normalize('NFKC'));
+    const busy=busyRetry(raw);
     const startProblem=/闪退|无法启动|启动不了|打不开codex|codex打不开|wontopen|crash(?:es)?(?:onstartup)?/.test(q);
     const extension=/插件|扩展|vscode|extension|3221225477|0xc0000005/.test(q);
     const sendFailure=/waitingfornetwork|errorsendingrequest|等待网络|发送请求(?:时出错|时发生错误|失败)/.test(q);
@@ -112,7 +119,7 @@ const GuideSearch=(()=>{
         }
       }
       // 同时出现重连次数和最终错误时，优先最后的错误性质。
-      if(issue.id==='capacity'&&/(atcapacity|容量上限|容量已满|模型已满|模型满载)/.test(q))score+=500;
+      if(issue.id==='capacity'&&(busy||/(atcapacity|容量上限|容量已满|模型已满|模型满载)/.test(q)))score+=500;
       // 发送前连接本机、发送后倒数重试，以及下载时的“上传状态”提示容易被通用词盖过。
       if(issue.id==='local-reconnect'&&/连接到?(?:这台电脑|这台计算机|此电脑|此计算机|本机)|reconnect(?:ing)?to(?:thiscomputer|thispc)|worklocalstuck/.test(q))score+=650;
       if(issue.id==='download'&&/无法获取.*上传状态|failedtogetuploadstatus/.test(q))score+=600;
@@ -133,7 +140,7 @@ const GuideSearch=(()=>{
       }
       if(viaTool&&!intent&&!backToOfficial){
         if(startProblem&&issue.id===(extension?'extension-crash':'startup'))score+=390;
-        if(reconnecting&&issue.id==='reconnect'&&!/401|429|atcapacity/.test(q))score+=370;
+        if(reconnecting&&!busy&&issue.id==='reconnect'&&!/401|429|atcapacity/.test(q))score+=370;
       }
       if(issue.id==='agents'&&/agentsmd/.test(q)&&/忽略|没照做|不听|不按|不生效|不遵|ignor|notfollow/.test(q))score+=1000;
       if(issue.id==='codex-quality'&&(/降智|降质|变笨|偷懒|不按指令|不听指令|质量下降|56luna|runtimesourceoverride|codexrollback|downgradecodex/.test(q)||/(?:^|[^0-9])0\.(?:177\.4|180\.0-alpha)(?!\d)/i.test(raw)))score+=750;
@@ -155,6 +162,7 @@ const GuideSearch=(()=>{
   function suggest(item,query){
     if(!item||!query)return 0;
     const q=clean(query);
+    if(item.id==='reconnect'&&busyRetry(query))return 2;
     if(item.id==='capacity'&&/所有模型|每个模型|换了?模型(也|仍)|allmodels|everymodel|afterswitchingmodels/.test(q))return 1;
     if(item.id==='payment-not-approved'){
       if(/已扣款|有扣款|已入账|pendingcharge|haveacharge|alreadypaid|charged/.test(q))return 1;
@@ -190,6 +198,6 @@ const GuideSearch=(()=>{
     });
     return choice;
   }
-  return {bilingual,index,match,suggest,clean};
+  return {bilingual,index,match,suggest,clean,busyRetry};
 })();
 if(typeof module!=='undefined')module.exports=GuideSearch;

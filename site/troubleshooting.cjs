@@ -3,7 +3,7 @@ const {prompt:qualityPrompt,restatedPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
-const {chapter:studyChapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter}=require('./codex-evidence.cjs');
+const {chapter:studyChapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter}=require('./codex-evidence.cjs');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -51,6 +51,27 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       '<details><summary>'+t('用这两条样例复核评分','Reproduce the scores with example JSON')+'</summary>'+
       p(t('选择「追问复测」，分别粘贴下面两行，每次只粘贴一行。无需向 Codex 发送。','Select Follow-up and paste each line separately. No model request is needed.'))+
       copy(JSON.stringify(first),t('沿用旧数据 · 4/6','Stale data · 4/6'))+copy(JSON.stringify(update),t('正确更新 · 6/6','Updated · 6/6'))+'</details>'+cite());
+  }
+  function missingReply(){
+    const pair='{"ids":["B","D","E"],"total":27';
+    const examples=[
+      [pair,t('缺右花括号，先看原回答是否完整、是否只复制了一部分。','Missing closing brace. Check the original reply and whether you copied it in full.')],
+      ['{}',t('空对象可以解析，但格式不合题意，五项答案都缺失。','An empty object parses but misses the required format and all five answers.')],
+      [pair+'}',t('编号和总和都对。还缺逻辑、代码、测试结果三个字段，格式也丢一分。','The IDs and sum pass. Three fields are missing and the format check fails.')]
+    ];
+    return h('missing-reply',t('重连后 Codex 漏掉要求，怎么判断是否降智？','Did Codex skip instructions after reconnecting, or did the reply cut off?'),
+      '<p class="studyFinding">'+esc(t(
+        '先看原回答是否结束，再数漏了哪些要求。在本站的追问自测中，少了结尾花括号的样例不计分。另一个样例只多了结尾花括号，编号和总和两项得分，合计 2/6。两条都是构造样例，单凭分数无法判断模型是否变差。',
+        'Check whether the reply finished before counting missed instructions. In this follow-up test, one example has no closing brace and gets no score. With just that brace added, the IDs and sum pass for 2/6. These constructed examples cannot establish a change in model quality.'
+      ))+'</p>'+
+      table(t(['追问样例','本站评分','先核对什么'],['Example follow-up','Score here','What to check']),
+        examples.map(([sample,action])=>{
+          const result=grade(sample,true);
+          return [sample,result?result.score+'/6':t('不计分','Unscored'),action];
+        }))+
+      p(t('若只看到 ','If all you got was ')+a(link('reconnect')+'#server-busy','Server is busy, reconnecting')+
+        t('，等任务结束后再看有没有完整回复。若换了模型才恢复，单独记录模型名，等原模型可用后再用同一道题对比。复测时保留原回答。表中样例可直接粘贴到',' wait for the turn to end. If you switched models, note which one replied. Repeat the same task when the original model is available. Keep the original reply intact. Paste each example directly into ')+
+        a('#test',t('追问复测','Follow-up'))+t('，每次一条，无需调用模型。',', one at a time. No model call is needed.'))+cite());
   }
   function loadingCheck(){
     const ids=['root','subdirectory','override'];
@@ -245,7 +266,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         '<details><summary>'+t('查看标准答案与计分方法','Answer key and scoring')+'</summary>'+
         p(t('每项 1 分。首轮合格的是 A、D、E，总和 24。追问移除 A、加入 B，顺序为 B、D、E，总和 27。两轮都应得到 ZXY、&gt;= 和 null。字段的先后顺序没有限制。','One point per check. First turn: A, D, E sum to 24. After the update: B, D, E sum to 27. Both turns require ZXY, &gt;= and null. Key order does not matter.'))+
         p(t('只给能解析的 JSON 对象计分。多行或字段不符会丢掉格式分。若回答本身带着解释或代码围栏，记为格式未遵守，不要删掉解释后把它当成原始满分。','Only parseable JSON objects are scored. Multiple lines or unexpected keys lose the format point. If the reply contains commentary or code fences, record a format failure even if you later remove them.'))+'</details>')+
-      scoreExamples()+
+      scoreExamples()+missingReply()+
       h('compare',t('新对话正常，旧对话却越改越偏？','New chat works, old chat loses track?'),
         p(t('先看两次回答是否都完整。如果一次只收到半段 JSON 就断了，先核对进度，等连接恢复后再测。','Check that both replies finished. If a connection dropped halfway through the JSON, check progress and retry the test once the connection recovers.')+' '+
           a(link('reconnect')+'#browser-works',t('按最后一行报错排查','Check the final connection error')))+
@@ -285,9 +306,11 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         [tool('stream',1),t('已经开始回答，随后连接中断','A reply starts but cuts off'),t('检查未完成的操作','Review unfinished work')],
         ['#retry-test',t('重连后怀疑模型变了','Worried the model changed after a retry'),t('看两版 CLI 断流实测','See the retry experiment')],
         [link('auth'),t('出现 401 Unauthorized','The final error is 401 Unauthorized'),t('核对登录','Check sign-in')],
+        ['#server-busy',t('服务器繁忙，正在重新连接 1/5','Server is busy, reconnecting 1/5'),t('看重试结果','Read the outcome')],
         [link('capacity'),t('最后提示 Selected model is at capacity','The last error says “at capacity”'),t('检查模型与用量','Check model access')]
       ])+
       waitingForNetwork()+sendTest()+browserComparison()+
+      busyChapter({t,h,p,table,copy,asset,external,a,link,esc,cite})+
       receiptChapter({t,h,p,table,copy,asset,external,a,link,esc,cite})+
       routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc})+
       h('compare',t('新对话首条消息重连五次，怎么定位？','Why does the first message retry five times?'),

@@ -418,7 +418,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json','assets/codex-busy.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -1008,7 +1008,8 @@ test('等待网络的两行原始错误可直接阅读、搜索和定位，复�
     const article=extract(site,/<script type="application\/ld\+json">(.+?)<\/script>/g).map(s=>JSON.parse(s)).find(o=>o['@type']==='Article');
     assert.equal(article.url,url);
     // The offline entry retains its own review date when only the online experiment changes.
-    const reviewDates=[inputs.guides.issues.find(i=>i.id==='reconnect').reviewed,JSON.parse(read('site/codex-receipts.json')).checkedOn];
+    const reviewDates=[inputs.guides.issues.find(i=>i.id==='reconnect').reviewed,JSON.parse(read('site/codex-receipts.json')).checkedOn,
+      JSON.parse(read('site/codex-busy.json')).checkedOn];
     assert.equal(article.dateModified,reviewDates.sort().at(-1));
     for(const k of ['net','sendCase','networkCase','app'])assert.ok(article.citation.includes(inputs.guides.sources[k][1]));
     for(const line of phrase.split('\n'))assert.ok(article.description.includes(line));
@@ -1245,7 +1246,11 @@ test('网站和离线版的执行次数与逐次日志一致，重连与质量�
         lab.source,lab.checkedOn,...lab.versions.map(v=>v.version),String(all.reduce((n,t)=>n+t.inputs.length,0)),
         ...(lang==='zh'?['30 个请求','哪些步骤','没有连接真实模型']:['30 requests','actual','No live model'])])
         assert.ok(body.includes(word),word);
-      for(const key of [retry,quality])assert.ok(set['sitemap.xml'].includes('<loc>'+base+key+'</loc><lastmod>'+lab.checkedOn+'</lastmod>'));
+      for(const key of [retry,quality]){
+        const updated=set[key+'index.html'].match(/<time datetime="([^"]+)"/)[1];
+        assert.ok(updated>=lab.checkedOn);
+        assert.ok(set['sitemap.xml'].includes('<loc>'+base+key+'</loc><lastmod>'+updated+'</lastmod>'));
+      }
     }
   }
 });
@@ -1308,4 +1313,121 @@ test('同为 4/6 的四种情况只按完整编号和合计匹配，任意低分
   }
   for(const raw of [sample(['B','D'],'21'),sample(['B','D'],15),sample(['D','E'],36),sample(['B','D'],21).replace('{','{\n'),sample(['B','D'],21).replace('{','{"total":21,')])
     assert.equal(missedUpdate(raw),null);
+});
+
+test('服务器繁忙与等待网络分开查，明确的最后一行和原有分类优先',()=>{
+  const busy=['server is busy, reconnecting /5','Server busy, reconnecting 1/5',
+    'Codex: Server is busy, reconnecting 5/5','服务器繁忙，正在重新连接 1/5','Codex 服务器繁忙，正在重连'];
+  const original=[
+    ['Reconnecting... waiting for network','reconnect',3],
+    ['Connection failed: error sending request','reconnect',3],
+    ['Server is busy, reconnecting 1/5\nSelected model is at capacity. Please try a different model.','capacity',0],
+    ['Server busy, reconnecting 2/5\nConnection failed: error sending request','reconnect',3],
+    ['服务器繁忙，正在重新连接 1/5，最后提示等待网络','reconnect',3],
+    ['Codex 一直重连','reconnect',0],['正在重新连接到这台电脑','local-reconnect',0],
+    ['Codex 突然降智了 漏掉要求 怎么排查和自测','codex-quality',0],
+    ['API server_is_overloaded','api-service',0],['Usage limit reached','usage',0]
+  ];
+  const lib=Search.bilingual(inputs.guides.issues,inputs.guides.english);
+  // Both UI languages use the merged index (index.html) and translated labels.
+  const catalogs=[files,local].flatMap(set=>['zh','en'].map(lang=>
+    JSON.parse(set[lang+'/index.html'].match(/id="catalog">(.+?)<\/script>/)[1]).issues));
+  for(const db of [Search.index(lib.zh,inputs.guides.english),...catalogs]){
+    for(const q of busy){
+      assert.ok(Search.busyRetry(q));
+      const hits=Search.match(db,q);
+      assert.equal(hits[0].id,'capacity',q);
+      const backup=hits.find(item=>item.id==='reconnect');
+      assert.ok(backup);assert.equal(Search.suggest(backup,q),2);
+      assert.equal(Search.match(db,q,'Codex')[0].id,'capacity');
+      assert.ok(!Search.match(db,q,'API').some(item=>item.id==='capacity'));
+    }
+    for(const [q,id,n] of original){
+      assert.equal(Search.busyRetry(q),false,q);
+      const result=Search.match(db,q)[0];
+      assert.equal(result.id,id,q);
+      assert.equal(Search.suggest(result,q),n,q);
+    }
+  }
+});
+
+test('忙碌响应只在事件内指定等待时间，比较两版 CLI 的 48 份完整逐次记录',()=>{
+  const raw=read('site/codex-busy.json'),lab=JSON.parse(raw);
+  const {plans,overload,metrics}=require('./codex-busy-check.cjs');
+  assert.ok(read(lab.source).includes("server.listen(0,'127.0.0.1')"));
+  assert.doesNotMatch(raw,/https?:\/\/|[A-Z]:\\\\|thread_id|authorization|<script|\.codex|@/i);
+  for(const hasWait of [true,false]){
+    const parts=[];
+    overload({writeHead:(n,headers)=>{assert.equal(n,200);assert.equal(headers['Content-Type'],'text/event-stream');
+      assert.ok(!Object.hasOwn(headers,'Retry-After'))},write:t=>parts.push(t),end(){}},1,hasWait);
+    const events=parts.map(part=>JSON.parse(part.split('data: ')[1]));
+    assert.deepEqual(events.map(e=>e.type),['response.created','response.failed']);
+    assert.deepEqual(events[1].response.error,hasWait?{code:'server_is_overloaded',headers:{'Retry-After':'1'}}:{code:'server_is_overloaded'});
+  }
+  assert.throws(()=>metrics([{type:'turn.failed',error:{message:'unrecognized'}}],1,['busy']));
+  const expected={control:['ok'],bare:['busy'],recover:['wait','ok'],stop:['wait','busy'],
+    fifth:[...Array(5).fill('wait'),'ok'],full:Array(6).fill('wait'),cut:Array(6).fill('cut'),
+    alternate:['wait','cut','wait','cut','wait','cut']};
+  assert.deepEqual(Object.keys(plans),Object.keys(expected));
+  assert.equal(lab.roundsPerBuild,3);
+  assert.deepEqual(lab.versions.map(v=>v.version),['0.177.3','0.180.0-alpha.5.1']);
+  let posts=0,retries=0;
+  for(const {trials} of lab.versions){
+    assert.equal(trials.length,24);
+    for(let round=1;round<=lab.roundsPerBuild;round++)for(const [mode,steps] of Object.entries(expected)){
+      const run=trials.find(t=>t.round===round&&t.mode===mode);
+      assert.deepEqual(run.posts,steps);
+      assert.deepEqual(steps.map((_,i)=>plans[mode][i]??plans[mode].at(-1)),steps);
+      assert.deepEqual(run.retries,['1/5','2/5','3/5','4/5','5/5'].slice(0,steps.length-1));
+      const last=steps.at(-1),ok=last==='ok';
+      assert.equal(run.ok,ok);assert.equal(run.exit,Number(!ok));
+      assert.equal(run.end,ok?'turn.completed':'turn.failed');
+      assert.equal(run.error,ok?null:last==='cut'?'stream disconnected before completion: stream closed before response.completed':
+        'Selected model is at capacity. Please try a different model.');
+      posts+=run.posts.length;retries+=run.retries.length;
+    }
+  }
+  assert.equal(posts,180);assert.equal(retries,132);
+});
+
+test('重连与漏项的双语章节可直接到达，页面表格与 CLI 记录及自测评分逐项匹配',()=>{
+  const raw=read('site/codex-busy.json'),lab=JSON.parse(raw),runs=lab.versions.flatMap(v=>v.trials);
+  const {grade}=require('../site/codex-check.js');
+  for(const lang of ['zh','en']){
+    const r=slug(lang,'reconnect'),q=slug(lang,'quality'),zh=lang==='zh';
+    const book=read(zh?'README.md':'README.en.md');
+    for(const set of [files,local]){
+      const suffix=set===files?'':'index.html';
+      const section=(key,anchor)=>{
+        const page=markup(set[key+'index.html']);
+        assert.ok(book.includes('/'+key+'#'+anchor));
+        assert.ok(page.includes('href="#'+anchor+'"'));
+        assert.equal(page.split('id="'+anchor+'"').length,2);
+        assert.ok(set['sitemap.xml'].includes('<loc>'+base+key+'</loc><lastmod>'+lab.checkedOn+'</lastmod>'));
+        const text=page.split('id="'+anchor+'">')[1].split('</section>')[0];
+        assert.ok(text.includes('class="studyFinding"')&&text.includes('class="citeSection"'));
+        assert.doesNotMatch(text,/utm_|ProdClub|localStorage|<script/i);
+        return text;
+      };
+      const b=section(r,'server-busy'),m=section(q,'missing-reply');
+      assert.ok(b.includes(q+suffix+'#missing-reply')&&m.includes(r+suffix+'#server-busy'));
+      for(const token of ['Server is busy, reconnecting 1/5','server_is_overloaded','Retry-After','HTTP 200',
+        'issues/68189','issues/68105','codex-api/src/sse/responses_error.rs','protocol/src/error.rs',
+        lab.source,lab.checkedOn,...lab.versions.map(v=>v.version),'48','180','assets/codex-busy.json'])
+        assert.ok(b.includes(token),token);
+      assert.equal(set['assets/codex-busy.json'],raw);
+      const rows=text=>[...text.matchAll(/<tr>(.*?)<\/tr>/g)].slice(1).map(t=>
+        [...t[1].matchAll(/<td [^>]*>([^<]*)<\/td>/g)].map(x=>x[1].replaceAll('&quot;','"')));
+      const names=['control','bare','recover','stop','fifth','full','cut','alternate'];
+      assert.deepEqual(rows(b).map(a=>a.slice(1)),names.map(mode=>{
+        const group=runs.filter(v=>v.mode===mode),item=group[0];
+        const result=item.ok?(zh?'收到模拟回复':'Mock reply'):item.error.includes('at capacity')?
+          (zh?'模型满载':'At capacity'):(zh?'流中断':'Stream ended early');
+        return [String(group.length),String(item.posts.length),item.retries.at(-1)||'—',result];
+      }));
+      assert.deepEqual(rows(m).map(a=>a[1]),[zh?'不计分':'Unscored','0/6','2/6']);
+      assert.deepEqual(rows(m).map(a=>grade(a[0],true)?.score),[undefined,0,2]);
+      assert.ok(rows(m)[0][0]+'}'===rows(m)[2][0]);
+    }
+  }
 });

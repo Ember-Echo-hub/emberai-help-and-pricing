@@ -11,6 +11,8 @@
 
 [Troubleshoot the Codex send error](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#waiting-for-network). Check task history and changed files before resending. In [six local tests](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#send-test), the server read the full request and then disconnected. All six still showed a send error.
 
+[Server is busy, reconnecting 1/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#server-busy) What does 5/5 tell you? Compare three outcomes in a local test. [How to check an incomplete reply](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#missing-reply)
+
 [Resend after 5/5?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#receipt-test) In one local test condition, 30 POSTs carried the same receipt from a single tool call.
 
 [Does Codex switch models after Reconnecting 5/5?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#retry-test) Two CLI builds, 24 local runs and 108 requests.

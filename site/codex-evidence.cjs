@@ -294,4 +294,61 @@ function receiptChapter({t,h,p,table,copy,asset,external,a,link,esc,cite}){
     copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('工具执行对照','Tool execution test'))+'</details>'+cite());
 }
 
-module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,inspectProxy};
+function busyChapter({t,h,p,table,copy,asset,external,a,link,esc,cite}){
+  const file='codex-busy.json',lab=require('./codex-busy.json');
+  const trials=lab.versions.flatMap(v=>v.trials);
+  const group=mode=>trials.filter(r=>r.mode===mode);
+  const final=trials.filter(r=>r.retries.at(-1)==='5/5');
+  const replies=final.filter(r=>r.ok).length;
+  const capacity=final.filter(r=>r.error?.includes('at capacity')).length;
+  const cuts=final.filter(r=>r.error?.includes('stream closed')).length;
+  const responses=trials.reduce((s,r)=>s+r.posts.length,0);
+  const matrix=[
+    ['control',t('直接回复','Reply immediately')],
+    ['bare',t('报忙，未指定等待时间','Busy without a retry hint')],
+    ['recover',t('报忙一次，给出等待时间，随后回复','Busy with a hint, then a reply')],
+    ['stop',t('两次报忙，仅第一次给出等待时间','Busy twice, only the first with a hint')],
+    ['fifth',t('报忙五次，每次给出等待时间，第六次回复','Five busy events with hints, then a reply')],
+    ['full',t('每次报忙并给出等待时间','Busy with a hint every time')],
+    ['cut',t('每次都提前结束响应流','Every stream ends early')],
+    ['alternate',t('报忙并给出等待时间，和提前结束交替出现','Alternating busy with a hint and early endings')]
+  ].map(([key,label])=>{
+    const runs=group(key),row=runs[0];
+    const outcome=row.ok?t('收到模拟回复','Mock reply'):row.error.includes('at capacity')?t('模型满载','At capacity'):t('流中断','Stream ended early');
+    return [label,String(runs.length),String(row.posts.length),row.retries.at(-1)||'—',outcome];
+  });
+  const repo='https://github.com/openai/codex/';
+  const code=repo+'blob/60f833706f78dd3b923817d27484e6c6b1d79684/codex-rs/';
+  return h('server-busy',t('Codex 提示 Server is busy, reconnecting，要改网络吗？','Codex says “Server is busy, reconnecting”. Should I change my network?'),
+    '<p class="studyFinding">'+esc(t(
+      '先别改网络。等当前重试结束，核对任务进度和最后一行提示。两版 Codex CLI 的本机模拟中，'+final.length+' 次走到 5/5，其中 '+replies+' 次收到模拟回复，'+capacity+' 次提示模型满载，'+cuts+' 次提示流中断。5/5 只能说明重试进度。测试条件由脚本指定，次数不代表实际故障概率。',
+      'Wait for the last message and check task progress before changing network settings. In local tests of two Codex CLI builds, '+final.length+' runs reached 5/5. Of these, '+replies+' received a simulated reply, '+capacity+' ended at capacity and '+cuts+' reported an interrupted stream. The counter shows retry progress. These scripted cases cannot predict real-world odds.'
+    ))+'</p>'+
+    p(t('看到 ','If you see ')+'<code>Server is busy, reconnecting 1/5</code>'+t(
+      '，不要同时重发任务。若最后显示 ',' avoid sending a duplicate task. If the final message says ')+
+      a(link('capacity')+'#usage','Selected model is at capacity')+t(
+      '，再看有没有明确的用量上限和重置时间。需要继续工作时，先检查已改文件，再考虑其他可用模型。若最后报 ',
+      ', check for a separate usage limit and reset time. Review any changed files before trying another available model. For ')+
+      a('#waiting-for-network','waiting for network')+t(' 或 ',' or ')+a('#send-test','error sending request')+
+      t('，按发送失败排查。',', follow the connection checks.'))+
+    p(t('桌面端提示来自公开报告 ','See the reported wording in ')+external(repo+'issues/68189','#68189')+t(' 和 ',' and ')+external(repo+'issues/68105','#68105')+
+      t('。下方只复现 CLI 的重试计数和最终结果，不推定两位用户的故障原因。','. The tests below cover CLI retry counters and outcomes. The cause of either user’s problem is unknown.'))+
+    '<details><summary>'+t('为什么有时只到 1/5 就停了？查看八组对照','Why can retries stop at 1/5? Compare eight cases')+'</summary>'+
+    p(t('同样返回 server_is_overloaded，首次没有等待提示时，六次都直接以模型满载结束。第一次给出等待时间、第二次不再给时，六次都停在 1/5 并提示模型满载。这说明在这两版 CLI 和本机条件下，5 是重试上限，不保证一定重试五次。',
+      'For the same server_is_overloaded error, all six runs without a retry hint ended at capacity immediately. When only the first error included a hint, all six stopped at 1/5 with the capacity message. In this setup, five was a limit. The client could stop sooner.'))+
+    table(t(['模拟端的操作','运行次数','每次请求数','最后计数','每次结果'],['Fixture behavior','Runs','Requests per run','Last counter','Outcome per run']),matrix)+
+    p(t('“—”表示未显示重连计数。最后一组从报忙开始，以流中断结束。同一轮报错可以变化，保留第一条和最后一条，有助于复查。','A dash means there was no numbered retry. The last row starts busy and ends with a cut stream. Save the first and last messages because the failure can change during a turn.'))+
+    p(lab.checkedOn+' · Windows · Codex CLI '+lab.versions.map(v=>v.version).join(' / ')+t(
+      '。'+trials.length+' 次独立运行，共 '+responses+' 个完整请求。模拟端都返回 HTTP 200，使用事件流和默认重试次数。报忙时发送 response.failed，等待提示是该事件的 response.error.headers 中的 Retry-After，测试值为 1 秒。断流时只发送 response.created 就结束。模拟回复由脚本生成。未连接真实模型，也未测试桌面端或 WebSocket。',
+      '. The local endpoint read '+responses+' complete requests across '+trials.length+' isolated runs. All returned HTTP 200 event streams with default client retry limits. Busy events used response.failed. When present, Retry-After was set to one second in response.error.headers inside the event. Early streams ended after response.created. Replies were scripted. No live model, desktop UI or WebSocket was tested.'
+    ))+
+    p(external(code+'codex-api/src/sse/responses_error.rs#L55-L82',t('错误事件解析','Error parsing'))+' · '+
+      external(code+'protocol/src/error.rs#L546-L556',t('重试条件','Retry policy'))+' · '+
+      external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/'+lab.source,t('复现脚本','Reproduction script'))+' · '+
+      '<a href="'+esc(asset(file))+'" download="'+file+'">'+t('逐次记录（JSON）','Run data (JSON)')+'</a>')+
+    p(t('在仓库根目录使用 Node.js 24、Git 和可信的本机 CLI，将示例路径替换为实际路径。','Run from the repository root with Node.js 24, Git and a trusted local CLI. Substitute the executable path.'))+
+    copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('重试计数对照','Retry counter test'))+'</details>'+
+    p(a(link('quality')+'#missing-reply',t('重连后怀疑 Codex 降智？先区分未收到完整回答和漏掉要求','Does Codex seem worse after reconnecting? Check whether the reply finished')))+cite());
+}
+
+module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,inspectProxy};

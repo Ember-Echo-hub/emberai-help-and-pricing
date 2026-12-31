@@ -216,6 +216,10 @@ const CodexCheck=(()=>{
       ['reconnect',2,t('每次都到 5/5，仍没回复','Still no reply after 5/5'),
         t('展开最后一行，记下错误码和时间。对比同一网络下普通聊天和新建 Codex 任务，再查看服务状态。','Expand the last error and note the code and time. Compare a regular chat and a fresh Codex task on the same network, then check service status.'),t('检查最终错误','Check the final error')]
     ];
+    if(document.getElementById('server-busy')){
+      paths.push(['#server-busy',0,t('服务器繁忙，正在重新连接','Server is busy, reconnecting'),
+        t('先等当前重试结束。检查已完成的操作，再看最后一行是模型满载还是连接中断。','Let the current retry finish. Check completed work and see whether the final message reports capacity or a dropped connection.'),t('看重试结果','Read the outcome')]);
+    }
     if(document.getElementById('browser-works')){
       paths.push(['#browser-works',0,t('网页能用，客户端仍重连','Browser works, app keeps reconnecting'),
         t('看报错发生在登录、发送还是回答中途。对照 1006、10061、403 和工作区超时。','Note whether sign-in, send or the reply failed. Check 1006, 10061, 403 or a workspace timeout.'),t('按报错核对','Match the error')]);

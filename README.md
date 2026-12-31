@@ -9,6 +9,8 @@
 
 [Codex 等待网络，发送请求失败怎么办？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#waiting-for-network) 重发前先查任务记录和文件变更。[本机对照试验](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#send-test)中，服务器读完请求后再断开，6 次都提示发送失败。
 
+[服务器繁忙，正在重新连接 1/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#server-busy) 为什么同样到 5/5，可能收到回复、提示满载或中断？[重连后漏了要求，怎么判断是否降智？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#missing-reply)
+
 [5/5 后要重新提交吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#receipt-test) 本机模拟中，有一组每次运行都有 30 个请求带着同一个回执，工具只执行了一次。
 
 [Codex 重连到 5/5 会换模型、降智吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#retry-test) 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。

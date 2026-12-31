@@ -38,6 +38,7 @@ function fieldChecks(base,en,guides){
   const quote='> '+error.split('\n').join('<br>\n> ')+'\n\n';
   return en?
     quote+'[Troubleshoot the Codex send error]('+href('reconnect','waiting-for-network')+'). Check task history and changed files before resending. In [six local tests]('+href('reconnect','send-test')+'), the server read the full request and then disconnected. All six still showed a send error.\n\n'+
+    '[Server is busy, reconnecting 1/5]('+href('reconnect','server-busy')+') What does 5/5 tell you? Compare three outcomes in a local test. [How to check an incomplete reply]('+href('quality','missing-reply')+')\n\n'+
     '[Resend after 5/5?]('+href('reconnect','receipt-test')+') In one local test condition, 30 POSTs carried the same receipt from a single tool call.\n\n'+
     '[Does Codex switch models after Reconnecting 5/5?]('+href('reconnect','retry-test')+') Two CLI builds, 24 local runs and 108 requests.\n\n'+
     '[Does Codex lose context after a retry?]('+href('reconnect','retry-context')+') All 36 follow-up requests across six interrupted local sessions still carried the first user marker. [Why a child AGENTS.md can be missing]('+href('quality','instruction-size')+') compares two files with the same character count.\n\n'+
@@ -46,6 +47,7 @@ function fieldChecks(base,en,guides){
     '[Does a retry reload AGENTS.md?]('+href('quality','rule-reload')+') After a mid-turn edit, 0/60 local retries carried the new marker. [Read the experiment log](./CODEX-RECONNECTING.md)\n\n'+
     'See the [Windows proxy comparison]('+href('reconnect','windows-flags')+'), [worked follow-up scores]('+href('quality','scoring')+') and [AGENTS.md loading test]('+href('quality','instructions')+').':
     quote+'[Codex 等待网络，发送请求失败怎么办？]('+href('reconnect','waiting-for-network')+') 重发前先查任务记录和文件变更。[本机对照试验]('+href('reconnect','send-test')+')中，服务器读完请求后再断开，6 次都提示发送失败。\n\n'+
+    '[服务器繁忙，正在重新连接 1/5]('+href('reconnect','server-busy')+') 为什么同样到 5/5，可能收到回复、提示满载或中断？[重连后漏了要求，怎么判断是否降智？]('+href('quality','missing-reply')+')\n\n'+
     '[5/5 后要重新提交吗？]('+href('reconnect','receipt-test')+') 本机模拟中，有一组每次运行都有 30 个请求带着同一个回执，工具只执行了一次。\n\n'+
     '[Codex 重连到 5/5 会换模型、降智吗？]('+href('reconnect','retry-test')+') 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。\n\n'+
     '[Codex 重连后会丢上下文吗？]('+href('reconnect','retry-context')+') 本机模拟 6 轮断流，36 次追问请求都带着首轮标记。[降智还是项目指令没读到？]('+href('quality','instruction-size')+') 对照同样字符数的两份 AGENTS.md，查看哪条规则消失了。\n\n'+
