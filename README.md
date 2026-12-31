@@ -15,6 +15,8 @@
 
 [Codex 重连到 5/5 会换模型、降智吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#retry-test) 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。
 
+[重连到 5/5 后，怎么回到原任务？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#resume-last) 在同目录另开测试后，对照 `codex exec resume --last` 和指定原会话 ID 的结果。
+
 [Codex 重连后会丢上下文吗？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#retry-context) 本机模拟 6 轮断流，36 次追问请求都带着首轮标记。[降智还是项目指令没读到？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#instruction-size) 对照同样字符数的两份 AGENTS.md，查看哪条规则消失了。
 
 [网页正常，Codex 却一直重连？](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#proxy-route) 对照服务停用与代理失效，检查 .env 旧设置，无需公开配置。

@@ -435,7 +435,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json','assets/codex-busy.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json','assets/codex-busy.json','assets/codex-resume.json',
     ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -1026,7 +1026,7 @@ test('等待网络的两行原始错误可直接阅读、搜索和定位，复�
     assert.equal(article.url,url);
     // The offline entry retains its own review date when only the online experiment changes.
     const reviewDates=[inputs.guides.issues.find(i=>i.id==='reconnect').reviewed,JSON.parse(read('site/codex-receipts.json')).checkedOn,
-      JSON.parse(read('site/codex-busy.json')).checkedOn];
+      JSON.parse(read('site/codex-busy.json')).checkedOn,JSON.parse(read('site/codex-resume.json')).checkedOn];
     assert.equal(article.dateModified,reviewDates.sort().at(-1));
     for(const k of ['net','sendCase','networkCase','app'])assert.ok(article.citation.includes(inputs.guides.sources[k][1]));
     for(const line of phrase.split('\n'))assert.ok(article.description.includes(line));
@@ -1565,5 +1565,70 @@ test('电脑重连页提供可直接访问的中英文执行目标对照与学�
     for(const key of ['studyMode','studyWork'])assert.ok(articleData.citation.includes(inputs.guides.sources[key][1]));
     assert.equal(articleData.dateModified,topics.computer.review);
     assert.equal(articleData.headline,topics.computer.title[Number(lang==='en')]);
+  }
+});
+
+test('恢复实验只记录用户消息里的合成标记，六种操作在每轮各出现一次',()=>{
+  const raw=read('site/codex-resume.json'),lab=JSON.parse(raw);
+  const {plans,observe}=require('./codex-resume-check.cjs');
+  assert.match(read(lab.source),/server\.listen\(0,'127\.0\.0\.1'\)/);
+  assert.doesNotMatch(raw,/https?:\/\/|[A-Z]:\\\\|thread_id|authorization|<script|\.codex|[a-f0-9]{8}-[a-f0-9]{4}-|@/i);
+  const fake={model:'gpt-5.4',reasoning:{effort:'high'},stream:true,input:[
+    {role:'user',content:'FIRST_TASK_943'},{role:'assistant',content:'PROBE_ONLY_234'},
+    {role:'developer',content:'SECOND_STEP_816'},{role:'user',content:'CONTINUE_572'}]};
+  assert.deepEqual(observe(fake),{markers:{task:true,step:false,probe:false,follow:true},last:'follow'});
+  assert.throws(()=>observe({...fake,stream:false}));
+  assert.equal(lab.roundsPerBuild,3);
+  assert.deepEqual(lab.versions.map(v=>v.version),['0.177.3','0.180.0-alpha.5.1']);
+  assert.equal(plans.length,6);
+  const rows=lab.versions.flatMap(v=>v.trials);
+  assert.equal(rows.length,36);
+  assert.equal(rows.reduce((n,v)=>n+v.posts,0),288);
+  assert.equal(rows.reduce((n,v)=>n+v.retries.length,0),150);
+  for(const {trials} of lab.versions){
+    assert.equal(trials.length,plans.length*lab.roundsPerBuild);
+    for(let k=1;k<=lab.roundsPerBuild;k++)for(const {step,probe,select} of plans){
+      const sample=trials.filter(r=>r.round===k&&r.step===step&&r.probe===probe&&r.select===select);
+      assert.equal(sample.length,1);
+      const r=sample[0],cut=step==='cut',same=probe==='same'&&select==='last';
+      assert.equal(r.stepState,cut?'turn.failed':'turn.completed');
+      assert.deepEqual(r.retries,cut?['1/5','2/5','3/5','4/5','5/5']:[]);
+      assert.equal(r.stepPosts,1+r.retries.length);
+      assert.equal(r.posts,r.stepPosts+(probe==='none'?2:3));
+      assert.equal(r.selected,same?'probe':'task');
+      assert.deepEqual(r.follow,{task:!same,step:!same,probe:same,follow:true});
+    }
+  }
+});
+
+test('中英文重连指南的恢复步骤、五组断流对照、不断流对照和原始记录相符',()=>{
+  const raw=read('site/codex-resume.json'),lab=JSON.parse(raw);
+  const runs=lab.versions.flatMap(v=>v.trials);
+  for(const lang of ['zh','en']){
+    const r=slug(lang,'reconnect'),q=slug(lang,'quality');
+    const book=read(lang==='zh'?'README.md':'README.en.md');
+    assert.ok(book.includes('/'+r+'#resume-last)'));
+    for(const set of [files,local]){
+      const suffix=set===files?'':'index.html',page=set[r+'index.html'],quality=set[q+'index.html'];
+      const part=page.split('<section class="chapter" id="resume-last">')[1].split('</section>')[0];
+      assert.equal(set['assets/codex-resume.json'],raw);
+      assert.equal(extract(page,/id="(resume-last)"/g).length,1);
+      assert.ok(extract(page,/href="(#resume-last)"/g).length>=2);
+      for(const t of ['class="studyFinding"','class="citeSection"','codex exec resume --last','--ephemeral','thread.started','thread_id','<code translate="no">codex exec --sandbox read-only resume SESSION_ID',lab.checkedOn,lab.source,'assets/codex-resume.json','https://learn.chatgpt.com/docs/non-interactive-mode',...lab.versions.map(v=>v.version)])
+        assert.ok(part.includes(t),t);
+      assert.ok(quality.includes(r+suffix+'#resume-last'));
+      assert.ok(part.includes(q+suffix+'#compare'));
+      const table=extract(part,/<tr>([\s\S]*?)<\/tr>/g).slice(1).map(row=>extract(row,/<td[^>]*>([^<]*)<\/td>/g));
+      assert.equal(table.length,5);
+      const plan=require('./codex-resume-check.cjs').plans.filter(p=>p.step==='cut');
+      plan.forEach(({probe,select},i)=>{
+        const bunch=runs.filter(v=>v.step==='cut'&&v.probe===probe&&v.select===select);
+        assert.equal(bunch.length,6);
+        const count=fn=>bunch.filter(fn).length+'/'+bunch.length;
+        assert.deepEqual(table[i].slice(1),[select==='id'?(lang==='zh'?'原会话 ID':'Original ID'):'--last',count(r=>r.selected==='task'),count(r=>r.follow.task&&r.follow.step)]);
+      });
+      assert.ok(part.includes(lang==='zh'?'即使没有重连':'without a disconnect'));
+      assert.ok(part.includes(lang==='zh'?'未测试桌面端':'desktop app'));
+    }
   }
 });

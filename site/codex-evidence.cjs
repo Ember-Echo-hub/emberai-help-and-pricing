@@ -351,4 +351,46 @@ function busyChapter({t,h,p,table,copy,asset,external,a,link,esc,cite}){
     p(a(link('quality')+'#missing-reply',t('重连后怀疑 Codex 降智？先区分未收到完整回答和漏掉要求','Does Codex seem worse after reconnecting? Check whether the reply finished')))+cite());
 }
 
-module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,inspectProxy};
+function resumeChapter({t,h,p,table,copy,source,asset,external,a,link,esc,cite}){
+  const file='codex-resume.json',lab=require('./codex-resume.json');
+  const runs=lab.versions.flatMap(v=>v.trials);
+  const group=(step,probe,select)=>runs.filter(r=>r.step===step&&r.probe===probe&&r.select===select);
+  const selected=(rows,id)=>rows.filter(r=>r.selected===id).length+'/'+rows.length;
+  const markers=rows=>rows.filter(r=>r.follow.task&&r.follow.step).length+'/'+rows.length;
+  const recent=group('cut','same','last'),original=group('cut','same','id');
+  const cases=[
+    [t('没开测试会话','No test chat'),'none','last'],
+    [t('同目录测试','Test in the same folder'),'same','last'],
+    [t('同目录测试','Test in the same folder'),'same','id'],
+    [t('另一项目目录测试','Test in another project folder'),'other','last'],
+    [t('同目录用 --ephemeral 测试','Same folder with --ephemeral'),'ephemeral','last']
+  ];
+  const baseline=group('complete','same','last');
+  const builds=lab.versions.map(b=>b.version).join(t(' 和 ',' and '));
+  return h('resume-last',t('Codex 重连到 5/5 后，怎么继续原来的任务？','How do I resume the right Codex task after Reconnecting 5/5?'),
+    p(t('先回到原对话，核对任务记录和文件改动。刚开过新对话测试网络？看看当前对话里有没有原来的要求。确认上一步是否完成，再继续未做的部分。','Return to the original conversation and check the task log and file changes. If you opened a test chat to check the connection, look for the original request in the chat you are about to continue. Verify what finished before restarting work.'))+
+    '<p class="studyFinding">'+esc(t(
+      '默认情况下，codex exec resume --last 会选择当前目录最近保存的会话。两版 Windows CLI 的本机断流实验中，同目录另开测试后，'+selected(recent,'probe')+' 次选中了测试会话。改用原会话 ID，'+markers(original)+' 次后续请求都带着原任务和中断那一轮的文字标记。',
+      'By default, codex exec resume --last selects the most recent saved session in the current directory. In local disconnect tests on two Windows CLI builds, it picked the newer test chat in '+selected(recent,'probe')+' runs. With the original session ID, '+markers(original)+' follow-ups included markers from both the first prompt and the interrupted turn.'
+    ))+'</p>'+
+    p(t('如果原任务用的是 codex exec --json，请从原输出的 thread.started 事件里找到 thread_id。用它替换下例的 SESSION_ID。命令会发送一次新请求，先核对目录和权限。请勿公开编号或日志。','If you ran the original task with codex exec --json, look for the thread_id in its thread.started event. Replace SESSION_ID below with that value. This sends a new request, so check the working directory and permissions first. Keep the ID and logs private.'))+
+    '<p class="literal"><code translate="no">'+esc(t('codex exec --sandbox read-only resume SESSION_ID "只复述原任务和最后一条要求，不执行操作"','codex exec --sandbox read-only resume SESSION_ID "Restate the original task and my last instruction. Take no action."'))+'</code></p>'+
+    p(source('commands',t('会话选择规则','Session selection rules'))+' · '+
+      external('https://learn.chatgpt.com/docs/non-interactive-mode',t('OpenAI 的命令行事件示例','OpenAI CLI event examples'))+' · '+
+      a(link('quality')+'#compare',t('确认在原对话，仍然漏要求？','Still missing instructions in the original chat?')))+
+    '<details><summary>'+t('查看 '+runs.length+' 组本机对照与复现方法','Inspect all '+runs.length+' local trials and reproduce the test')+'</summary>'+
+    p(t('下表只列出第二轮断流并重试到 5/5 的组。每行记录最后一次恢复选中了哪个会话，以及发出的请求里有没有两轮原文标记。','These rows cover runs where the second turn failed after retry 5/5. We checked the resumed session ID and looked for both original prompt markers in the last request.'))+
+    table(t(['断流后','恢复方式','选中原会话','带两轮标记'],['After interruption','Resume with','Original session','Both markers']),
+      cases.map(([label,probe,mode])=>{
+        const sample=group('cut',probe,mode);
+        return [label,mode==='last'?'--last':t('原会话 ID','Original ID'),selected(sample,'task'),markers(sample)];
+      }))+
+    p(t('另做了不断流的对照。同目录另开测试后，--last 也有 '+selected(baseline,'probe')+' 次选中了测试会话。即使没有重连，也会出现这一结果。','As a control we let the second turn finish normally. After a test in the same folder, --last still picked the test session in '+selected(baseline,'probe')+' runs. The switch also happened without a disconnect.'))+
+    p(lab.checkedOn+' · '+builds+' · '+t('每版每种情况做三次，使用独立的临时项目和 CODEX_HOME。模拟服务在 response.created 后结束响应流，正常时固定回复 OK。只核对 codex exec 的会话与请求内容，未测试桌面端或实际模型回答。','Three runs per case per build, each with a fresh project and CODEX_HOME. The mock service ended interrupted streams after response.created and otherwise replied OK. We inspected codex exec session selection and outgoing messages only. The desktop app and live model responses were outside this test.'))+
+    p(external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/'+lab.source,t('复现脚本','Reproduction script'))+' · '+
+      '<a href="'+esc(asset(file))+'" download="'+file+'">'+t('逐次记录（JSON）','Run data (JSON)')+'</a>')+
+    copy('node '+lab.source+' "D:\\Codex\\codex.exe" '+lab.roundsPerBuild,t('在仓库根目录运行，需 Node.js 24 和 Git，替换为可信的 CLI 路径','Run from the repository root with Node.js 24 and Git. Use your trusted CLI path.'))+
+    '</details>'+cite());
+}
+
+module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter,inspectProxy};

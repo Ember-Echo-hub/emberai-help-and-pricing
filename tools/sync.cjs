@@ -41,6 +41,7 @@ function fieldChecks(base,en,guides){
     '[Server is busy, reconnecting 1/5]('+href('reconnect','server-busy')+') What does 5/5 tell you? Compare three outcomes in a local test. [How to check an incomplete reply]('+href('quality','missing-reply')+')\n\n'+
     '[Resend after 5/5?]('+href('reconnect','receipt-test')+') In one local test condition, 30 POSTs carried the same receipt from a single tool call.\n\n'+
     '[Does Codex switch models after Reconnecting 5/5?]('+href('reconnect','retry-test')+') Two CLI builds, 24 local runs and 108 requests.\n\n'+
+    '[Back to the wrong task after 5/5?]('+href('reconnect','resume-last')+') Compare `codex exec resume --last` with the original session ID after testing in a new chat.\n\n'+
     '[Does Codex lose context after a retry?]('+href('reconnect','retry-context')+') All 36 follow-up requests across six interrupted local sessions still carried the first user marker. [Why a child AGENTS.md can be missing]('+href('quality','instruction-size')+') compares two files with the same character count.\n\n'+
     '[Browser works but Codex keeps reconnecting?]('+href('reconnect','proxy-route')+') Compare a stopped provider with a stale proxy setting. Check for old entries without printing their values.\n\n'+
     '[Where did the connection fail?]('+href('reconnect','browser-works')+') Compare sign-in, send errors and interrupted replies in [18 public Codex reports](./CODEX-NETWORK-CASES.md). [Compare new and existing chats by turn]('+href('quality','compare')+'). [Retry or context compaction?]('+href('quality','compaction')+')\n\n'+
@@ -50,6 +51,7 @@ function fieldChecks(base,en,guides){
     '[服务器繁忙，正在重新连接 1/5]('+href('reconnect','server-busy')+') 为什么同样到 5/5，可能收到回复、提示满载或中断？[重连后漏了要求，怎么判断是否降智？]('+href('quality','missing-reply')+')\n\n'+
     '[5/5 后要重新提交吗？]('+href('reconnect','receipt-test')+') 本机模拟中，有一组每次运行都有 30 个请求带着同一个回执，工具只执行了一次。\n\n'+
     '[Codex 重连到 5/5 会换模型、降智吗？]('+href('reconnect','retry-test')+') 两版 CLI、24 轮本机模拟、108 次请求，附逐次记录和复现脚本。\n\n'+
+    '[重连到 5/5 后，怎么回到原任务？]('+href('reconnect','resume-last')+') 在同目录另开测试后，对照 `codex exec resume --last` 和指定原会话 ID 的结果。\n\n'+
     '[Codex 重连后会丢上下文吗？]('+href('reconnect','retry-context')+') 本机模拟 6 轮断流，36 次追问请求都带着首轮标记。[降智还是项目指令没读到？]('+href('quality','instruction-size')+') 对照同样字符数的两份 AGENTS.md，查看哪条规则消失了。\n\n'+
     '[网页正常，Codex 却一直重连？]('+href('reconnect','proxy-route')+') 对照服务停用与代理失效，检查 .env 旧设置，无需公开配置。\n\n'+
     '[登录、发送还是回答中途断开？]('+href('reconnect','browser-works')+') 按报错对照 [18 份公开报告](./CODEX-NETWORK-CASES.md)。[新旧对话按首轮和追问分别比较]('+href('quality','compare')+')。[重连和上下文压缩有什么区别？]('+href('quality','compaction')+')\n\n'+

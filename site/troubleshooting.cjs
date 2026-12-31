@@ -3,7 +3,7 @@ const {prompt:qualityPrompt,restatedPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
-const {chapter:studyChapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter}=require('./codex-evidence.cjs');
+const {chapter:studyChapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter}=require('./codex-evidence.cjs');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -130,6 +130,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         2:t('保持账号、应用和模型不变，换到另一个允许使用的网络，再用新对话试一次。若只在原网络失败，请管理员核对 HTTPS、TCP 443 上的 WebSocket 升级和长连接超时。','Keep the account, app and model fixed. Try one fresh chat on a different permitted network. If only the original network fails, ask IT to check HTTPS, WebSocket upgrades over TCP 443 and long connection timeouts.'),
         3:t('两种网络均失败时，核对应用版本和最近的配置变动。若配置过本机转发，检查当前提供方的 base_url 和转发服务是否运行。保留防火墙和证书校验。','If both networks fail, check the app version and recent configuration changes. If you use a local gateway, check the active provider’s base_url and whether that service is running. Keep the firewall and certificate checks enabled.')
       })+
+      p(a('#resume-last',t('测完网络后，怎么继续原来的任务？','How do I get back to the original task after testing the connection?')))+
       '<h3>'+t('为什么网页能用，桌面端却不行？','Why does the browser work while the desktop app fails?')+'</h3>'+
       p(source('net',t('OpenAI 的网络说明','OpenAI’s network guide'))+
         t('列出了 Codex 使用的 WebSocket 连接。普通网页能加载，并不能验证应用的握手和长连接。',' describes the WebSocket connection Codex can use. Loading a webpage does not test the app’s handshake or a long-lived connection.'))+
@@ -294,6 +295,8 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           a(link('reconnect')+'#browser-works',t('按最后一行报错排查','Check the final connection error')))+
         p(a('#test',t('在自测区保存对照记录','Save runs in the response check'))+' · '+t('每次选好“新对话”或“已有对话”。最近 6 条记录按首轮、追问和一次写全分行，每格显示该组最后保存的一次。“—”表示还缺记录。旧版中按追问保存的对照成绩仍留在原行，比较前请按新标签复测。','Choose New chat or Existing chat for each run. The last six runs show the latest score in each group, with a separate row for controls. A dash means a missing run. Control scores saved under Follow-up in earlier versions remain there. Retest using the new tab before comparing.'))+
         p(t('先记下客户端版本、工作区、模型和推理强度。在两个新对话里分别完成首轮和追问。再用相同题目测一次出现问题的旧对话。一次只改一个条件，首轮只和首轮比。','Record the app version, workspace, selected model and reasoning effort. Run both turns in two fresh chats. Repeat in the affected chat. Change one variable at a time and compare like turns.'))+
+        p(t('做完自测，先回到原任务。比如原要求是“导出时保留编号前面的零”，在测试对话里只说“继续”，这条要求可能根本没传过去。','Return to the original task after the test. If you asked to keep leading zeros in exported IDs, a new test chat may never have received that requirement. ')+
+          a(link('reconnect')+'#resume-last',t('命令行里，为什么 --last 选中了测试对话？','Why did --last reopen the test session?')))+
         table([t('复测现象','Observation'),t('下一步','Next check')],[
           [t('新对话两次正常，旧对话漏要求','Only the older chat misses constraints'),t('另起对话，只带入目标、已完成的改动和验收条件。对涉及文件的任务，核对实际文件差异。','Start fresh with the goal, completed changes and acceptance criteria. Inspect the actual file diff.')],
           [t('首轮正确，追问仍用旧数据','Follow-up keeps old values'),t('检查追问是否发在同一对话。用一条消息写全更新后的规则再测，区分更新遗漏与计算错误。','Verify the thread, then repeat all updated instructions in one message to separate missed updates from arithmetic errors.')],
@@ -334,6 +337,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       waitingForNetwork()+sendTest()+browserComparison()+
       busyChapter({t,h,p,table,copy,asset,external,a,link,esc,cite})+
       receiptChapter({t,h,p,table,copy,asset,external,a,link,esc,cite})+
+      resumeChapter({t,h,p,table,copy,source,asset,external,a,link,esc,cite})+
       routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc})+
       h('compare',t('新对话首条消息重连五次，怎么定位？','Why does the first message retry five times?'),
         p(t('保存草稿，先看服务状态。保持账号、模型、工作目录和网络不变，新建对话 A，发“只回复 OK”。收到完整回复后再发一次。在新对话 B 重复同样操作，分别记录首条和第二条是否重连。若首条一直失败，不必继续发送，直接看最后一行。','Save the draft and check service status. Keep the account, model, working directory and network fixed. In new chat A, send “Reply only OK” and repeat after a complete reply. Do the same in new chat B. Record retries on each turn. If the first message never completes, stop and check the final error.'))+

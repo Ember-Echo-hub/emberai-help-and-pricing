@@ -17,6 +17,8 @@
 
 [Does Codex switch models after Reconnecting 5/5?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#retry-test) Two CLI builds, 24 local runs and 108 requests.
 
+[Back to the wrong task after 5/5?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#resume-last) Compare `codex exec resume --last` with the original session ID after testing in a new chat.
+
 [Does Codex lose context after a retry?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#retry-context) All 36 follow-up requests across six interrupted local sessions still carried the first user marker. [Why a child AGENTS.md can be missing](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#instruction-size) compares two files with the same character count.
 
 [Browser works but Codex keeps reconnecting?](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#proxy-route) Compare a stopped provider with a stale proxy setting. Check for old entries without printing their values.

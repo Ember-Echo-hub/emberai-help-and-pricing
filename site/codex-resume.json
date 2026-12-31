@@ -1,0 +1,64 @@
+{
+  "checkedOn": "2026-12-31",
+  "platform": "Windows, local Codex CLI",
+  "source": "tools/codex-resume-check.cjs",
+  "roundsPerBuild": 3,
+  "transport": "Loopback HTTP/SSE on 127.0.0.1. Each trial starts with a new project and isolated CODEX_HOME. No live model, account or tool action.",
+  "design": "A saved task starts with a marker. Its second turn has a new marker, then an optional separate probe runs. The last turn resumes by original ID or --last from the first folder. The server returns fixed OK except for the interrupted step, which ends after response.created on every attempt.",
+  "fields": {
+    "step": "Outcome planned for turn two of the original task.",
+    "probe": "none = no new session, same = saved test in the same directory, other = separate Git folder, ephemeral = unsaved test in the same directory.",
+    "select": "last = --last, id = exact original session ID.",
+    "selected": "Match against the CLI thread.started event, retaining no IDs.",
+    "follow": "Presence of synthetic markers in user messages of the final request. task, step, probe and follow mark the first prompt, second prompt, separate test and last prompt, respectively.",
+    "posts": "Total local POST count for this trial, including the first task, any retried step, optional probe and final follow-up."
+  },
+  "versions": [
+    {
+      "version": "0.177.3",
+      "trials": [
+        {"round":1,"step":"complete","probe":"same","select":"last","stepState":"turn.completed","retries":[],"stepPosts":1,"posts":4,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":1,"step":"cut","probe":"none","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":8,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":1,"step":"cut","probe":"same","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":1,"step":"cut","probe":"same","select":"id","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":1,"step":"cut","probe":"other","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":1,"step":"cut","probe":"ephemeral","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":2,"step":"cut","probe":"same","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":2,"step":"cut","probe":"same","select":"id","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":2,"step":"cut","probe":"other","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":2,"step":"cut","probe":"ephemeral","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":2,"step":"complete","probe":"same","select":"last","stepState":"turn.completed","retries":[],"stepPosts":1,"posts":4,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":2,"step":"cut","probe":"none","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":8,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":3,"step":"cut","probe":"other","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":3,"step":"cut","probe":"ephemeral","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":3,"step":"complete","probe":"same","select":"last","stepState":"turn.completed","retries":[],"stepPosts":1,"posts":4,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":3,"step":"cut","probe":"none","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":8,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":3,"step":"cut","probe":"same","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":3,"step":"cut","probe":"same","select":"id","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}}
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "trials": [
+        {"round":1,"step":"complete","probe":"same","select":"last","stepState":"turn.completed","retries":[],"stepPosts":1,"posts":4,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":1,"step":"cut","probe":"none","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":8,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":1,"step":"cut","probe":"same","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":1,"step":"cut","probe":"same","select":"id","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":1,"step":"cut","probe":"other","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":1,"step":"cut","probe":"ephemeral","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":2,"step":"cut","probe":"same","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":2,"step":"cut","probe":"same","select":"id","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":2,"step":"cut","probe":"other","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":2,"step":"cut","probe":"ephemeral","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":2,"step":"complete","probe":"same","select":"last","stepState":"turn.completed","retries":[],"stepPosts":1,"posts":4,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":2,"step":"cut","probe":"none","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":8,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":3,"step":"cut","probe":"other","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":3,"step":"cut","probe":"ephemeral","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":3,"step":"complete","probe":"same","select":"last","stepState":"turn.completed","retries":[],"stepPosts":1,"posts":4,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":3,"step":"cut","probe":"none","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":8,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}},
+        {"round":3,"step":"cut","probe":"same","select":"last","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"probe","follow":{"task":false,"step":false,"probe":true,"follow":true}},
+        {"round":3,"step":"cut","probe":"same","select":"id","stepState":"turn.failed","retries":["1/5","2/5","3/5","4/5","5/5"],"stepPosts":6,"posts":9,"selected":"task","follow":{"task":true,"step":true,"probe":false,"follow":true}}
+      ]
+    }
+  ]
+}
