@@ -81,7 +81,7 @@ test('英文重连和降智的长标题保留完整问题，分享卡片及较�
 });
 test('每页都有唯一标题、描述、语言、规范链接、分享图与可直接阅读的正文',()=>{
   const titles=new Set(),descriptions=new Set();
-  assert.equal(routes.length,3+Object.keys(topics).length*2);
+  assert.equal(routes.length,3+(Object.keys(topics).length+1)*2);
   for(const [lang,id] of routes){
     const route=slug(lang,id),s=files[route+'index.html'];
     assert.ok(s.includes('<html lang="'+(lang==='en'?'en':'zh-Hans')+'"'+(lang?' data-tool="guides"':'')+'>'));
@@ -104,7 +104,7 @@ test('每页都有唯一标题、描述、语言、规范链接、分享图与�
       assert.equal(ld.itemListElement[1].item,base+route);
       const article=s.match(/<article>([\s\S]+?)<\/article>/)?.[1];
       assert.ok(article.replace(/<[^>]+>/g,'').length>290,route);
-      assert.ok(article.includes('id="sources"'));
+      assert.ok(article.includes(id==='skills'?'class="skSources"':'id="sources"'));
       if(lang==='en')assert.doesNotMatch(article,/\p{Script=Han}/u);
     }else assert.equal(ld.url,base+route);
   }
@@ -228,7 +228,7 @@ test('小提示只放在新增专题和重连页，链接沿用既有推荐码�
   const referral=inputs.html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)[1];
   for(const [lang,id] of routes){
     const page=files[slug(lang,id)+'index.html'];
-    const tip=!!id&&!['prices','plans','payment','paid','transport','prompts'].includes(id);
+    const tip=!!id&&!['prices','plans','payment','paid','transport','prompts','skills'].includes(id);
     const ad=tip||!lang||['prices','plans'].includes(id);
     assert.equal(page.includes('prodclub.ai/r/'),ad,id);
     assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),ad,id);
@@ -467,7 +467,7 @@ test('双语目录和每篇指南沿用工具的页眉、主题按钮、翻页�
     assert.ok(bundle['assets/site.css'].includes('--paper:#0b0d0f'));
     for(const [lang,key] of routes.filter(([lang])=>lang)){
       const path=slug(lang,key),page=markup(bundle[path+'index.html']);
-      for(const id of ['goGuide','goPrices','goAgents','goDocs','languageSwitch','explain','officialAction','toTop','info','siteIcon','skin']){
+      for(const id of ['goGuide','goPrices','goAgents','goSkills','goDocs','languageSwitch','explain','officialAction','toTop','info','siteIcon','skin']){
         assert.equal(extract(page,new RegExp(' id="('+id+')"','g')).length,1,path+' '+id);
       }
       assert.deepEqual(extract(page,/data-skin="(\w+)"/g),['light','dark']);
@@ -484,7 +484,8 @@ test('双语目录和每篇指南沿用工具的页眉、主题按钮、翻页�
       assert.ok(!page.includes('class="hero"')&&!page.includes('class="landscape skyline"'));
       assert.equal(page.includes('<style id="skin">'),localMode);
       assert.equal(page.includes('id="goDocs" href="'),true);
-      assert.ok(page.includes('id="guideReader"')&&page.includes('id="guideIndex"'));
+      if(key==='skills')assert.ok(page.includes('class="skillsPage')&&page.includes('id="codex-handoff-install"'));
+      else assert.ok(page.includes('id="guideReader"')&&page.includes('id="guideIndex"'));
       if(!key){
         assert.equal(extract(page,/class="(guideRow)"/g).length,Object.keys(topics).length);
         assert.deepEqual(extract(page,/data-group="(\w+)"/g),['all','pricing','billing','codex','chatgpt','api']);
@@ -621,7 +622,11 @@ test('中英文自测与重连入口可从 README、首页、目录和手册到�
     const db=JSON.parse(files[lang+'/index.html'].match(/id="catalog">(.+?)<\/script>/)[1]);
     assert.equal(db.main[topics[id].tool],id);
   }
-  assert.ok(files['index.html'].includes('href="./assets/home.css"'));
+  for(const name of ['home.css','site.css','site.js']){
+    const asset='assets/'+name,hash=require('node:crypto').createHash('sha256').update(files[asset]).digest('hex').slice(0,16);
+    const page=files[name==='home.css'?'index.html':'zh/codex/skills/index.html'];
+    assert.ok(page.includes(asset+'?v='+hash+'"'),asset);
+  }
   assert.equal(files['assets/home.css'],inputs.html.match(/<style id="skin">([\s\S]*?)<\/style>/)[1]);
   for(const name of ['assets/home.css','assets/site.css'])assert.ok(files[name].includes(read('site/codex-check.css').trim()));
   for(const text of [files['assets/site.js'],files['tool/index.html'],files['assets/home.js']])assert.ok(text.includes(read('site/codex-check.js').trim()));
@@ -1718,4 +1723,60 @@ test('首页的双语简答无需脚本，保留提问入口并链接到实验�
     }
     assert.ok(set['sitemap.xml'].split('<lastmod>')[1].slice(0,10)>='2027-01-01');
   }
+});
+
+test('Codex Skills 使用固定的安装包和校验值，在线与离线均可手动复制',()=>{
+  const {catalog}=require('../site/skills.cjs');
+  const release=catalog.find(s=>s.id==='codex-handoff');
+  const {archive,install}=release;
+  assert.match(release.digest,/^[a-f0-9]{64}$/);
+  assert.equal(archive,'https://github.com/Ember-Echo-hub/EmberAI-Codex-Skills/releases/download/v'+release.version+'/codex-handoff-v'+release.version+'.zip');
+  for(const [bundle,file] of [[files,''],[local,'index.html']]){
+    for(const lang of ['zh','en']){
+      const route=slug(lang,'skills'),html=bundle[route+'index.html'];
+      assert.ok(bundle['index.html'].includes('href="./'+route+file+'"'));
+      const nav=html.match(/<nav [^>]+>([\s\S]*?)<\/nav>/)[1];
+      assert.equal((nav.match(/aria-current=/g)||[]).length,1);
+      assert.ok(nav.includes('id="goSkills" href="../../../'+route+file+'" aria-current="page"'));
+      assert.ok(html.includes('href="'+archive+'"'));
+      assert.ok(html.includes('href="'+release.repo+'"'));
+      const prompt=html.match(/<pre [^>]*id="codex-handoff-install">([\s\S]*?)<\/pre>/)[1];
+      assert.equal(prompt,install[Number(lang==='en')]);
+      for(const atom of [archive,release.digest,'node setup.mjs install --mcp','node setup.mjs doctor','Node.js 20+','thread_bridge'])
+        assert.ok(prompt.includes(atom),atom);
+      assert.doesNotMatch(prompt,/releases\/latest|[A-Za-z]:\\|\b(?:curl|wget)\b.*\|/i);
+      const expected=catalog.flatMap(s=>[s.id+'-install',...s.examples.map((_,i)=>s.id+'-example-'+i)]);
+      assert.deepEqual(extract(html,/data-clip="([^"]+)"/g),expected);
+      for(const key of ['codex-handoff-example-0','codex-handoff-example-1'])assert.ok(html.includes('id="'+key+'">')&&html.split('id="'+key+'">')[1].split('</p>')[0].includes('$codex-handoff'));
+      assert.ok(html.includes('<noscript><p>'));
+    }
+  }
+});
+
+test('技能目录支持多款独立下载、指令和锚点，拒绝冲突和无效的数据',()=>{
+  const {prepare,catalog,render}=require('../site/skills.cjs');
+  const sample=require('../site/skills/codex-handoff.json');
+  const records=Array.from({length:12},(_,index)=>({...sample,id:'demo-'+index,digest:String(index).padStart(64,'0')}));
+  for(const n of [1,2,5,6,12]){
+    const items=prepare(records.slice(0,n));
+    for(const locale of [0,1]){
+      const html=render((...pair)=>pair[locale],x=>'<i>'+x+'</i>',x=>x,items);
+      assert.equal(html.includes('class="skDirectory"'),n>1);
+      assert.equal(html.includes('id="skFind"'),n>=6);
+      const ids=extract(html,/ id="([^"]+)"/g);
+      assert.equal(ids.length,new Set(ids).size);
+      for(const s of items){
+        assert.ok(html.includes('id="'+s.id+'"'));
+        assert.equal(html.includes('href="#'+s.id+'"'),n>1);
+        const prompt=html.split('id="'+s.id+'-install">')[1].split('</pre>')[0];
+        assert.ok(prompt.includes(s.archive)&&prompt.includes(s.digest)&&prompt.includes(s.id));
+        assert.ok(html.includes('href="'+s.archive+'"'));
+      }
+    }
+  }
+  for(const bad of [{id:'../demo'},{digest:'bad'},{name:['only']},{repo:'https://example.org/'},{tag:'latest'},{source:'../foo'},{prompt:['unsafe','unsafe']}]){
+    assert.throws(()=>prepare([{...sample,...bad}]),/Invalid skill/);
+  }
+  assert.throws(()=>prepare([sample,sample]),/Invalid skill/);
+  assert.equal(catalog.some(r=>r.id.startsWith('demo-')),false);
 });

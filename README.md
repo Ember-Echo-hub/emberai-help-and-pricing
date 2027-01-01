@@ -27,9 +27,9 @@
 
 [Windows 代理开关实测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#windows-flags) · [为什么追问只得 4/6](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#scoring) · [换目录后 AGENTS.md 还在吗](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#instructions)
 
-**[打开网站 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/)** · **[问题排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · **[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · **[提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents)** · [使用指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/)
+**[打开网站 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/)** · **[问题排查](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)** · **[全球比价地图](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#global)** · **[提示词生成器](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#agents)** · **[Codex Skills · 无损交接](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/skills/#codex-handoff)** · [使用指南](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/)
 
-**[English README](./README.en.md)** · [English help](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help) · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) · [Guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
+**[English README](./README.en.md)** · [English help](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help) · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) · [Codex Skills](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/skills/) · [Guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
 
 [查看代充入口 ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=zh#help)（第三方推广）　进入万事屋后，点击搜索框下方的「前往 ProdClub」。
 

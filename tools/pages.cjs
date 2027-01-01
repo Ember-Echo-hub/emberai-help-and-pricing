@@ -7,7 +7,9 @@ const R=require('./render.cjs');
 const G=require('./guides.cjs');
 const Search=require('./guide-search.cjs');
 const {validateSnapshot}=require('./sources.cjs');
-const {topics,review,refEnglish}=require('../site/topics.cjs');
+const {topics:guidesByKey,review,refEnglish}=require('../site/topics.cjs');
+const Skills=require('../site/skills.cjs');
+const topics={...guidesByKey,skills:Skills.topic};
 const {articles}=require('../site/articles.cjs');
 const {evidence,dataset}=require('../site/codex-evidence.cjs');
 const {listings}=require('../site/listings.cjs');
@@ -16,7 +18,7 @@ const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const {defaultSite,siteURL}=require('./site-url.cjs');
 const {save}=require('./site-output.cjs');
-const keys=Object.keys(topics);
+const keys=Object.keys(guidesByKey);
 const featured=['reconnect','quality','computer','capacity','prompts','prices','plans','payment','paid'];
 const otherGuides=keys.filter(k=>!featured.includes(k));
 const guideByIssue=Object.fromEntries(keys.filter(k=>topics[k].tool).flatMap(k=>[topics[k].tool,...(topics[k].also||[])].map(id=>[id,k])));
@@ -36,7 +38,7 @@ const codexFocus={
   ]}
 };
 const slug=(locale,id)=>locale?locale+'/'+(id?topics[id].path+'/':''):'';
-const routes=[['',''],...Object.keys(languages).flatMap(locale=>['',...keys].map(id=>[locale,id]))];
+const routes=[['',''],...Object.keys(languages).flatMap(locale=>['',...keys,'skills'].map(id=>[locale,id]))];
 const ext=(url,label)=>'<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' <span aria-hidden="true">↗</span></a>';
 // 直接打开预览文件时，浏览器可能直接显示磁盘中的同一份离线工具。
 const offlineLabel=(en,local)=>en?'Offline HTML':local?'离线工具':'下载离线版';
@@ -133,7 +135,7 @@ function renderHome({html,local,snap,atlasHash},metadata){
     ].map(([key,id,zh,english,answer])=>'<div class="shelfAnswer"><a href="./'+slug(lang,key)+file+'#'+id+'">'+escape(en?english:zh)+'<span aria-hidden="true">›</span></a><p>'+answer+'</p></div>').join('')+'</div>';
     return '<section class="guideShelf" lang="'+tag+'"><div><h2>'+(en?'Popular guides':'常用指南')+'</h2>'+
       '<a href="./tool/index.html" download="EmberAI.html">'+offlineLabel(en,local)+'</a>'+
-      '<a href="'+prefix+file+'">'+(en?'All guides':'全部指南')+' →</a></div>'+links(featured)+checks+
+      '<a href="'+prefix+file+'">'+(en?'All guides':'全部指南')+' →</a></div>'+links([...featured,'skills'])+checks+
       '<details><summary>'+(en?'More troubleshooting guides ('+otherGuides.length+')':'更多排障指南（'+otherGuides.length+'）')+'</summary>'+links(otherGuides)+'</details></section>';
   }).join('');
   const fallback='<noscript><style>header,footer,main>.page{display:none!important}.guideShelf{display:block!important}.plainIntro{padding-block:32px 8px}.plainIntro h2{font-size:24px;margin-bottom:12px}</style>'+
@@ -142,6 +144,7 @@ function renderHome({html,local,snap,atlasHash},metadata){
   let page=html.replace('<html lang="zh-CN">','<html lang="zh-Hans">')
     .replace(/<meta name="description"[^>]*>\s*<title>[^<]*<\/title>/,()=>metadata+
       '<meta name="ember-guides" content="'+(local?'local':'site')+'" data-home>')
+    .replace('id="goSkills" href="#help"','id="goSkills" href="./'+slug('zh','skills')+file+'"')
     .replace('id="goDocs" href="#help"','id="goDocs" href="./zh/'+file+'"')
     .replace(/<noscript>[\s\S]*?<\/noscript>/,()=>fallback)
     .replace('</head>','<style>'+
@@ -231,7 +234,8 @@ function renderPage(ctx,locale,id){
     '<nav aria-label="'+t('工具','Tools')+'"><a id="goGuide" href="'+tool()+'">'+glyph('wrench')+t('问题排查','Help center')+'</a>'+
     '<a id="goPrices" href="'+tool('global')+'">'+glyph('globe')+t('全球比价','Global pricing')+'</a>'+
     '<a id="goAgents" href="'+builder+'">'+glyph('code')+t('提示词生成器','Prompts')+'</a>'+
-    '<a id="goDocs" href="'+url(locale)+'" aria-current="'+(id?'location':'page')+'">'+glyph('book')+t('使用指南','Guides')+'</a></nav>'+
+    '<a id="goSkills" href="'+link('skills')+'"'+(id==='skills'?' aria-current="page"':'')+'>'+glyph('layers')+'<span><span class="skPrefix">Codex </span>Skills</span></a>'+
+    '<a id="goDocs" href="'+url(locale)+'"'+(id==='skills'?'':' aria-current="'+(id?'location':'page')+'"')+'>'+glyph('book')+t('使用指南','Guides')+'</a></nav>'+
     '<div class="headLinks"><button id="explain" type="button" aria-haspopup="dialog" aria-label="'+how+'" title="'+how+'">'+glyph('info')+how+'</button>'+
     '<a id="officialAction" href="https://status.openai.com/" rel="noopener noreferrer" target="_blank">'+t('服务状态 ','Service status ')+glyph('out')+'</a></div>'+
     switchLang+'<div class="themeSwitch" role="group" aria-label="'+t('外观模式','Appearance')+'">'+
@@ -311,7 +315,7 @@ function renderPage(ctx,locale,id){
       '<p class="date">'+glyph('clock')+t('内容核对','Reviewed')+' <time datetime="'+modified+'">'+modified+'</time> · <span class="byline">'+brand+'</span></p><p class="lead">'+esc(tr(entry.lead))+'</p>'+shortcuts+finding+tip+article+
       '<section class="chapter" id="sources"><h2>'+t('参考来源','Sources')+'</h2><div class="refs">'+refs+'</div></section><div class="related"><b>'+t('继续阅读','Related guides')+'</b>'+related+'</div>'+callout+'</article></div></div>';
   }
-  const content=entry?detail():home();
+  const content=id==='skills'?Skills.render(t,glyph,esc):entry?detail():home();
   const officialHelp=ext('https://help.openai.com/',t('官方帮助','OpenAI Help'));
   const footer='<footer><div class="wrap"><div class="footerRow"><div class="brand">'+glyph('logo')+wordmark+'</div>'+
     '<div class="footLinks"><button id="footInfo" type="button" aria-haspopup="dialog">'+how+'</button>'+
@@ -323,6 +327,7 @@ function renderPage(ctx,locale,id){
     '<div class="landscape valley" aria-hidden="true"></div></footer>';
   const dialog='<dialog id="info" class="modal" aria-labelledby="infoTitle"><div class="sectionHead"><h2 id="infoTitle">'+how+'</h2>'+
     '<button class="iconBtn" type="button" data-close aria-label="'+t('关闭','Close')+'">'+glyph('x')+'</button></div><div id="infoBody">'+
+    (id==='skills'?'<p>'+t('点击「复制安装指令」，粘贴到 Codex。先核对来源和权限，安装后另开对话试用示例。也可展开指令查看全文。','Copy the install prompt and paste it into Codex. Check the source and permissions, then try an example in a new chat. Expand the prompt to review it first.')+'</p>':'')+
     '<p>'+t('在「使用指南」按 / 开始搜索。输入问题或粘贴报错，按回车打开第一条结果，按 Esc 清空。','Press / in Guides to search. Paste an error, press Enter to open the first result or Esc to clear it.')+'</p>'+
     '<p>'+t('下载离线版，双击文件就能排查问题、查看地图或生成提示词。','Open the offline file in a browser to troubleshoot, compare prices or build prompts.')+'</p>'+
     '<p><a href="'+link('prompts')+'">'+t('如何生成提示词和修改 AGENTS.md','How to build prompts and edit AGENTS.md')+' →</a></p>'+
@@ -365,7 +370,7 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
     if(!route&&!local)s=splitHome(s,files);
     if(local)s=s.replace('</head>','<meta name="robots" content="noindex,follow"></head>');
     files[route+'index.html']=s;
-    const lastmod=s.match(/<time datetime="([\d-]+)"/i)?.[1]||(route?indexModified:([indexModified,'2027-01-01'].sort().at(-1)));
+    const lastmod=key==='skills'?Skills.topic.review:s.match(/<time datetime="([\d-]+)"/i)?.[1]||(route?indexModified:([indexModified,'2027-01-01'].sort().at(-1)));
     entries.push('  <url><loc>'+base+route+'</loc><lastmod>'+lastmod+'</lastmod></url>');
   }
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
@@ -396,6 +401,15 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
       const match=block.match(new RegExp('<img class="'+mode+'Art"[^>]* src="data:image/webp;base64,([^"]+)"'));
       if(!match)throw Error('缺少日夜原画 '+mode);
       files['assets/'+(part==='valley'?'valley-':'')+mode+'.webp']=Buffer.from(match[1],'base64');
+    }
+  }
+  // Prevent a cached four-tab stylesheet or old copy handler from serving new markup.
+  if(!local)for(const name of ['home.css','site.css','site.js']){
+    const asset='assets/'+name;
+    const hash=createHash('sha256').update(files[asset]).digest('hex').slice(0,16);
+    for(const pair of routes){
+      const path=slug(...pair)+'index.html';
+      files[path]=files[path].replace(asset+'"',asset+'?v='+hash+'"');
     }
   }
   return files;

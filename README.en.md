@@ -2,7 +2,7 @@
 
 <!-- SITE LAUNCH -->
 
-[中文说明](./README.md) · **[Open EmberAI ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help)** · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) · [Guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
+[中文说明](./README.md) · **[Open EmberAI ↗](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#help)** · [Price map](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#global) · [Prompt builder](https://ember-echo-hub.github.io/emberai-help-and-pricing/?lang=en#agents) · [Codex Skills](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/skills/) · [Guides](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/)
 
 **[Codex Reconnecting 1/5 to 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/)** · [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) · **[Codex quality check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/)**
 

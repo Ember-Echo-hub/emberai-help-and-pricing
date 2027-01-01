@@ -2496,6 +2496,38 @@ label.agBtn:focus-within{box-shadow:0 0 0 3px var(--focus-ring)}
   #agOutput .agPrompt:after{content:"";display:block;position:sticky;bottom:-1px;height:26px;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--panel))}
 }
 /* END generator skin */
+/* Five shared destinations. Keep all five accessible without horizontal scrolling. */
+@media(min-width:701px) and (max-width:1290px){
+  :root .topbar nav{gap:0}
+  :root .topbar nav a,:root:lang(en) .topbar nav a{padding-inline:clamp(6px,.7vw,10px);font-size:14px}
+}
+@media(min-width:701px) and (max-width:1170px){
+  :root .topbar nav a .ico{display:none}
+  :root .topbar{gap:12px}
+}
+@media(min-width:701px) and (max-width:1010px){
+  :root .topbar .headLinks #officialAction{display:none}
+  :root .topbar nav a,:root:lang(en) .topbar nav a{font-size:13px;padding-inline:6px}
+}
+@media(min-width:701px) and (max-width:840px){
+  :root .topbar .brand{font-size:18px}
+  :root .topbar nav a,:root:lang(en) .topbar nav a{padding-inline:4px}
+  :root .topbar{gap:7px}
+}
+@media(min-width:701px) and (max-width:759px){
+  :root .topbar nav .skPrefix{display:none}
+}
+@media(max-width:700px){
+  :root .topbar nav,:root:lang(en) .topbar nav{display:flex;justify-content:space-between;align-items:stretch;gap:0}
+  :root .topbar nav a,:root:lang(en) .topbar nav a{width:auto;flex:1 0 auto;padding-inline:1px;white-space:nowrap}
+}
+@media(max-width:359px){
+  :root .topbar nav .skPrefix{display:none}
+}
+@media(max-width:460px){
+  :root .topbar nav a{font-size:clamp(11px,3.3vw,14px)}
+  :root:lang(en) .topbar nav a{font-size:clamp(10px,3vw,13px)}
+}
 </style>
 </head>
 <body>
@@ -2572,7 +2604,7 @@ label.agBtn:focus-within{box-shadow:0 0 0 3px var(--focus-ring)}
 </svg>
 <header><div class="wrap topbar">
 <a class="brand" href="#help" aria-label="EmberAI万事屋，返回问题目录" data-en-aria-label="EmberAI, back to the issue list" data-en="EmberAI"><svg class="ico" aria-hidden="true"><use class="ember-full" href="#i-logo"/><use class="ember-small" href="#i-logo-small"/></svg>EmberAI万事屋</a>
-<nav aria-label="工具" data-en-aria-label="Tools"><a href="#help" id="goGuide" aria-current="page" data-en="Help center"><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg>问题排查</a><a href="#global" id="goPrices" data-en="Global pricing"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>全球比价</a><a id="goAgents" href="#agents" data-en="Prompts"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>提示词生成器</a><a id="goDocs" href="#help" data-en="Guides"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>使用指南</a></nav>
+<nav aria-label="工具" data-en-aria-label="Tools"><a href="#help" id="goGuide" aria-current="page" data-en="Help center"><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg>问题排查</a><a href="#global" id="goPrices" data-en="Global pricing"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>全球比价</a><a id="goAgents" href="#agents" data-en="Prompts"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>提示词生成器</a><a id="goSkills" href="#help"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg><span><span class="skPrefix">Codex </span>Skills</span></a><a id="goDocs" href="#help" data-en="Guides"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>使用指南</a></nav>
 <div class="headLinks"><button id="explain" data-en="How to use"><svg class="ico"><use href="#i-info"/></svg>使用说明</button><a id="officialAction" href="https://status.openai.com/" rel="noopener noreferrer" target="_blank" data-en="Service status">服务状态 <svg class="ico"><use href="#i-out"/></svg></a></div>
 <button type="button" id="languageSwitch" title="Switch to English" aria-label="Switch to English" lang="en">
       <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M2.6 12h18.8"/></svg>
@@ -5216,6 +5248,10 @@ const agents=setupGenerator(createAgentsModel({"rules":[["G01","任务范围","�
       };
     }
     function pageLabels(show){
+      const skills=$('goSkills');
+      const directory=inSite?(home?'./':'../'):'https://ember-echo-hub.github.io/emberai-help-and-pricing/';
+      skills.href=directory+tr('zh','en')+'/codex/skills/'+(inSite&&siteMenu.content==='local'?'index.html':'');
+      skills.hreflang=tr('zh-Hans','en');
       if(inSite){
         const file=siteMenu.content==='local'?'index.html':'';
         docs.href=(home?'./':'../')+tr('zh','en')+'/'+file;

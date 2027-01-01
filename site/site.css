@@ -230,3 +230,128 @@ summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
  #guidePanel .storeSamples :is(td,th){padding-inline:4px;font-size:12px}
  .copyBox>div{gap:5px}
 }
+
+/* Codex Skills */
+.skillsPage{max-width:1110px;margin:0 auto;padding:6px 0 34px}
+.skillsPage h2,.skillsPage h3{color:var(--title);line-height:1.4;letter-spacing:-.25px}
+.skillsPage h2{font-size:22px}.skillsPage h3{font-size:17px}
+.skillsPage .ico{width:18px;height:18px;flex:none}
+.skillsPage a,.skCopy,.skRow,.skName,.skActions,.skFlow,.skThread b,.skThread>div,.skillsPage summary{display:flex;align-items:center;gap:8px}
+.skillsPage a{display:inline-flex;font-size:14px;font-weight:560;gap:5px;min-height:40px}
+.skillsPage a .ico{width:16px;height:16px}
+.skRow{justify-content:space-between;gap:12px}
+.skHead{margin:0 0 18px}
+.skHead h1{font-size:clamp(24px,2vw,30px)}
+.skHead a:not(.primary){color:var(--sub)}
+.skFeature{background:var(--panel);border-radius:14px 14px 0 0;display:grid;grid-template-columns:1.05fr 1fr;padding:clamp(22px,3.2vw,42px);gap:clamp(22px,4vw,58px);align-items:center}
+.skLead,.skDemo,.skExamples>*{min-width:0}
+.skName{gap:12px;flex-wrap:wrap}
+.skMark{background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--accent);display:grid;place-items:center;border-radius:12px;width:49px;height:49px}
+.skMark .ico{width:28px;height:28px}
+.skName h2{font-size:clamp(25px,2.6vw,34px);font-weight:700}
+.skName span{color:var(--sub);font:13px/1.7 ui-monospace,Consolas,monospace}
+.skLead p{font-size:16px;line-height:1.8;max-width:28em;margin-top:9px}
+.skLead .skBenefit{font-size:clamp(18px,1.54vw,21px);line-height:1.55;color:var(--title);margin-top:23px;font-weight:610}
+.skActions{gap:22px;margin-top:25px;flex-wrap:wrap}
+.skCopy{justify-content:center;min-height:40px;color:var(--accent);font-size:14px;font-weight:600;gap:6px}
+.skCopy:hover{color:var(--title)}
+.skCopy.skPrimary{padding:11px 21px;min-height:48px;font-size:16px;border-radius:9px;background:var(--accent);color:var(--on-accent);gap:9px}
+.skCopy.skPrimary:hover{background:var(--press-fill)}
+.skTip,.skLead .skTip,.skExampleStatus{color:var(--sub);font-size:14px;line-height:1.6}
+.skLead .skTip{margin-top:13px;min-height:1.6em}
+.skDemo{border:1px solid color-mix(in srgb,var(--accent) 11%,transparent);background-color:color-mix(in srgb,var(--accent) 6%,var(--panel));background-image:radial-gradient(color-mix(in srgb,var(--accent) 16%,transparent) .75px,transparent .85px);background-size:14px 14px;border-radius:12px;padding:24px clamp(18px,2.4vw,34px);font-size:14px;line-height:1.6}
+.skThread{width:93%;background:var(--panel);border:1px solid var(--rule);padding:14px 18px;border-radius:10px;box-shadow:0 4px 12px #0a51400a}
+.skThread b{font-size:13px;margin-bottom:8px;color:var(--sub);font-weight:600}
+.skThread p,.skThread>div{margin:4px 0 0}
+.skThread p.skOld{text-decoration:line-through;color:var(--sub)}
+.skThread .ico{width:16px;height:16px}
+.skNew{margin-left:auto;border-color:color-mix(in srgb,var(--accent) 31%,transparent)}
+.skNew b,.skNew .ico,.skFlow{color:var(--accent)}
+.skNew .ico:has([href="#i-alert"]){color:var(--orange)}
+.skFlow{font:13px/1.5 ui-monospace,Consolas,monospace;gap:6px;padding:10px 0 10px 13%}
+.skFlow span{background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.skillsPage details{margin:0;border-top:1px solid var(--rule)}
+.skillsPage summary{font-weight:570;font-size:15px;cursor:pointer;list-style:none;padding:15px 0;color:var(--ink)}
+.skillsPage summary::-webkit-details-marker{display:none}
+.skillsPage summary .ico:last-child{margin-left:auto}
+.skillsPage details[open] summary .ico:last-child{transform:rotate(180deg)}
+.skillsPage summary:hover{color:var(--accent)}
+.skPrompt{padding:0 clamp(22px,3.2vw,42px);background:var(--panel);border-radius:0 0 14px 14px}
+.skPrompt summary{color:var(--sub);font-size:14px}
+.skPrompt[open]{padding-bottom:22px}
+.skPrompt pre{background:var(--soft);border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;user-select:text;padding:19px;font:14px/1.8 var(--face);margin:0}
+.skillsPage section{margin-top:32px;scroll-margin-top:calc(var(--top) + 16px)}
+.skillsPage section h2{margin:0 0 14px}
+.skExamples{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.skExample{padding:16px 24px 23px;background:var(--panel);border-radius:12px}
+.skExample p{font-size:15px;margin:6px 0 0;line-height:1.8;user-select:text}
+.skExample .skCopy{flex:none;font-size:13px}
+.skExample .ico{width:16px;height:16px}
+.skExampleStatus:empty{display:none}
+.skillsPage .skSources p{margin:0 0 17px;font-size:15px;max-width:80ch}
+.skillsPage .skSources code{font:14px/1.5 ui-monospace,Consolas,monospace}
+@media(max-width:920px){
+ .skFeature{grid-template-columns:1fr 1fr;gap:20px;padding:23px}
+ .skDemo{padding:16px}.skThread{width:100%;padding:12px 14px}
+ .skLead p{font-size:15px}.skLead .skTip{font-size:13px}
+ .skExample{padding-inline:18px}
+}
+@media(max-width:760px){
+ .skillsPage{max-width:590px;padding:0 0 20px}
+ .skFeature,.skExamples{grid-template-columns:1fr}
+ .skHead{margin-bottom:12px}.skHead h1{font-size:22px}
+ .skFeature{gap:18px;padding:20px}.skName{gap:9px}
+ .skName h2{font-size:25px}.skMark{width:40px;height:40px;border-radius:10px}
+ .skMark .ico{width:23px;height:23px}
+ .skLead p{max-width:none}.skLead .skBenefit{margin-top:17px}
+ .skActions{gap:16px;margin-top:18px}.skCopy.skPrimary{padding:9px 15px;min-height:45px;font-size:15px}
+ .skLead .skTip{margin-top:10px}.skPrompt{padding-inline:20px}.skPrompt pre{padding:13px}
+ .skHead a,.skActions a{font-size:13px}
+ .skillsPage section{margin-top:24px}.skillsPage section h2{font-size:19px;margin-bottom:10px}
+ .skExamples{gap:12px}.skExample{padding:12px 17px 18px}
+ .skExample h3{font-size:16px}.skExample p{margin-top:3px;font-size:14px}
+ .skThread{font-size:13px}.skDemo{padding:14px}.skFlow{padding-block:8px}
+}
+@media(max-width:390px){
+ .skFeature{padding:16px}.skDemo{padding:10px}.skThread{padding:11px}
+ .skName h2{font-size:22px}.skName span{font-size:12px}
+ .skActions{gap:12px}.skCopy.skPrimary{font-size:14px;padding-inline:12px}
+ .skRow{gap:6px}.skExample h3{font-size:15px}.skExample .skCopy{font-size:12px}
+}
+.skPanel{scroll-margin-top:calc(var(--top) + 18px);outline:none}
+.skPanel[hidden],.skDirectory [hidden],.skCopy[hidden]{display:none!important}
+.skillsPage.skMulti{max-width:1380px}
+.skMulti .skBody{display:grid;grid-template-columns:clamp(210px,18vw,260px) minmax(0,1fr);gap:20px;align-items:start}
+.skDirectory{position:sticky;top:calc(var(--top) + 18px);min-width:0}
+.skDirectory details{background:var(--panel);border:0;border-radius:12px}
+.skDirectory summary{display:none}
+.skList{padding:18px 12px 12px}
+.skList .skRow{padding:0 6px 12px}
+.skList .skRow small{color:var(--sub);font-variant-numeric:tabular-nums;font-size:14px}
+#skFind{border:1px solid var(--rule);background:var(--soft);width:100%;padding:9px 11px;border-radius:8px;color:var(--ink);font-size:14px;margin-bottom:10px}
+.skEntries{max-height:max(225px,calc(100dvh - var(--top) - 205px));overflow:auto;overscroll-behavior:contain}
+.skillsPage .skEntries a{width:100%;color:var(--ink);padding:11px 9px;border-radius:8px;gap:10px;text-decoration:none;align-items:flex-start;line-height:1.5}
+.skEntries a .ico{margin-top:3px}
+.skEntries small{display:block;font-size:12px;color:var(--sub);font-weight:400;margin-top:2px;overflow-wrap:anywhere}
+.skillsPage .skEntries a:hover{background:var(--hover)}
+.skillsPage .skEntries a[aria-current]{background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--accent)}
+#skEmpty{margin:6px 4px 8px;color:var(--sub);font-size:14px}
+@media(min-width:941px) and (max-width:1250px){
+ .skMulti .skFeature{grid-template-columns:1fr 1fr;padding:22px;gap:22px}
+ .skMulti .skDemo{padding:17px}.skMulti .skThread{width:100%;padding:12px 14px}
+ .skMulti .skName h2{font-size:25px}.skMulti .skName{gap:10px}
+ .skMulti .skActions{gap:12px}
+ .skMulti .skCopy.skPrimary{font-size:15px;padding-inline:14px}
+ .skMulti .skLead p{font-size:15px}.skMulti .skLead .skTip{font-size:13px}
+ .skMulti .skLead .skBenefit{font-size:18px}
+}
+@media(max-width:940px){
+ .skMulti .skBody{display:block}
+ .skDirectory{position:static;margin-bottom:12px}
+ .skDirectory summary{display:flex;padding:12px 16px}
+ .skDirectory details[open] summary{border-bottom:1px solid var(--rule)}
+ .skDirectory summary .ico:first-child{color:var(--accent)}
+ .skDirectory .skEntries{max-height:40dvh}
+ #skFind{font-size:16px}
+ .skMulti .skPanel{scroll-margin-top:calc(var(--top) + 76px)}
+}

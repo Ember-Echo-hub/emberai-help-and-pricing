@@ -19,10 +19,10 @@ function block(text,id,value){
 function launch(base,snap,guides){
   const nav=['**[打开网站 ↗]('+base+')**','**[问题排查]('+base+'?lang=zh#help)**'];
   if(snap)nav.push('**[全球比价地图]('+base+'?lang=zh#global)**');
-  nav.push('**[提示词生成器]('+base+'?lang=zh#agents)**','[使用指南]('+base+'zh/)');
+  nav.push('**[提示词生成器]('+base+'?lang=zh#agents)**','**[Codex Skills · 无损交接]('+base+slug('zh','skills')+'#codex-handoff)**','[使用指南]('+base+'zh/)');
   const en=['**[English README](./README.en.md)**','[English help]('+base+'?lang=en#help)'];
   if(snap)en.push('[Price map]('+base+'?lang=en#global)');
-  en.push('[Prompt builder]('+base+'?lang=en#agents)','[Guides]('+base+'en/)');
+  en.push('[Prompt builder]('+base+'?lang=en#agents)','[Codex Skills]('+base+slug('en','skills')+')','[Guides]('+base+'en/)');
   return [
     '[![打开 EmberAI 万事屋网站 · Open website](./assets/visit.svg)]('+base+')',
     '**[Codex 重连 1/5 → 5/5]('+base+slug('zh','reconnect')+')** · **[正在重新连接到这台电脑]('+base+slug('zh','computer')+')** · **[Codex 降智自测]('+base+slug('zh','quality')+')**',
@@ -78,7 +78,7 @@ function englishReadme(md,guides,base){
   md=block(md,'DIAGNOSTIC VIEW',diagnosticPreview(base,true));
   md=block(md,'PROMPT VIEW','[![Select a role and preview your Codex instructions](./assets/prompts-en.png)]('+base+'?lang=en#agents)');
   md=block(md,'SITE LAUNCH',[
-    '[中文说明](./README.md) · **[Open EmberAI ↗]('+base+'?lang=en#help)** · [Price map]('+base+'?lang=en#global) · [Prompt builder]('+base+'?lang=en#agents) · [Guides]('+base+'en/)',
+    '[中文说明](./README.md) · **[Open EmberAI ↗]('+base+'?lang=en#help)** · [Price map]('+base+'?lang=en#global) · [Prompt builder]('+base+'?lang=en#agents) · [Codex Skills]('+base+slug('en','skills')+') · [Guides]('+base+'en/)',
     '**[Codex Reconnecting 1/5 to 5/5]('+base+slug('en','reconnect')+')** · [Reconnecting to this computer]('+base+slug('en','computer')+') · **[Codex quality check]('+base+slug('en','quality')+')**',
     fieldChecks(base,true,guides),
     'Search **'+guides.issues.length+' issues and '+steps+' troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.',

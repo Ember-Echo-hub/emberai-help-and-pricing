@@ -22,7 +22,7 @@
   const lang=$('#languageSwitch'),info=$('#info');
   const updateLink=()=>{
     const url=new URL(lang.href);
-    url.hash=location.hash && $('.reader') && document.getElementById(location.hash.slice(1))?location.hash:'';
+    url.hash=location.hash && ($('.reader') || $('.skillsPage')) && document.getElementById(location.hash.slice(1))?location.hash:'';
     lang.href=url.href;
   };
   updateLink();
@@ -76,6 +76,79 @@
   });
   $('#toTop').onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
 
+  // Keep every section readable without JavaScript. Enhance only multi-skill catalogs.
+  const picker=$('.skPicker');
+  if(picker){
+    const narrow=matchMedia('(max-width:940px)');
+    const links=all('[data-skill]'),panels=all('[data-skill-panel]'),find=$('#skFind');
+    const fit=()=>{picker.open=!narrow.matches};
+    fit();
+    narrow.addEventListener('change',fit);
+    function showSkill(){
+      const target=document.getElementById(location.hash.slice(1))?.closest('[data-skill-panel]')||panels[0];
+      for(const p of panels)p.hidden=p!==target;
+      for(const link of links){
+        if(link.dataset.skill===target.id)link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+      }
+      $('.skPicker summary span').textContent=target.querySelector('h2').textContent;
+      if(narrow.matches)picker.open=false;
+      if(location.hash==='#'+target.id){
+        target.scrollIntoView({block:'start'});
+        target.focus({preventScroll:true});
+      }
+    }
+    showSkill();
+    addEventListener('hashchange',showSkill);
+    for(const link of links)link.addEventListener('click',e=>{
+      if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&link.hash===location.hash){
+        e.preventDefault();showSkill();
+      }
+    });
+    if(find){
+      find.hidden=false;
+      const targets=links.map(link=>[link,(link.textContent+' '+document.getElementById(link.dataset.skill).querySelector('.skLead').textContent).toLowerCase()]);
+      const filter=()=>{
+        const q=find.value.trim().toLowerCase();
+        for(const [link,words] of targets)link.hidden=!words.includes(q);
+        $('#skEmpty').hidden=links.some(link=>!link.hidden);
+      };
+      find.addEventListener('input',filter);
+      addEventListener('pageshow',filter);
+    }
+  }
+  // Clipboard access always follows a deliberate click. Keep the full text usable offline.
+  for(const button of all('[data-clip]')){
+    const text=document.getElementById(button.dataset.clip);
+    const isInstall=button.classList.contains('skPrimary');
+    const feedback=button.closest('[data-skill-panel]').querySelector(isInstall?'.skTip':'.skExampleStatus');
+    const label=button.querySelector('span'),original=label.textContent;
+    let restore;
+    button.hidden=false;
+    button.addEventListener('click',async()=>{
+      clearTimeout(restore);
+      label.textContent=original;
+      button.style.minWidth='';
+      try{
+        await navigator.clipboard.writeText(text.textContent);
+        button.style.minWidth=button.offsetWidth+'px';
+        label.textContent=t('已复制','Copied');
+        restore=setTimeout(()=>{label.textContent=original;button.style.minWidth=''},2500);
+        feedback.textContent=isInstall?t('已复制。粘贴到 Codex，发送后按提示确认。','Copied. Paste into Codex, send and review any prompts.'):
+          t('示例已复制。粘贴到对应窗口，按需修改。','Example copied. Paste it into the relevant chat and edit as needed.');
+      }catch{
+        const panel=text.closest('details');
+        if(panel)panel.open=true;
+        const range=document.createRange();
+        range.selectNodeContents(text);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        text.scrollIntoView({block:'nearest'});
+        feedback.textContent=t('请手动复制选中的文字。','Copy the selected text manually.');
+      }
+    });
+  }
   const box=$('#search');
   if(box){
     const {topics,issues,main,names}=JSON.parse($('#catalog').textContent);

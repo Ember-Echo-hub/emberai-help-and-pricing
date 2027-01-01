@@ -1,0 +1,125 @@
+{
+  "id": "codex-handoff",
+  "repo": "https://github.com/Ember-Echo-hub/EmberAI-Codex-Skills",
+  "version": "1.0.0",
+  "digest": "0672bb329426c36cbca46a3596183555ab759cd6de1df41f53d8c9b2289eadb0",
+  "date": "2027-01-01",
+  "tag": "v{version}",
+  "asset": "{id}-v{version}.zip",
+  "source": "{id}",
+  "icon": "layers",
+  "name": [
+    "无损交接",
+    "Codex Handoff"
+  ],
+  "tagline": [
+    "对话太长？换个窗口接着做。",
+    "Long chat? Pick up in a new one."
+  ],
+  "description": [
+    "找回旧对话里最后改过的要求，对照项目文件和执行记录，分清哪些已完成、哪些还要做、哪些不能重复执行。",
+    "Recover the latest instructions, check files and receipts, then see what’s done, what’s next and what shouldn’t run twice."
+  ],
+  "prompt": [
+    "请在我的电脑上安装 Codex 无损交接（{id} v{version}），并核对安装结果。仅从以下 GitHub Release 下载安装包到临时目录：\n{url}\n先核对 ZIP 的 SHA-256 必须为 {sha256}。下载或校验失败就停止，不运行包内代码。安全解压到新的临时目录，先审查 README.md、setup.mjs、SKILL.md 和 scripts 下的脚本。发现异常时停止并说明。\n已有可用的原生跨对话列表和读取工具或 thread_bridge 时，运行 node setup.mjs install 复用它。否则在 Node.js 20+ 和兼容的 Codex CLI 可用时运行 node setup.mjs install --mcp，注册随包的本机只读工具。缺少运行环境时仅安装基础 Skill 到个人 .agents/skills 目录，说明缺少的条件，不额外装软件。保留已有文件和配置，遇到同名冲突不要覆盖。\n核对安装文件和工具注册情况，条件允许时运行 node setup.mjs doctor。不要读取我的历史对话正文、发送消息或修改其他项目。告诉我实际可用的模式、是否需要重启，以及一句接手示例。",
+    "Install Codex Handoff ({id} v{version}) for my user account. Download only this GitHub Release ZIP to a temporary directory:\n{url}\nRequire this SHA-256 before extraction: {sha256}. Stop on download or checksum failure. Extract safely into a fresh temporary directory and review README.md, setup.mjs, SKILL.md and the bundled scripts before running anything. Stop if anything looks unsafe.\nIf native thread listing and reading tools or thread_bridge are already available, reuse them with node setup.mjs install. Otherwise use node setup.mjs install --mcp with Node.js 20+ and a compatible Codex CLI to register the bundled local read-only tools. If prerequisites are missing, install only the base skill in my personal .agents/skills folder and explain what is missing. Do not install other software, overwrite conflicts or replace existing settings.\nVerify the installed files and tool registration. Run node setup.mjs doctor when possible. Do not read my chat transcripts, send messages or modify other projects. Report the working mode, whether a restart is needed and one example handoff request."
+  ],
+  "demo": {
+    "from": [
+      "旧对话 · 示例",
+      "Previous chat · Example"
+    ],
+    "before": [
+      [
+        "中英文简报都做好，发给客户。",
+        "Prepare both briefs and send them to the client."
+      ],
+      [
+        "改一下，只交中文版。等我确认再发。",
+        "Change of plan. Chinese only. Wait for approval."
+      ]
+    ],
+    "revised": true,
+    "to": [
+      "新对话 · 核对结果",
+      "New chat · Findings"
+    ],
+    "results": [
+      {
+        "icon": "check",
+        "text": [
+          "已改为只交中文版",
+          "Only the Chinese brief is due"
+        ]
+      },
+      {
+        "icon": "alert",
+        "text": [
+          "附件 A 缺失，待补齐",
+          "Attachment A is missing"
+        ]
+      },
+      {
+        "icon": "lock",
+        "text": [
+          "等你确认，暂不发送",
+          "Waiting for approval to send."
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": [
+        "在新窗口接手",
+        "Pick up in a new chat"
+      ],
+      "text": [
+        "用 $codex-handoff 接手「旧对话标题」。先核对最后一次需求变更和实际文件，列出停点与下一步，暂时不要改动。",
+        "Use $codex-handoff to take over “old chat title”. Check the latest changes to my requirements against the files. Tell me where we stopped and what’s next. Don’t edit yet."
+      ]
+    },
+    {
+      "title": [
+        "在旧窗口留一份交接单",
+        "Leave a handoff in the old chat"
+      ],
+      "text": [
+        "用 $codex-handoff 给下个窗口写一份交接单，保留关键决定、未提交的改动、验证结果和不能重复执行的操作。",
+        "Use $codex-handoff to prepare a handoff for the next chat. Include key decisions, uncommitted edits, verification results and anything that should not run twice."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "title": [
+        "需要安装哪些工具？",
+        "What do I need?"
+      ],
+      "text": [
+        "基础版只需个人技能目录里的 codex-handoff 文件夹，可通过交接单工作。自动安装脚本需要 Node.js 20+。跨对话优先复用现有工具，随包的只读 MCP 还需要兼容的 Codex CLI。已在 Windows 验证，其他系统尚未实测。",
+        "The base skill needs just the codex-handoff folder and can use a handoff note. The installer uses Node.js 20+. Existing chat tools take priority. The optional read-only MCP also needs a compatible Codex CLI. Tested on Windows only."
+      ]
+    },
+    {
+      "title": [
+        "它会读取什么？",
+        "What can it read?"
+      ],
+      "text": [
+        "安装指令不要求读取对话正文。接手时，只读工具可查询本机项目的对话列表、用户消息和助手最终答复。读取的内容会进入当前 Codex 会话。工具不提供发消息或删除接口，无法找回未保存或已删除的记录。",
+        "Installation does not require chat transcripts. For handoffs, the local tools can list chats and read user messages and final replies into the current Codex session. They cannot send messages, delete chats or recover unsaved or deleted history."
+      ]
+    },
+    {
+      "title": [
+        "如何确认安装成功或卸载？",
+        "How do I verify or remove it?"
+      ],
+      "text": [
+        "新开对话输入 $codex-handoff，未显示时重启 Codex。在解压目录运行 `node setup.mjs doctor` 检查配置。只装了技能时运行 `node setup.mjs uninstall`，注册过随包工具时改用 `node setup.mjs uninstall --mcp`。",
+        "Type $codex-handoff in a new chat. Restart Codex if it’s missing. Run `node setup.mjs doctor` from the extracted folder. Remove it with `node setup.mjs uninstall` or `node setup.mjs uninstall --mcp` if you registered the bundled tools."
+      ]
+    }
+  ]
+}
