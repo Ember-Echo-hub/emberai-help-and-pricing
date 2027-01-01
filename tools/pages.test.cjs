@@ -26,7 +26,7 @@ test('源码许可清单与模块声明一致，站点、离线版和预览保�
   for(const [block,name] of [['PRICE ENGINE','prices.cjs'],['GUIDE SEARCH','guide-search.cjs']]){
     assert.ok(marked.includes(name));
     const source=read('tools/'+name).trim();
-    const targets=[inputs.html,files['index.html'],local['index.html'],files['tool/index.html'],local['tool/index.html']];
+    const targets=[inputs.html,files['assets/home.js'],local['index.html'],files['tool/index.html'],local['tool/index.html']];
     if(block==='GUIDE SEARCH')targets.push(files['assets/site.js'],local['assets/site.js']);
     for(const html of targets){
       const body=html.split('/* BEGIN '+block+' */')[1]?.split('/* END '+block+' */')[0];
@@ -300,8 +300,10 @@ test('仅线上首页按需请求地图图形，离线工具和预览无需任�
   assert.deepEqual(Object.keys(graphics).sort(),['flags','geometry']);
   assert.ok(Buffer.byteLength(home)<1024*1024,'首页不应内嵌完整旗帜或地图');
   assert.ok(home.includes('data-integrity="'+hash+'"')&&home.includes("connect-src 'self'"));
-  assert.equal((home.match(/\bfetch\(/g)||[]).length,1);
-  assert.ok(home.includes("fetch('./assets/atlas.json'")&&home.includes("mode:'same-origin',credentials:'omit'"));
+  const app=files['assets/home.js'];
+  assert.equal((home.match(/\bfetch\(/g)||[]).length,0);
+  assert.equal((app.match(/\bfetch\(/g)||[]).length,1);
+  assert.ok(app.includes("fetch('./assets/atlas.json'")&&app.includes("mode:'same-origin',credentials:'omit'"));
   assert.ok(!Object.hasOwn(local,name));
   for(const page of [local['index.html'],files['tool/index.html'],inputs.html]){
     assert.ok(page.includes("connect-src 'none'")&&!page.includes('data-integrity="'));
@@ -436,7 +438,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
     '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json','assets/codex-busy.json','assets/codex-resume.json',
-    ['appearance.js','home.css','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
+    ['appearance.js','home.css','home.js','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
 
@@ -622,7 +624,7 @@ test('中英文自测与重连入口可从 README、首页、目录和手册到�
   assert.ok(files['index.html'].includes('href="./assets/home.css"'));
   assert.equal(files['assets/home.css'],inputs.html.match(/<style id="skin">([\s\S]*?)<\/style>/)[1]);
   for(const name of ['assets/home.css','assets/site.css'])assert.ok(files[name].includes(read('site/codex-check.css').trim()));
-  for(const text of [files['assets/site.js'],files['tool/index.html'],files['index.html']])assert.ok(text.includes(read('site/codex-check.js').trim()));
+  for(const text of [files['assets/site.js'],files['tool/index.html'],files['assets/home.js']])assert.ok(text.includes(read('site/codex-check.js').trim()));
 });
 
 const focusIds=['reconnect','quality','computer'];
@@ -1630,5 +1632,90 @@ test('中英文重连指南的恢复步骤、五组断流对照、不断流对�
       assert.ok(part.includes(lang==='zh'?'即使没有重连':'without a disconnect'));
       assert.ok(part.includes(lang==='zh'?'未测试桌面端':'desktop app'));
     }
+  }
+});
+
+test('线上首页保留静态目录并校验工具脚本，离线文件无需外部资源',()=>{
+  const sha=v=>require('node:crypto').createHash('sha256').update(v).digest();
+  for(const build of [files,output({base:root,inputs}),output({base,inputs:{...inputs,snap:null,html:R.embed(inputs.html,null)}})]){
+    const page=build['index.html'],app=build['assets/home.js'];
+    assert.ok(app&&Buffer.byteLength(page)<110*1024);
+    assert.ok(app.includes('document.currentScript.dataset.ready="1"'));
+    const dataNode={};
+    const vm=require("node:vm");
+    new vm.Script(app);
+    const prelude=app.slice(0,app.indexOf("/* BEGIN PRICE ENGINE */"));
+    vm.runInNewContext(prelude,{document:{getElementById(id){assert.equal(id,"guide-data");return dataNode}}});
+    const data=dataNode.textContent;
+    const saved=inputs.html.match(/<script id="guide-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+    assert.equal(data,saved);
+    assert.ok(page.includes('<script id="guide-data" type="application/json">{}</script>'));
+    const digest=sha(app),name='./assets/home.js?v='+digest.toString('hex').slice(0,16);
+    assert.ok(page.includes('defer src="'+name+'" integrity="sha256-'+digest.toString('base64')+'"'));
+    assert.equal(page.match(/<script[^>]*src=/g).length,1);
+    assert.ok(page.indexOf(name)<page.indexOf('</head>'));
+    const js=extract(page,/<script>([\s\S]*?)<\/script>/g);
+    assert.equal(js.length,1);
+    assert.ok(page.includes("script-src 'self' 'sha256-"+sha(js[0]).toString('base64')+"';"));
+    assert.ok(!page.includes("script-src 'unsafe-inline'"));
+    assert.ok(!/<[a-z][^>]+ on[a-z]+=/i.test(markup(page)));
+    assert.ok(page.includes('<template id="home-unavailable"><style>'));
+    assert.ok(page.includes('document.getElementById("home-app").dataset.ready'));
+    const body=page.replace(/<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/g,'');
+    for(const [lang,k] of routes.filter(([lang])=>lang))assert.ok(body.includes('href="./'+slug(lang,k)+'"'));
+    for(const language of ['zh','en'])for(const [id,fragment] of [
+      ['reconnect','waiting-for-network'],['reconnect','browser-works'],['quality','missing-reply']
+    ])assert.ok(body.includes('href="./'+slug(language,id)+'#'+fragment+'"'));
+  }
+  assert.ok(!Object.hasOwn(local,'assets/home.js'));
+  for(const source of [inputs.html,files['tool/index.html'],local['index.html'],local['tool/index.html']]){
+    assert.ok(!source.includes('assets/home.js')&&!source.includes('id="home-unavailable"'));
+    assert.ok(source.includes('/* BEGIN GUIDE SEARCH */')&&source.includes("script-src 'unsafe-inline'"));
+  }
+});
+
+test('工具脚本不可用时显示双语目录，加载完成时保留交互界面',()=>{
+  const html=files['index.html'],boot=extract(html,/<script>([\s\S]*?)<\/script>/g)[0];
+  const vm=require('node:vm');
+  for(const lang of ['zh','en'])for(const ready of [false,true]){
+    let show=0,moved=0,after;
+    const english={};
+    const notice={content:{},after(node){assert.equal(node,english);moved++},replaceWith(fragment){assert.equal(fragment,notice.content);show++}};
+    const document={documentElement:{dataset:{}},
+      querySelector(q){assert.equal(q,'.guideShelf[lang=en]');return english},
+      addEventListener(type,fn,opts){assert.equal(type,'DOMContentLoaded');assert.equal(opts.once,true);after=fn},
+      getElementById(id){
+        if(id==='home-app')return {dataset:ready?{ready:'1'}:{}};
+        assert.equal(id,'home-unavailable');return notice;
+      }};
+    const location={hash:lang==='en'?'#agents':'#global',search:'?lang='+lang};
+    vm.runInNewContext(boot,{document,location,URLSearchParams,navigator:{language:'en'},matchMedia:()=>({matches:false})});
+    const selected=lang==='en'?'agents':'prices';
+    assert.equal(document.documentElement.dataset.tool,selected);
+    after();
+    assert.equal(show,Number(!ready));
+    assert.equal(moved,Number(!ready&&lang==='en'));
+    assert.equal(document.documentElement.dataset.tool,ready?selected:'help');
+  }
+  const fallback=html.split('<template id="home-unavailable">')[1].split('</template>')[0];
+  assert.ok(fallback.includes('.guideShelf{display:block!important}')&&fallback.includes('main>.page{display:none!important}'));
+  assert.ok(fallback.includes('下载离线版')&&fallback.includes('download the offline edition'));
+});
+
+test('首页的双语简答无需脚本，保留提问入口并链接到实验与自测',()=>{
+  for(const set of [files,local]){
+    const home=set['index.html'].replace(/<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1>/g,'');
+    assert.equal((home.match(/class="shelfAnswer"/g)||[]).length,6);
+    for(const lang of ['zh','en']){
+      const shelf=home.split('class="guideShelf" lang="'+(lang==='en'?'en':'zh-Hans')+'">')[1].split('</section>')[0];
+      assert.equal((shelf.match(/class="shelfAnswer"/g)||[]).length,3);
+      for(const text of ['waiting for network','error sending request',lang==='en'?'six local Codex CLI trials':'先查文件和提交记录',lang==='en'?'reasoning effort':'推理强度'])assert.ok(shelf.includes(text));
+      for(const [key,id] of [['reconnect','send-test'],['quality','test']]){
+        const route=slug(lang,key);
+        assert.ok(shelf.includes('href="./'+route+(set===local?'index.html':'')+'#'+id+'"'));
+        assert.ok(set[route+'index.html'].includes('id="'+id+'"'));
+      }
+    }
+    assert.ok(set['sitemap.xml'].split('<lastmod>')[1].slice(0,10)>='2027-01-01');
   }
 });

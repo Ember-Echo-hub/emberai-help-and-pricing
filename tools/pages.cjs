@@ -74,17 +74,63 @@ function guideAppearance(html){
   };
 }
 const glyph=(name,style='')=>'<svg class="ico'+(style?' '+style:'')+'" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+// 仅拆分线上首页。静态目录和价格快照仍在 HTML 内，离线文件保留内嵌的工具和数据。
+function splitHome(page,files){
+  const scripts=[...page.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  const data=page.match(/<script id="guide-data" type="application\/json">([\s\S]*?)<\/script>/);
+  const noScriptStyle=page.match(/<noscript>(<style>[\s\S]*?<\/style>)/);
+  if(scripts.length!==2||!data||!noScriptStyle)throw Error('首页的工具或静态目录结构已改变');
+  const [early,main]=scripts;
+  // 和离线版共用同一份工具代码、许可证和 JSON。保留初始化顺序及原有 DOM 接口。
+  const app='"use strict";\ndocument.getElementById("guide-data").textContent='+JSON.stringify(data[1])+';\n'+
+    main[1]+'\ndocument.currentScript.dataset.ready="1";\n';
+  files['assets/home.js']=app;
+  const fingerprint=createHash('sha256').update(app).digest();
+  const url='./assets/home.js?v='+fingerprint.toString('hex').slice(0,16);
+  const script='<script id="home-app" defer src="'+url+'" integrity="sha256-'+fingerprint.toString('base64')+'"></script>';
+  // 假如下载、校验或初始化失败，两种语言的文章和离线工具仍可从原目录打开。
+  const notice='<template id="home-unavailable">'+noScriptStyle[1]+
+    '<style>.plainIntro [role=heading]{font-size:24px;line-height:1.35;font-weight:700;margin-bottom:12px}'+
+    'html:lang(en) .plainIntro [lang=zh-Hans],html:lang(zh) .plainIntro [lang=en]{display:none}</style>'+
+    '<section class="plainIntro">'+
+    '<div lang="zh-Hans"><div role="heading" aria-level="1">EmberAI 万事屋 · ChatGPT 与 Codex 问题排查</div>'+
+    '<p>交互工具暂时无法加载。可直接阅读下方指南或下载离线版。</p></div>'+
+    '<div lang="en"><div role="heading" aria-level="1">EmberAI · ChatGPT and Codex help</div>'+
+    '<p>The interactive tools could not load. Browse the guides below or download the offline edition.</p></div></section></template>';
+  const init=early[1]+'\ndocument.addEventListener("DOMContentLoaded",()=>{\n'+
+    '  if(document.getElementById("home-app").dataset.ready)return;\n'+
+    '  const notice=document.getElementById("home-unavailable");\n'+
+    '  document.documentElement.dataset.tool="help";\n'+
+    '  if(document.documentElement.lang==="en")notice.after(document.querySelector(".guideShelf[lang=en]"));\n'+
+    '  notice.replaceWith(notice.content);\n'+
+    '},{once:true});\n';
+  const hash=createHash('sha256').update(init).digest('base64');
+  return page.replace(main[0],'')
+    .replace(data[0],'<script id="guide-data" type="application/json">{}</script>')
+    .replace('</noscript>',()=>'</noscript>'+notice)
+    .replace(early[0],()=>'<script>'+init+'</script>'+script)
+    .replace("script-src 'unsafe-inline';","script-src 'self' 'sha256-"+hash+"';");
+}
+
 // 从同一份交互工具生成首页。目录和专题在构建时写入，禁用脚本也可以阅读。
 function renderHome({html,local,snap,atlasHash},metadata){
   const file=local?'index.html':'';
   const shelf=Object.entries(languages).map(([lang,tag])=>{
     const en=lang==='en',prefix='./'+lang+'/';
     const links=ids=>'<div class="shelfLinks">'+ids.map(key=>'<a href="./'+slug(lang,key)+file+'">'+escape(topics[key].short[Number(en)])+'<span aria-hidden="true">›</span></a>').join('')+'</div>';
+    const experiment='./'+slug(lang,'reconnect')+file+'#send-test';
+    const qualityTest='./'+slug(lang,'quality')+file+'#test';
     const checks='<div class="shelfLinks" role="group" aria-label="'+(en?'Before you retry':'重试前先核对')+'">'+[
-      ['reconnect','waiting-for-network','发送请求失败，要重发吗？','A send error. Should I retry?'],
-      ['reconnect','browser-works','网页能用，为什么应用一直重连？','Why does the app retry when the web works?'],
-      ['quality','missing-reply','重连后漏了要求，算降智吗？','Did a retry cut the reply short?']
-    ].map(([key,id,zh,english])=>'<a href="./'+slug(lang,key)+file+'#'+id+'">'+escape(en?english:zh)+'<span aria-hidden="true">›</span></a>').join('')+'</div>';
+      ['reconnect','waiting-for-network','发送请求失败，要重发吗？','A send error. Should I retry?',en?
+        'Check changed files and commits first. In <a href="'+experiment+'">six local Codex CLI trials</a>, the receiver read the full request before disconnecting. All six showed “error sending request”.':
+        '先查文件和提交记录。两版 Codex CLI 的<a href="'+experiment+'">本机对照</a>中，模拟端读完请求后断开，6 次都报了 error sending request。'],
+      ['reconnect','browser-works','网页能用，为什么应用一直重连？','Why does the app retry when the web works?',en?
+        'The browser and app can use different connections. If Codex stalls at “waiting for network”, try “Reply only OK” in a fresh app chat and note the final error.':
+        '网页能用，应用的长连接仍可能中断。Codex 卡在 waiting for network 时，在应用新对话里发“只回复 OK”，记下最后一行报错。'],
+      ['quality','missing-reply','重连后漏了要求，算降智吗？','Did a retry cut the reply short?',en?
+        'Check that the reply finished. Run <a href="'+qualityTest+'">the same test</a> in the old and new chats with the same model and reasoning effort. Compare which instructions each missed.':
+        '先确认回答完整。保持模型和推理强度一致，在新旧对话做<a href="'+qualityTest+'">同一道自测题</a>，逐项比较哪些要求被漏掉。']
+    ].map(([key,id,zh,english,answer])=>'<div class="shelfAnswer"><a href="./'+slug(lang,key)+file+'#'+id+'">'+escape(en?english:zh)+'<span aria-hidden="true">›</span></a><p>'+answer+'</p></div>').join('')+'</div>';
     return '<section class="guideShelf" lang="'+tag+'"><div><h2>'+(en?'Popular guides':'常用指南')+'</h2>'+
       '<a href="./tool/index.html" download="EmberAI.html">'+offlineLabel(en,local)+'</a>'+
       '<a href="'+prefix+file+'">'+(en?'All guides':'全部指南')+' →</a></div>'+links(featured)+checks+
@@ -98,6 +144,12 @@ function renderHome({html,local,snap,atlasHash},metadata){
       '<meta name="ember-guides" content="'+(local?'local':'site')+'" data-home>')
     .replace('id="goDocs" href="#help"','id="goDocs" href="./zh/'+file+'"')
     .replace(/<noscript>[\s\S]*?<\/noscript>/,()=>fallback)
+    .replace('</head>','<style>'+
+      '.shelfAnswer{border-top:1px solid var(--rule);margin-top:10px;padding-block:4px 10px;overflow-wrap:anywhere}'+
+      '.guideShelf .shelfAnswer>a{color:var(--title);font-weight:600}'+
+      '.shelfAnswer p{margin:0;color:var(--sub);line-height:1.7}'+
+      '.guideShelf .shelfAnswer p a{display:inline-block;min-height:0;max-width:100%;line-height:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px}'+
+      '</style></head>')
     .replace('</main>',()=>shelf+'</main>');
   // 线上仅在首次打开比价时加载同站的底图和旗帜。报价始终保留在 HTML 中。
   if(!snap||atlasHash)page=page.replace(/(<script id="(?:flags|geometry)" type="application\/json">)[\s\S]*?<\/script>/g,'$1{}</script>');
@@ -310,9 +362,10 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   for(const [locale,key] of routes){
     const route=slug(locale,key);
     let s=renderPage(ctx,locale,key);
+    if(!route&&!local)s=splitHome(s,files);
     if(local)s=s.replace('</head>','<meta name="robots" content="noindex,follow"></head>');
     files[route+'index.html']=s;
-    const lastmod=s.match(/<time datetime="([\d-]+)"/i)?.[1]||(route?indexModified:([indexModified,'2026-12-31'].sort().at(-1)));
+    const lastmod=s.match(/<time datetime="([\d-]+)"/i)?.[1]||(route?indexModified:([indexModified,'2027-01-01'].sort().at(-1)));
     entries.push('  <url><loc>'+base+route+'</loc><lastmod>'+lastmod+'</lastmod></url>');
   }
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
