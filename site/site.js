@@ -91,7 +91,6 @@
         if(link.dataset.skill===target.id)link.setAttribute('aria-current','page');
         else link.removeAttribute('aria-current');
       }
-      $('.skPicker summary span').textContent=target.querySelector('h2').textContent;
       if(narrow.matches)picker.open=false;
       if(location.hash==='#'+target.id){
         target.scrollIntoView({block:'start'});

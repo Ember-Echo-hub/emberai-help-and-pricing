@@ -19,7 +19,7 @@ function block(text,id,value){
 function launch(base,snap,guides){
   const nav=['**[打开网站 ↗]('+base+')**','**[问题排查]('+base+'?lang=zh#help)**'];
   if(snap)nav.push('**[全球比价地图]('+base+'?lang=zh#global)**');
-  nav.push('**[提示词生成器]('+base+'?lang=zh#agents)**','**[Codex Skills · 无损交接]('+base+slug('zh','skills')+'#codex-handoff)**','[使用指南]('+base+'zh/)');
+  nav.push('**[提示词生成器]('+base+'?lang=zh#agents)**','**[Codex Skills]('+base+slug('zh','skills')+')**','[使用指南]('+base+'zh/)');
   const en=['**[English README](./README.en.md)**','[English help]('+base+'?lang=en#help)'];
   if(snap)en.push('[Price map]('+base+'?lang=en#global)');
   en.push('[Prompt builder]('+base+'?lang=en#agents)','[Codex Skills]('+base+slug('en','skills')+')','[Guides]('+base+'en/)');

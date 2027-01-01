@@ -1,0 +1,134 @@
+{
+  "id": "codex-duo",
+  "repo": "https://github.com/Ember-Echo-hub/EmberAI-Codex-Skills",
+  "version": "1.0.0",
+  "digest": "b27a915b96bf2bad112f61f64383bfe0ee3f2568ab4d71f9ed40dcb248602bbb",
+  "date": "2027-01-01",
+  "tag": "{id}-v{version}",
+  "asset": "{id}-v{version}.zip",
+  "source": "{id}",
+  "icon": "loop",
+  "name": [
+    "双对话协作",
+    "Codex Duo"
+  ],
+  "tagline": [
+    "一个窗口做，另一个窗口验。",
+    "One chat builds. The other checks."
+  ],
+  "description": [
+    "审计端派单，执行端交付。配对授权后，两个窗口自动传递工单。发现遗漏就只退回有问题的部分，验收通过后停止。",
+    "A reviewer assigns the task. A worker delivers. If a check fails, only that part goes back. Paired chats can pass tickets automatically and stop after approval."
+  ],
+  "prompt": [
+    "请在我的电脑上安装并配置 Codex 双对话协作（{id} v{version}）。只从以下 GitHub Release 下载指定 ZIP 到临时目录。\n{url}\n核对 ZIP 的 SHA-256 必须为 {sha256}。下载或校验失败就停止，不运行包内代码。检查压缩包路径，安全解压到新目录，先审查 README.md、setup-duo.mjs、SKILL.md 和 scripts 下的脚本。发现异常就停止并说明。\n有 Node.js 20+ 时，在解压目录依次运行 node setup-duo.mjs install 和 node setup-duo.mjs doctor。让随包工具按需连接当前 Codex 桌面端，核对列表、读取、状态和发送四项能力是否可用。未检测到时检查能否复用已有双向工具，仍不支持就采用人工转交。缺少 Node.js 20+ 时，仅把完整 codex-duo 文件夹安装到个人 .agents/skills 目录并核对文件。\n保留已有修改与同名目录，遇冲突停止。不要额外安装软件、修改全局 MCP 或无损交接配置。安装期间不要读取对话正文、创建对话、配对或发消息。完成后告诉我可用模式、是否需要重启，以及分别发给执行端和审计端的两句示例。",
+    "Install and configure Codex Duo ({id} v{version}) on this computer. Download only the specified release ZIP into a temporary folder.\n{url}\nRequire SHA-256 {sha256} before extraction. Stop on download or checksum failure. Check archive paths and extract safely into a new directory. Review README.md, setup-duo.mjs, SKILL.md and the scripts before running anything. Stop and explain any issue.\nWith Node.js 20+, run node setup-duo.mjs install and then node setup-duo.mjs doctor in the extracted directory. Let the bundled tool use the current Codex desktop app on demand. Check whether listing, reading, status and sending are available. Otherwise check existing two-way tools or use manual handoffs. Without Node.js 20+, install only the full codex-duo folder in my personal .agents/skills directory and verify the files.\nPreserve local changes and stop on conflicts. Do not install extra software, change global MCP or Codex Handoff settings, read chat bodies, create chats, pair or send messages during setup. Report the available mode, any restart needed and one example prompt for each chat."
+  ],
+  "demo": {
+    "from": [
+      "执行窗口 · 第一版",
+      "Worker · First version"
+    ],
+    "before": [
+      [
+        "复制按钮已修好，普通复制测试通过。",
+        "The copy button works with clipboard access."
+      ],
+      [
+        "交审时附上改动文件和自测记录。",
+        "Submitted changes and test results for review."
+      ]
+    ],
+    "to": [
+      "审计窗口 · 复验",
+      "Reviewer · Retest"
+    ],
+    "results": [
+      {
+        "icon": "alert",
+        "text": [
+          "禁用剪贴板后仍显示「复制成功」",
+          "Permission denied, but still says “Copied”"
+        ]
+      },
+      {
+        "icon": "loop",
+        "text": [
+          "只退回权限被拒的处理逻辑",
+          "Return only the permission error case"
+        ]
+      },
+      {
+        "icon": "check",
+        "text": [
+          "第二版可手动复制，验收通过",
+          "Manual copy works in v2. Approved."
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": [
+        "① 先发给执行窗口",
+        "① Send to the worker first"
+      ],
+      "text": [
+        "用 $codex-duo，把本窗口「网站执行」与「网站审计」配对。范围为当前项目的复制按钮，仅允许本地修复和测试，禁止发布。授权两端互传工单和交审通知，限一单，最多返修两次。请先创建配对邀请，等审计端派单。",
+        "Use $codex-duo to pair this worker chat “Site worker” with “Site review”. Scope covers local fixes and tests for the current project’s copy button. No publishing. Allow ticket and review notices between these two chats for one task with up to two revisions. Offer the pairing and wait for the assignment."
+      ]
+    },
+    {
+      "title": [
+        "② 再发给审计窗口",
+        "② Then send to the reviewer"
+      ],
+      "text": [
+        "用 $codex-duo，把本窗口「网站审计」与「网站执行」配对。范围为当前项目的复制按钮，仅允许本地修复和测试，禁止发布。授权两端互传工单和交审通知，限一单，最多返修两次。请派单并独立验证复制全文和权限被拒时的手动复制，验收后停止。",
+        "Use $codex-duo to pair this reviewer chat “Site review” with “Site worker”. Scope covers local fixes and tests for the current project’s copy button. No publishing. Allow ticket and review notices between these two chats for one task with up to two revisions. Assign it and independently test full copy and the manual fallback if permission is denied. Stop after approval."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "title": [
+        "第一次怎么配对？",
+        "How do I pair two chats?"
+      ],
+      "text": [
+        "先在同一个本机项目打开两个标题不同的 Codex 对话。把上方两段示例中的窗口名、任务和权限换成自己的。先发执行端，等它确认已创建邀请，再发审计端。安装本身不会发消息。",
+        "Open two uniquely named Codex chats in the same local project. Replace the names, task and permissions in both examples. Send the first to the worker. After it confirms the invitation, send the second to the reviewer. Setup sends no messages."
+      ]
+    },
+    {
+      "title": [
+        "哪些电脑能自动传递工单？",
+        "When can tickets move automatically?"
+      ],
+      "text": [
+        "随包工具需要 Node.js 20+、可共享的本地目录、支持硬链接的文件系统，以及能提供四个跨对话接口的 Codex 桌面端。已在 Windows 实测。其他环境可复用已授权的双向工具，或手动复制工单。无损交接的只读工具无法发消息。",
+        "The included tool needs Node.js 20+, shared local storage with hard links, and a Codex desktop version exposing all four chat operations. Tested on Windows. Other setups can use existing authorized two-way tools or copy tickets manually. Codex Handoff’s read-only tools cannot send messages."
+      ]
+    },
+    {
+      "title": [
+        "会发送什么？怎样停下来？",
+        "What is sent and how do I stop?"
+      ],
+      "text": [
+        "配对时核对标题、身份和主机。随包工具只向配对窗口发送工单类型、版本和编号。两端通过本地记录核对任务及文件摘要。接收通知可能启动对方的新一轮工作。在任一端说「暂停协作」，核对暂停生效。已投递的消息和已运行的外部任务无法撤回。",
+        "Pairing checks titles, identities and hosts. The tool sends a fixed notice with ticket type, version and identifiers to the paired chat. Both sides consult local records and file hashes. A notification may start a turn. Ask either chat to pause and confirm it has stopped. This cannot recall sent messages or cancel running external jobs."
+      ]
+    },
+    {
+      "title": [
+        "如何验证或卸载？",
+        "How do I check or remove it?"
+      ],
+      "text": [
+        "在解压目录运行 `node setup-duo.mjs doctor`。desktop 表示能发现接口，真实收发还要配对验证。manual 时请核对现有工具或手动转交。在解压目录运行 `node setup-duo.mjs uninstall` 卸载原样安装的技能。配对记录留在个人目录 `.agents/codex-duo/pairs`，不会被自动删除。",
+        "Run `node setup-duo.mjs doctor` from the extracted folder. Desktop mode confirms tool discovery. Delivery still requires a paired test. In manual mode, check existing tools or transfer tickets yourself. Run `node setup-duo.mjs uninstall` to remove the unmodified installation. Local records in `.agents/codex-duo/pairs` are retained."
+      ]
+    }
+  ]
+}

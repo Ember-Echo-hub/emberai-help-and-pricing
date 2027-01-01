@@ -1753,6 +1753,37 @@ test('Codex Skills 使用固定的安装包和校验值，在线与离线均可�
   }
 });
 
+test('双对话协作与无损交接各有独立的版本、安装指令和配对示例',()=>{
+  const {catalog}=require('../site/skills.cjs');
+  const duo=catalog.find(r=>r.id==='codex-duo');
+  const handoff=catalog.find(r=>r.id==='codex-handoff');
+  assert.ok(duo&&handoff);
+  assert.notEqual(duo.digest,handoff.digest);
+  assert.equal(duo.tag,'codex-duo-v'+duo.version);
+  assert.equal(duo.archive,duo.repo+'/releases/download/'+duo.tag+'/'+duo.tag+'.zip');
+  for(const bundle of [files,local]){
+    for(const [i,lang] of ['zh','en'].entries()){
+      const html=bundle[slug(lang,'skills')+'index.html'];
+      for(const skill of [duo,handoff]){
+        assert.ok(html.includes('href="#'+skill.id+'" data-skill="'+skill.id+'"'));
+        assert.ok(html.includes('href="'+skill.archive+'"'));
+        assert.ok(html.includes('href="'+skill.repo+'/tree/'+skill.tag+'/'+skill.id+'"'));
+      }
+      const prompt=html.split('id="codex-duo-install">')[1].split('</pre>')[0];
+      assert.equal(prompt,duo.install[i]);
+      for(const part of [duo.archive,duo.digest,'node setup-duo.mjs install','node setup-duo.mjs doctor','Node.js 20+'])
+        assert.ok(prompt.includes(part),part);
+      assert.ok(!prompt.includes(handoff.digest)&&!prompt.includes('setup.mjs install'));
+      assert.doesNotMatch(prompt,/releases\/latest|[a-z]:\\|\{(?:sha256|url|version|id)\}/i);
+      for(const n of [0,1]){
+        const example=html.split('id="codex-duo-example-'+n+'">')[1].split('</p>')[0];
+        assert.ok(example.includes('$codex-duo'));
+        for(const name of i?['Site worker','Site review']:['网站执行','网站审计'])assert.ok(example.includes(name));
+      }
+    }
+  }
+});
+
 test('技能目录支持多款独立下载、指令和锚点，拒绝冲突和无效的数据',()=>{
   const {prepare,catalog,render}=require('../site/skills.cjs');
   const sample=require('../site/skills/codex-handoff.json');

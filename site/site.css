@@ -349,6 +349,8 @@ summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
  .skMulti .skBody{display:block}
  .skDirectory{position:static;margin-bottom:12px}
  .skDirectory summary{display:flex;padding:12px 16px}
+ .skDirectory summary small{color:var(--sub);font-size:13px;font-weight:400}
+ .skDirectory .skPicker{padding:0}
  .skDirectory details[open] summary{border-bottom:1px solid var(--rule)}
  .skDirectory summary .ico:first-child{color:var(--accent)}
  .skDirectory .skEntries{max-height:40dvh}

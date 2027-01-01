@@ -40,7 +40,7 @@ const catalog=prepare(fs.readdirSync(folder).filter(f=>f.endsWith('.json')).map(
 const topic={
   path:'codex/skills',short:['Codex Skills','Codex Skills'],review:catalog[0].date,
   title:['Codex Skills · 安装与使用示例','Codex Skills · Installation and examples'],
-  desc:['选择 Codex 技能，复制安装指令，查看权限、使用示例与下载包校验值。用无损交接从旧对话接手长任务。','Choose a Codex skill, copy its install prompt and review permissions, examples and checksums. Use Codex Handoff to continue a long task in a new chat.']
+  desc:['复制安装指令，让 Codex 配置双对话协作或无损交接。查看执行与审计的配对示例、权限和下载包校验值。','Copy an install prompt for Codex Duo or Codex Handoff. Explore worker and reviewer prompts, permissions and package checksums.']
 };
 function render(t,g,escape,items=catalog){
   const a=(href,text,icon='out')=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+text+g(icon)+'</a>';
@@ -52,7 +52,7 @@ function render(t,g,escape,items=catalog){
   const directory=items.length===1?'':`
     <aside class="skDirectory" aria-label="${label}">
       <details class="skPicker" open>
-        <summary>${g('layers')}<span>${label}</span>${g('down')}</summary>
+        <summary>${g('layers')}<span>${t('切换技能','Switch skill')}</span><small>${t('共 '+items.length+' 款',items.length+' skills')}</small>${g('down')}</summary>
         <div class="skList">
           <div class="skRow"><b>${t('全部技能','All skills')}</b><small>${items.length}</small></div>
           ${items.length<6?'':'<input type="search" hidden id="skFind" autocomplete="off" aria-label="'+t('搜索技能','Find a skill')+'" placeholder="'+t('搜索技能或用途','Search skills')+'">'}
