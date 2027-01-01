@@ -13,16 +13,16 @@
     "Codex Duo"
   ],
   "tagline": [
-    "一个窗口做，另一个窗口验。",
-    "One chat builds. The other checks."
+    "一个写代码，一个独立验收。",
+    "One chat makes the change. A second tests it."
   ],
   "description": [
-    "审计端派单，执行端交付。配对授权后，两个窗口自动传递工单。发现遗漏就只退回有问题的部分，验收通过后停止。",
-    "A reviewer assigns the task. A worker delivers. If a check fails, only that part goes back. Paired chats can pass tickets automatically and stop after approval."
+    "两个窗口配对后，执行端提交改动，审计端复测，只退回有问题的部分。",
+    "The worker delivers the change. The reviewer checks it against your requirements, sends back only what failed and retests the fix."
   ],
   "prompt": [
-    "请在我的电脑上安装并配置 Codex 双对话协作（{id} v{version}）。只从以下 GitHub Release 下载指定 ZIP 到临时目录。\n{url}\n核对 ZIP 的 SHA-256 必须为 {sha256}。下载或校验失败就停止，不运行包内代码。检查压缩包路径，安全解压到新目录，先审查 README.md、setup-duo.mjs、SKILL.md 和 scripts 下的脚本。发现异常就停止并说明。\n有 Node.js 20+ 时，在解压目录依次运行 node setup-duo.mjs install 和 node setup-duo.mjs doctor。让随包工具按需连接当前 Codex 桌面端，核对列表、读取、状态和发送四项能力是否可用。未检测到时检查能否复用已有双向工具，仍不支持就采用人工转交。缺少 Node.js 20+ 时，仅把完整 codex-duo 文件夹安装到个人 .agents/skills 目录并核对文件。\n保留已有修改与同名目录，遇冲突停止。不要额外安装软件、修改全局 MCP 或无损交接配置。安装期间不要读取对话正文、创建对话、配对或发消息。完成后告诉我可用模式、是否需要重启，以及分别发给执行端和审计端的两句示例。",
-    "Install and configure Codex Duo ({id} v{version}) on this computer. Download only the specified release ZIP into a temporary folder.\n{url}\nRequire SHA-256 {sha256} before extraction. Stop on download or checksum failure. Check archive paths and extract safely into a new directory. Review README.md, setup-duo.mjs, SKILL.md and the scripts before running anything. Stop and explain any issue.\nWith Node.js 20+, run node setup-duo.mjs install and then node setup-duo.mjs doctor in the extracted directory. Let the bundled tool use the current Codex desktop app on demand. Check whether listing, reading, status and sending are available. Otherwise check existing two-way tools or use manual handoffs. Without Node.js 20+, install only the full codex-duo folder in my personal .agents/skills directory and verify the files.\nPreserve local changes and stop on conflicts. Do not install extra software, change global MCP or Codex Handoff settings, read chat bodies, create chats, pair or send messages during setup. Report the available mode, any restart needed and one example prompt for each chat."
+    "请安装 Codex 双对话协作（{id} v{version}）。仅下载此 ZIP 到临时目录。\n{url}\nSHA-256 必须为 {sha256}\n校验通过后安全解压到新目录，先审查说明和脚本。校验失败、发现异常或存在同名冲突就停止。\n有 Node.js 20+ 时依次运行 node setup-duo.mjs install 和 node setup-duo.mjs doctor，检查桌面端双向通信能力。缺少运行环境时只复制 {id} 到个人 .agents/skills 目录并核对。\n保留现有配置，不另装软件，不读聊天正文、不配对、不发消息。告诉我可用模式和两个窗口怎么开始。",
+    "Install Codex Duo ({id} v{version}). Download only this ZIP into a temporary folder.\n{url}\nRequired SHA-256 {sha256}\nVerify before extracting safely to a new folder. Review the instructions and scripts first. Stop on mismatch, risk or conflicting files.\nWith Node.js 20+, run node setup-duo.mjs install then node setup-duo.mjs doctor to check desktop messaging. Otherwise copy only {id} to my personal .agents/skills directory and verify.\nPreserve settings. Do not add software, read chats, pair or send messages. Report the available mode and how to start both chats."
   ],
   "demo": {
     "from": [
@@ -31,12 +31,8 @@
     ],
     "before": [
       [
-        "复制按钮已修好，普通复制测试通过。",
-        "The copy button works with clipboard access."
-      ],
-      [
-        "交审时附上改动文件和自测记录。",
-        "Submitted changes and test results for review."
+        "正常复制通过，已提交复验。",
+        "Copy works with permission. Ready for review."
       ]
     ],
     "to": [
@@ -47,22 +43,22 @@
       {
         "icon": "alert",
         "text": [
-          "禁用剪贴板后仍显示「复制成功」",
-          "Permission denied, but still says “Copied”"
+          "权限被拒时误报成功",
+          "“Copied” appears even when access is denied"
         ]
       },
       {
         "icon": "loop",
         "text": [
-          "只退回权限被拒的处理逻辑",
-          "Return only the permission error case"
+          "退回这一项，保留其余改动",
+          "Return only this issue for a fix"
         ]
       },
       {
         "icon": "check",
         "text": [
-          "第二版可手动复制，验收通过",
-          "Manual copy works in v2. Approved."
+          "修复后可手动复制，验收通过",
+          "Manual copy works after the fix. Approved."
         ]
       }
     ]
@@ -70,22 +66,22 @@
   "examples": [
     {
       "title": [
-        "① 先发给执行窗口",
-        "① Send to the worker first"
+        "先发给执行窗口",
+        "1. Worker chat"
       ],
       "text": [
-        "用 $codex-duo，把本窗口「网站执行」与「网站审计」配对。范围为当前项目的复制按钮，仅允许本地修复和测试，禁止发布。授权两端互传工单和交审通知，限一单，最多返修两次。请先创建配对邀请，等审计端派单。",
-        "Use $codex-duo to pair this worker chat “Site worker” with “Site review”. Scope covers local fixes and tests for the current project’s copy button. No publishing. Allow ticket and review notices between these two chats for one task with up to two revisions. Offer the pairing and wait for the assignment."
+        "用 $codex-duo 从「网站执行」邀请「网站审计」。只修本项目的复制按钮，限本地测试，禁止发布。授权两端互传工单和交审通知，限一单、最多返修两次。等待派单。",
+        "Use $codex-duo in “Site worker” to invite “Site review”. Fix this project’s copy button locally. No publishing. Allow both chats to exchange tickets and review notices for one task and up to two revisions. Wait for the assignment."
       ]
     },
     {
       "title": [
-        "② 再发给审计窗口",
-        "② Then send to the reviewer"
+        "再发给审计窗口",
+        "2. Reviewer chat"
       ],
       "text": [
-        "用 $codex-duo，把本窗口「网站审计」与「网站执行」配对。范围为当前项目的复制按钮，仅允许本地修复和测试，禁止发布。授权两端互传工单和交审通知，限一单，最多返修两次。请派单并独立验证复制全文和权限被拒时的手动复制，验收后停止。",
-        "Use $codex-duo to pair this reviewer chat “Site review” with “Site worker”. Scope covers local fixes and tests for the current project’s copy button. No publishing. Allow ticket and review notices between these two chats for one task with up to two revisions. Assign it and independently test full copy and the manual fallback if permission is denied. Stop after approval."
+        "用 $codex-duo 在「网站审计」接通「网站执行」。请派单修复本项目的复制按钮，复测全文复制和权限被拒时的手动复制。授权双方传单和交审，限一单、最多返修两次，禁止发布。",
+        "Use $codex-duo in “Site review” to pair with “Site worker”. Assign and verify the copy button fix locally, including manual copy when permission is denied. Allow both chats to exchange tickets and review notices for one task and up to two revisions. No publishing."
       ]
     }
   ],

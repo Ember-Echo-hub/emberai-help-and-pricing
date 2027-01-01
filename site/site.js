@@ -81,12 +81,20 @@
   if(picker){
     const narrow=matchMedia('(max-width:940px)');
     const links=all('[data-skill]'),panels=all('[data-skill-panel]'),find=$('#skFind');
-    const fit=()=>{picker.open=!narrow.matches};
+    const promo=$('.skPromo');
+    function positionPromo(panel){
+      if(promo)(narrow.matches?panel.querySelector('.skPrompt'):picker).after(promo);
+    }
+    const fit=()=>{
+      picker.open=!narrow.matches;
+      positionPromo(panels.find(p=>!p.hidden)||panels[0]);
+    };
     fit();
     narrow.addEventListener('change',fit);
     function showSkill(){
       const target=document.getElementById(location.hash.slice(1))?.closest('[data-skill-panel]')||panels[0];
       for(const p of panels)p.hidden=p!==target;
+      positionPromo(target);
       for(const link of links){
         if(link.dataset.skill===target.id)link.setAttribute('aria-current','page');
         else link.removeAttribute('aria-current');

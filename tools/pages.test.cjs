@@ -229,7 +229,7 @@ test('小提示只放在新增专题和重连页，链接沿用既有推荐码�
   for(const [lang,id] of routes){
     const page=files[slug(lang,id)+'index.html'];
     const tip=!!id&&!['prices','plans','payment','paid','transport','prompts','skills'].includes(id);
-    const ad=tip||!lang||['prices','plans'].includes(id);
+    const ad=tip||!lang||['prices','plans','skills'].includes(id);
     assert.equal(page.includes('prodclub.ai/r/'),ad,id);
     assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),ad,id);
     assert.equal(page.includes('class="partnerTip"'),tip,id);
@@ -1722,6 +1722,23 @@ test('首页的双语简答无需脚本，保留提问入口并链接到实验�
       }
     }
     assert.ok(set['sitemap.xml'].split('<lastmod>')[1].slice(0,10)>='2027-01-01');
+  }
+});
+
+test('技能页单独标注一次第三方推广，复制给 Codex 的内容不含推广',()=>{
+  const referral=inputs.html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)[1];
+  for(const lang of ['zh','en'])for(const bundle of [files,local]){
+    const page=markup(bundle[slug(lang,'skills')+'index.html']);
+    const promo=page.match(/<div class="skPromo" data-nosnippet>[\s\S]*?<\/div>/)?.[0];
+    assert.ok(promo?.includes('<small>'+(lang==='en'?'Ad':'推广')+'</small>'));
+    assert.ok(promo.includes('href="'+referral+'" target="_blank" rel="sponsored nofollow noopener noreferrer"'));
+    assert.equal(page.split(referral).length,2);
+    assert.doesNotMatch(page.replace(promo,''),/prodclub|sponsored nofollow/i);
+    for(const id of extract(page,/data-clip="([^"]+)"/g)){
+      const payload=page.split('id="'+id+'">')[1].split(/<\/(pre|p)>/)[0];
+      assert.ok(payload.includes('codex-'));
+      assert.doesNotMatch(payload,/prodclub|推广|sponsored/i);
+    }
   }
 });
 

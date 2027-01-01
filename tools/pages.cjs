@@ -288,6 +288,7 @@ function renderPage(ctx,locale,id){
       '<section class="directory home"><div class="detailHead"><h2 id="categoryTitle">'+groups[0][2]+'</h2>'+download+'</div>'+
       '<div id="guideRows">'+rows+'</div></section>'+support+'</div></div>'+db;
   }
+  const adURL=html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)?.[1];
   function detail(){
     const titleText=esc(tr(entry.title));
     // 在能容纳整句的屏幕上，优先按前后两句换行，保留英文报错的连续性。
@@ -304,7 +305,6 @@ function renderPage(ctx,locale,id){
       focus.links.map(([name,zh,en])=>'<a href="#'+name+'">'+t(zh,en)+'</a>').join('')+'</nav>':'';
     const finding=study?'<p class="studyLink"><a href="#'+study.anchor+'">'+esc(study.label)+'</a> '+esc(study.teaser)+'</p>':'';
     const related=entry.related.map(k=>'<a href="'+link(k)+'">'+esc(tr(topics[k].short))+glyph('right')+'</a>').join('');
-    const adURL=html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)?.[1];
     const tip=adURL&&entry.tip?'<div class="partnerTip" data-nosnippet><small>'+t('推广','Ad')+'</small>'+
       '<a href="'+adURL+'" target="_blank" rel="sponsored nofollow noopener noreferrer">'+t('需要 ChatGPT 订阅代充？去 ProdClub 看看','ChatGPT subscription top-ups at ProdClub')+glyph('out')+'</a></div>':'';
     const callout=adURL&&['prices','plans'].includes(id)?'<aside class="ad"><div>'+glyph('plane')+'<span>'+esc(shared.pitch[isEn?0:1])+'</span><small>'+t('推广','Ad')+'</small></div>'+
@@ -315,7 +315,7 @@ function renderPage(ctx,locale,id){
       '<p class="date">'+glyph('clock')+t('内容核对','Reviewed')+' <time datetime="'+modified+'">'+modified+'</time> · <span class="byline">'+brand+'</span></p><p class="lead">'+esc(tr(entry.lead))+'</p>'+shortcuts+finding+tip+article+
       '<section class="chapter" id="sources"><h2>'+t('参考来源','Sources')+'</h2><div class="refs">'+refs+'</div></section><div class="related"><b>'+t('继续阅读','Related guides')+'</b>'+related+'</div>'+callout+'</article></div></div>';
   }
-  const content=id==='skills'?Skills.render(t,glyph,esc):entry?detail():home();
+  const content=id==='skills'?Skills.render(t,glyph,esc,Skills.catalog,adURL):entry?detail():home();
   const officialHelp=ext('https://help.openai.com/',t('官方帮助','OpenAI Help'));
   const footer='<footer><div class="wrap"><div class="footerRow"><div class="brand">'+glyph('logo')+wordmark+'</div>'+
     '<div class="footLinks"><button id="footInfo" type="button" aria-haspopup="dialog">'+how+'</button>'+
@@ -327,7 +327,7 @@ function renderPage(ctx,locale,id){
     '<div class="landscape valley" aria-hidden="true"></div></footer>';
   const dialog='<dialog id="info" class="modal" aria-labelledby="infoTitle"><div class="sectionHead"><h2 id="infoTitle">'+how+'</h2>'+
     '<button class="iconBtn" type="button" data-close aria-label="'+t('关闭','Close')+'">'+glyph('x')+'</button></div><div id="infoBody">'+
-    (id==='skills'?'<p>'+t('点击「复制安装指令」，粘贴到 Codex。先核对来源和权限，安装后另开对话试用示例。也可展开指令查看全文。','Copy the install prompt and paste it into Codex. Check the source and permissions, then try an example in a new chat. Expand the prompt to review it first.')+'</p>':'')+
+    (id==='skills'?'<p>'+t('点击「复制安装提示词」，粘贴到 Codex 并发送。安装后，在新对话里试用示例。','Copy the install prompt and paste it into Codex. Check the source and permissions, then try an example in a new chat. Expand the prompt to review it first.')+'</p>':'')+
     '<p>'+t('在「使用指南」按 / 开始搜索。输入问题或粘贴报错，按回车打开第一条结果，按 Esc 清空。','Press / in Guides to search. Paste an error, press Enter to open the first result or Esc to clear it.')+'</p>'+
     '<p>'+t('下载离线版，双击文件就能排查问题、查看地图或生成提示词。','Open the offline file in a browser to troubleshoot, compare prices or build prompts.')+'</p>'+
     '<p><a href="'+link('prompts')+'">'+t('如何生成提示词和修改 AGENTS.md','How to build prompts and edit AGENTS.md')+' →</a></p>'+

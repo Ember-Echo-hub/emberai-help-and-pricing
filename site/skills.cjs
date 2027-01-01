@@ -42,13 +42,17 @@ const topic={
   title:['Codex Skills · 安装与使用示例','Codex Skills · Installation and examples'],
   desc:['复制安装指令，让 Codex 配置双对话协作或无损交接。查看执行与审计的配对示例、权限和下载包校验值。','Copy an install prompt for Codex Duo or Codex Handoff. Explore worker and reviewer prompts, permissions and package checksums.']
 };
-function render(t,g,escape,items=catalog){
+function render(t,g,escape,items=catalog,referral=''){
   const a=(href,text,icon='out')=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+text+g(icon)+'</a>';
   const text=pair=>escape(t(...pair));
   const copy=(id,label,primary=false)=>'<button type="button" class="skCopy'+(primary?' skPrimary':'')+'" data-clip="'+id+'" hidden>'+g('copy')+'<span>'+label+'</span></button>';
   const example=(id,title,body)=>'<div class="skExample"><div class="skRow"><h3>'+text(title)+'</h3>'+copy(id,t('复制示例','Copy example'))+'</div><p id="'+id+'">'+text(body)+'</p></div>';
   const option=(title,body)=>'<details><summary>'+title+g('down')+'</summary><p>'+body+'</p></details>';
   const label=t('选择技能','Choose a skill');
+  const promo=referral?`<div class="skPromo" data-nosnippet>
+    <small>${t('推广','Ad')}</small><span>${t('ChatGPT 订阅代充','ChatGPT plan top-ups')}</span>
+    <a href="${escape(referral)}" target="_blank" rel="sponsored nofollow noopener noreferrer">${t('前往 ProdClub','Visit ProdClub')}${g('out')}</a>
+  </div>`:'';
   const directory=items.length===1?'':`
     <aside class="skDirectory" aria-label="${label}">
       <details class="skPicker" open>
@@ -60,6 +64,7 @@ function render(t,g,escape,items=catalog){
           <p role="status" hidden id="skEmpty">${t('没有匹配项，试试其他关键词。','No matches. Try another keyword.')}</p>
         </div>
       </details>
+      ${promo}
     </aside>`;
   function panel(s){
     const {id,repo,demo}=s;
@@ -69,8 +74,8 @@ function render(t,g,escape,items=catalog){
     <div class="skName"><div class="skMark">${g(s.icon)}</div><h2>${text(s.name)}</h2><span>v${s.version}</span></div>
     <p class="skBenefit">${text(s.tagline)}</p>
     <p>${text(s.description)}</p>
-    <div class="skActions">${copy(id+'-install',t('复制安装指令','Copy install prompt'),true)}${a(s.archive,t('下载 ZIP','Download ZIP'),'download')}</div>
-    <p class="skTip" role="status">${t('复制后发给 Codex，由它检查环境、安装并验证。','Paste into Codex to check your setup, install and verify.')}</p>
+    <div class="skActions">${copy(id+'-install',t('复制安装提示词','Copy install prompt'),true)}${a(s.archive,t('下载 ZIP','Download ZIP'),'download')}</div>
+    <p class="skTip" role="status">${t('复制后发给 Codex，自动安装并检查结果。','Send it to Codex to install and verify.')}</p>
   </div>
   <div class="skDemo" aria-label="${t('使用示例','Example')}" role="group">
     <div class="skThread"><b>${g('clock')}${text(demo.from)}</b>${demo.before.map((pair,i)=>'<p'+(!i&&demo.revised?' class="skOld"':'')+'>'+text(pair)+'</p>').join('')}</div>
@@ -80,10 +85,10 @@ function render(t,g,escape,items=catalog){
     </div>
   </div>
 </div>
-<details class="skPrompt"><summary>${g('code')}${t('查看完整安装指令','Review the full install prompt')}${g('down')}</summary>
+<details class="skPrompt"><summary>${g('code')}${t('查看完整安装提示词','View full install prompt')}${g('down')}</summary>
 <pre tabindex="0" id="${id}-install">${text(s.install)}</pre></details>
-<noscript><p>${t('展开上方指令，手动复制到 Codex。','Expand the prompt above and copy it into Codex.')}</p></noscript>
-<section><h2>${t('装好后，试试这些指令','Try these prompts after installation')}</h2>
+<noscript><p>${t('展开安装提示词，复制全文发给 Codex。','Expand the prompt and send the full text to Codex.')}</p></noscript>
+<section><h2>${t('装好后怎么用','How to use it')}</h2>
 <div class="skExamples">${s.examples.map((e,i)=>example(id+'-example-'+i,e.title,e.text)).join('')}</div>
 <p class="skExampleStatus" role="status"></p></section>
 <section class="skSources"><h2>${t('安装与权限','Setup and permissions')}</h2>
@@ -93,7 +98,7 @@ ${option(t('下载包校验值与源码','Checksum and source'),t('请使用发�
   }
   return `<div class="skillsPage${directory?' skMulti':''}"><article>
 <div class="skRow skHead"><h1>Codex Skills</h1>${a(home,t('GitHub 仓库','GitHub repository'))}</div>
-<div class="skBody">${directory}<div class="skPanels">${items.map(panel).join('')}</div></div>
+<div class="skBody">${directory}<div class="skPanels">${items.map(panel).join('')}${directory?'':promo}</div></div>
 </article></div>`;
 }
 module.exports={topic,render,catalog,prepare};
