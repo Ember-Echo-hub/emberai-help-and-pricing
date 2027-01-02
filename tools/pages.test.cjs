@@ -477,7 +477,7 @@ test('六个菜单入口并列，IP 独立页先介绍用途，再由用户点�
       if(key!=='ip')continue;
       const body=page.split('<article>')[1].split('</article>')[0];
       assert.ok(body.includes(lang==='en'?'IP reputation check':'IP 纯净度检测'));
-      assert.match(body,/<h1>[^<]+<\/h1>\s*<p>[^<]*VPN[^<]*<\/p>\s*<div class="ipStartAction" data-nosnippet>\s*<a [^>]*id="runIPCheck"/);
+      assert.match(body,/<h1>[^<]+<\/h1>\s*<p>[^<]*VPN[^<]*<\/p>\s*<div class="ipStartAction">\s*<div class="ipSponsor" data-nosnippet>\s*<a [^>]*id="runIPCheck"/);
       const outbound=extract(body,/<a [^>]*href="(https:\/\/[^"]+)" target="_blank" rel="sponsored nofollow noopener noreferrer"/g);
       assert.deepEqual(outbound,['https://prodclub.ai/check/ip?pc='+code,'https://prodclub.ai/r/'+code]);
       assert.ok(body.includes('<code>'+code+'</code>')&&body.includes('id="results-guide"'));
@@ -513,6 +513,45 @@ test('本地 IP 对比只接受完整的地址，正确区分 IPv6 缩写、映�
     assert.equal(compareIP(s,'::1'),'left',s);
     assert.equal(compareIP('::1',s),'right',s);
     assert.equal(compareIP(s,s),'both',s);
+  }
+});
+
+test('IP 对比先识别常见特殊地址，私网与共享网段都按边界判断',()=>{
+  const {compareIP}=require('../site/ip-check.cjs');
+  const ranges={
+    loopback:['127.0.0.0','127.0.0.1','127.255.255.255','::1','0:0:0:0:0:0:0:1','::ffff:127.0.0.1'],
+    private:['10.0.0.0','10.255.255.255','172.16.0.0','172.31.255.255','192.168.1.8','::FFFF:C0A8:0001'],
+    shared:['100.64.0.0','100.127.255.255','::ffff:100.100.8.8'],
+    link:['169.254.0.1','fe80::','FEBF:abcd::1'],
+    unique:['fc00::1','fdff::abcd'],
+    example:['192.0.2.4','198.51.100.1','203.0.113.2','2001:0DB8::1','3fff::1','3fff:fff:ffff::'],
+    special:['0.0.0.0','198.18.0.1','198.19.255.255','224.0.0.1','255.255.255.255','::','2001:2::1','2001:2:0:1::1','ff02::1'],
+    '':['9.255.255.255','11.0.0.0','100.63.255.255','100.128.0.0','126.255.255.255','128.0.0.0','169.253.255.255','169.255.0.0',
+      '172.15.255.255','172.32.0.0','192.167.255.255','192.169.0.0','::ffff:100.128.0.0','fe7f::1','2001:db9::1','3fff:1000::1','fc0::1','ff::1','2001:2:1::1']
+  };
+  for(const [expected,rows] of Object.entries(ranges)){
+    for(const ip of rows){
+      const a=compareIP(ip,'::1',true),b=compareIP('::1',ip,true);
+      assert.equal(a.A,expected,ip);assert.equal(b.B,expected,ip);
+      assert.equal(a.B,'loopback');assert.equal(b.A,'loopback');
+      assert.equal(a.kind,compareIP(ip,'::1'));assert.equal(a.kind,b.kind);
+    }
+  }
+  assert.deepEqual(compareIP('::ffff:127.0.0.1','127.0.0.1',true),{kind:'mapped',A:'loopback',B:'loopback'});
+  assert.deepEqual(compareIP('127.1','100.64.0.1',true),{kind:'left',A:'',B:'shared'});
+  assert.deepEqual(compareIP('192.168.1.8','100.64.0.1',true),{kind:'different',A:'private',B:'shared'});
+});
+
+test('IP 对比入口和非推广说明可生成摘要，外部检测与推广码使用受支持的局部限制',()=>{
+  for(const bundle of [files,local])for(const lang of ['zh','en']){
+    const raw=bundle[slug(lang,'ip')+'index.html'];
+    const body=markup(raw).split('<article>')[1].split('</article>')[0];
+    assert.match(body,/<div class="ipStartAction">\s*<div class="ipSponsor" data-nosnippet>\s*<a [^>]*id="runIPCheck"[^>]*>[\s\S]*?<\/a>\s*<span>[^<]+<\/span>\s*<\/div>\s*<a class="ipJump" href="#compare-ip"/);
+    assert.match(body,/<div data-nosnippet>\s*<aside class="ipDeal">[\s\S]*?<code>[A-Z0-9]+<\/code>[\s\S]*?<\/aside>\s*<\/div>/);
+    assert.equal(body.split('data-nosnippet').length,3);
+    for(const term of ['local-or-public','shared-ip','192.168.1.8','127.0.0.1','::1','100.64.0.0','100.127.255.255','CGNAT'])assert.ok(body.includes(term),term);
+    const compare=raw.split('id="compare-ip"')[1].split('</article>')[0];
+    assert.ok(compare.includes('formatComparison')&&compare.includes('ipVerdict'));
   }
 });
 
