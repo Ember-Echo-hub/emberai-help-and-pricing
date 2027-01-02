@@ -3,7 +3,7 @@ const {prompt:qualityPrompt,restatedPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
-const {chapter:studyChapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter}=require('./codex-evidence.cjs');
+const {chapter:studyChapter,routeChapter,providerChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter}=require('./codex-evidence.cjs');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -138,6 +138,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         source('networkCase','#46148')+t(' 的首帖提到换网络后仍然失败。单看这两行不能确定是代理故障或账号受限。',' reports that switching networks did not help. The two lines alone do not establish a proxy fault or an account restriction.'))+
       p(a('#browser-works',t('按登录、发送、回答中断三种时机排查','Check sign-in, send and mid-reply failures'))+' · '+
         a('#proxy-route',t('网页正常但 Codex 仍重连？对照 10061、1006、证书报错和 .env 实测','Browser works but Codex keeps reconnecting? Compare 10061, 1006, certificate errors and .env tests')))+
+      p(a('#provider-check',t('换网也没用，错误里有 127.0.0.1？核对 Codex 服务地址','Still reconnecting on another network? Check a 127.0.0.1 endpoint')))+
       '<details><summary>'+t('还没恢复？复制精简反馈模板','Still failing? Copy a short support report')+'</summary>'+
       p(t('保留报错文字，去掉账号、密钥、网址参数和工作内容。','Keep the error text. Remove account details, keys, URL parameters and private work.'))+
       copy(message+'\n'+t('时间与时区 ___\n系统和应用版本 ___\n新建 Codex 对话 ___\n同网络的网页聊天 ___\n换到允许使用的另一网络 ___\n是否出现部分回复或文件变更 ___',
@@ -348,6 +349,7 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
       receiptChapter({t,h,p,table,copy,asset,external,a,link,esc,cite})+
       resumeChapter({t,h,p,table,copy,source,asset,external,a,link,esc,cite})+
       routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc})+
+      providerChapter({t,h,p,table,copy,asset,external,a,esc,cite})+
       h('compare',t('新对话首条消息重连五次，怎么定位？','Why does the first message retry five times?'),
         p(t('保存草稿，先看服务状态。保持账号、模型、工作目录和网络不变，新建对话 A，发“只回复 OK”。收到完整回复后再发一次。在新对话 B 重复同样操作，分别记录首条和第二条是否重连。若首条一直失败，不必继续发送，直接看最后一行。','Save the draft and check service status. Keep the account, model, working directory and network fixed. In new chat A, send “Reply only OK” and repeat after a complete reply. Do the same in new chat B. Record retries on each turn. If the first message never completes, stop and check the final error.'))+
         table([t('观察结果','Observation'),t('优先检查','Next check')],[

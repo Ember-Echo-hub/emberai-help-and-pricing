@@ -117,6 +117,7 @@ function routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc}){
       ['TLS / certificate validation failed',t('证书验证','Certificate validation'),t('保留证书验证。请管理员排查证书信任和网络检查策略。','Keep certificate checks enabled. Ask your administrator to review certificate trust and network inspection.')]
     ])+
     p(t('用户报告中，','In user reports, ')+source('proxyFileCase','#44517')+t(' 发现旧代理写在 .env，',' traced a stale proxy to .env, ')+source('wsCase','#51399')+t(' 记录了 WebSocket 1006，',' logged WebSocket 1006, and ')+source('tlsCase','#41275')+t(' 记录了证书验证失败。请以自己的错误细节为准。',' reported a certificate failure. Compare the details in your own log.'))+
+    p(a('#provider-check',t('配置过本地模型？核对 openai_base_url 和 base_url','Used a local model? Check openai_base_url and base_url')))+
     '<h3>'+t('改了代理还重连，.env 里是否有旧设置？','Could .env still point to an old proxy?')+'</h3>'+
     p(t('当进程和 CODEX_HOME/.env 中的 HTTP_PROXY 不一致时，互换两个本机地址，'+matches+' 次请求都到了文件指定的监听端。只在下面的 Windows CLI、HTTP 和开关组合上验证过，不能据此判断桌面端的 HTTPS 或 WebSocket 走了哪条路。',
       'When HTTP_PROXY differed between the process and CODEX_HOME/.env, we swapped the two local addresses. In '+matches+' trials the request went to the listener named by the file. This result applies to the Windows CLI builds, HTTP setup and flags below. It cannot establish the desktop app’s HTTPS or WebSocket route.'))+
@@ -140,6 +141,53 @@ function routeChapter({t,h,p,copy,table,source,asset,a,external,cite,esc}){
     p(t('两个断开组只记录 CLI 的第一条错误，随即停止测试进程。12 次首错都没有明示 10061。另一次未明确排除本机地址的试跑先报 502，条件不同，未计入此表。','The two offline tests ended at the first CLI error. None of those 12 messages explicitly contained 10061. A separate pilot without the numeric loopback exclusion returned 502 and used different conditions. It is excluded from this table.'))+
     copy('node '+lab.source+' "D:\\Codex\\codex.exe" 3',t('源码根目录运行，替换为本机 CLI 路径，需 Git 和 Node.js 24','From the repository root with Git and Node.js 24, replace the CLI path'))+'</details>'+
     p(data+' · '+code+' · '+a('#windows-flags',t('系统代理开关实测','System proxy flags')))+cite());
+}
+function providerChapter({t,h,p,table,copy,asset,external,a,esc,cite}){
+  const lab=require('./codex-providers.json'),all=lab.versions.flatMap(v=>v.trials);
+  const defaults=all.filter(r=>r.zero==='none');
+  const selected=defaults.filter(r=>r.online==='both'||r.online===r.provider);
+  const offline=defaults.filter(r=>r.online!=='both'&&r.online!==r.provider);
+  const paired=all.filter(r=>r.provider==='lab'&&r.online==='openai');
+  const count=(rows,fn)=>rows.filter(fn).length+'/'+rows.length;
+  const right=count(selected,r=>r.completed&&r.post===r.provider);
+  const refused=count(offline,r=>r.first?.os10061);
+  const groups=['none','request','stream','both'].map(key=>paired.filter(r=>r.zero===key));
+  const both=count([...groups[2],...groups[3]],r=>r.first.waiting&&r.first.connectionFailed);
+  const data='<a href="'+esc(asset('codex-providers.json'))+'" download="codex-providers.json">'+t('下载 '+all.length+' 轮记录（JSON）','Download all '+all.length+' runs (JSON)')+'</a>';
+  const script=external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/'+lab.source,t('测试脚本','Test script'));
+  const config=external('https://learn.chatgpt.com/docs/config-file/config-reference',t('Codex 配置参考','Codex configuration reference'));
+  const report=external('https://community.openai.com/t/codex-stuck-on-reconnecting-despite-working-internet/1398443',t('社区中的 Ollama 案例','Ollama report in the OpenAI community'));
+  return h('provider-check',t('网页能用，Codex 为什么还在连 127.0.0.1？','Why is Codex still connecting to 127.0.0.1 when the browser works?'),
+    p(t('127.0.0.1 指向运行 Codex 的那台机器。若日志显示连接被拒绝，先将端口与当前服务和代理逐一核对。换了网络，已停用的本机服务仍然连不上。',
+      '127.0.0.1 points to the machine running Codex. If the log says “connection refused”, match the port to the active provider or proxy. Switching networks cannot restart a stopped local service.'))+
+    p(t('先确认当前使用的 <code translate="no">model_provider</code>。用户配置默认在 <code translate="no">~/.codex/config.toml</code>。若设置过 <code translate="no">CODEX_HOME</code>、指定过 <code translate="no">--profile</code> 或用启动参数覆盖过配置，一并核对。',
+      'Check the active <code translate="no">model_provider</code> in the user config at <code translate="no">~/.codex/config.toml</code>. Account for a custom <code translate="no">CODEX_HOME</code>, a selected <code translate="no">--profile</code> or command-line overrides.'))+
+    table(t(['当前提供方','要核对的地址'],['Selected provider','Address to inspect']),[
+      [t('内置 openai','Built-in openai'),t('顶层的 openai_base_url（如果设置过）','Top-level openai_base_url, if set')],
+      [t('自定义提供方','Custom provider'),t('[model_providers.lab] 下的 base_url。将示例名称换成实际提供方 ID。','base_url in [model_providers.lab]. Substitute your own provider ID.')]
+    ])+
+    p(t('仍需使用该本机服务时，确认它正在对应端口运行。确认地址已失效时，先备份，再恢复已知可用的设置。受管理的设备请联系管理员。不要公开配置文件或密钥。',
+      'If you still use the local service, confirm it is running on that port. For an obsolete address, back up the file and restore the last working setting. On a managed device, ask IT. Keep configuration files and keys private.'))+
+    p(report+t('里，用户停用了本机服务，<code translate="no">openai_base_url</code> 却还指向它。若你只用过普通登录，先查报错中的地址，不必添加这两项配置。',' describes a stopped service still referenced by <code translate="no">openai_base_url</code>. If you only signed in normally, check the address in the error first. Leave unset overrides alone.'))+
+    p(config+' · '+a('#proxy-route',t('核对代理和 .env','Check proxies and .env')))+
+    '<h3>'+t('同样是本机服务停了，为什么有时显示 10061，有时显示等待网络？','Can a stopped local service trigger 10061 or “waiting for network”?')+'</h3>'+
+    '<p class="studyFinding">'+t(
+      '两版 Windows CLI 本机实测中，选中的服务关闭、另一个地址仍能响应时，默认重试组 '+refused+' 次首错含 10061。选中的服务在线时，'+right+' 次请求都到了所选地址并收到固定回复。关闭自定义服务并将流式重试次数设为 0 后，另有 '+both+' 次首错同时出现 <code translate="no">waiting for network</code> 和 <code translate="no">error sending request</code>。',
+      'In a local test on two Windows CLI builds, another address still responded when the selected service was down. With default retries, '+refused+' first errors included 10061. When the selected service was up, '+right+' requests reached it and received a fixed reply. With the custom service offline and stream retries set to zero, '+both+' first errors contained both <code translate="no">waiting for network</code> and <code translate="no">error sending request</code>.')+'</p>'+
+    '<details><summary>'+t('查看四组首错对照和复现方法','Compare four first-error conditions and reproduce the test')+'</summary>'+
+    p(t('下表只看自定义服务 <code translate="no">lab</code> 关闭、另一个地址可用的情况。右列统计首条错误中同时出现以下两段原文的次数。',
+      'The custom service <code translate="no">lab</code> was offline and the other address worked. The last column counts first errors containing both of these phrases.'))+
+    '<p class="literal"><code class="sendError" translate="no" lang="en">Reconnecting... waiting for network\nConnection failed: error sending request</code></p>'+
+    table(t(['设为 0 的选项','含 10061','含两段文字'],['Set to zero','Has 10061','Both phrases']),
+      groups.map((rows,i)=>[[t('都用默认值','Both defaults'),'request_max_retries','stream_max_retries',t('两项','Both')][i],
+        count(rows,r=>r.first.os10061),count(rows,r=>r.first.waiting&&r.first.connectionFailed)]))+
+    p(t('这组模拟里，只有把 <code translate="no">stream_max_retries</code> 设为 0 的两组出现了这两段文字。更改重试次数不能让端口恢复，看到这两句也无法反推你的配置。',
+      'Only the two groups with <code translate="no">stream_max_retries</code> set to zero showed both phrases in this test. Changing retries cannot reopen a port. The message alone cannot reveal your settings.'))+
+    p(lab.checkedOn+' · Windows CLI '+lab.versions.map(v=>v.version).join(' / ')+t(
+      '。每版每种条件 3 次。两项均为默认值且自定义服务离线的 6 次在两项对照中共用，合计 '+all.length+' 次。每轮先在本机做 HTTP GET 检查。模拟服务对 WebSocket 升级返回 426，再对 HTTP 请求回复 OK。离线组记录首错后即停止。未测试真实浏览器、桌面端、云端模型或最终恢复率。',
+      '. Three trials per condition per build. The six runs with the custom service offline and default retries count in both comparisons, for '+all.length+' runs in total. Each run began with a local HTTP GET. The fixture returned 426 on WebSocket upgrade and OK to a subsequent HTTP POST. Offline tests stopped at the first error. We did not test a real browser, desktop app, cloud model or eventual recovery.'))+
+    copy('node '+lab.source+' "D:\\Codex\\codex.exe" 3',t('在源码根目录运行，替换为本机 CLI 路径，需 Git 和 Node.js 24','From the repository root with Git and Node.js 24, replace the CLI path'))+'</details>'+
+    p(data+' · '+script)+cite());
 }
 function ruleChapter({t,h,p,copy,table,source,asset,a,external,cite,esc}){
   const lab=require('./codex-rule-edits.json');
@@ -393,4 +441,4 @@ function resumeChapter({t,h,p,table,copy,source,asset,external,a,link,esc,cite})
     '</details>'+cite());
 }
 
-module.exports={evidence,dataset,chapter,routeChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter,inspectProxy};
+module.exports={evidence,dataset,chapter,routeChapter,providerChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter,inspectProxy};

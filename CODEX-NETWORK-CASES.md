@@ -41,6 +41,16 @@ Ten reports mentioned waiting for network, five mentioned error sending request 
 | [#68259](https://github.com/openai/codex/issues/68259) | 2026-12-15 | 0 | 0 | 1 | 记录了工作区路由超时及断流 · Workspace routing timeout and stream interruption |
 | [#68538](https://github.com/openai/codex/issues/68538) | 2026-12-16 | 0 | 0 | 1 | 浏览器可用，桌面端 WebSocket 连接报 HTTP 403 · Web works, HTTP 403 on WebSocket connection |
 
+## 网页能用，Codex 仍连本机地址 · Check the selected endpoint
+
+如果报错里有 `127.0.0.1`，先确认端口属于哪个服务。内置 `openai` 看用户配置中的 `openai_base_url`，自定义提供方看对应的 `[model_providers.<id>]` 下的 `base_url`。[社区用户的 Ollama 案例](https://community.openai.com/t/codex-stuck-on-reconnecting-despite-working-internet/1398443)提到本机服务已经停止，旧地址却还在生效。此案例不计入上面的 18 份报告。
+
+[两版 Windows CLI 的 54 轮本机实测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/#provider-check)里，关闭同一类自定义服务，另一地址仍正常。保留默认流式重试时，12 次首错都含 `10061`。将 `stream_max_retries` 设为 0 的 12 次首错都含 `Reconnecting... waiting for network` 和 `Connection failed: error sending request`。调整重试次数不能恢复本机服务。
+
+If a loopback address is refusing connections, check the selected provider before editing any setting. With default retries and the selected endpoint running, all 24 requests reached that endpoint. When it was down, the other listener still answered a local GET, but all 12 first errors included `10061`. The [four retry conditions](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/#provider-check) share six runs with this comparison. The 54 trials used local fixtures and stopped at the first error in offline cases. They do not measure browser availability, cloud models or eventual recovery.
+
+[官方配置参考 / Configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) · [原始记录 / Trial data](./site/codex-providers.json) · [复现脚本 / Reproduction script](./tools/codex-provider-check.cjs)
+
 ## 取样和复核 · How to check the counts
 
 2026-12-29 10:59–11:00（北京时间），用六道中英文重连问题分别检索。问题覆盖发送失败、浏览器能用、1/5 到 5/5、本机连接和 Windows 首条消息。各题内网址去重后共 77 条链接，保留其中直接指向 `openai/codex` 的 25 条问题链接，按编号去重为 18 份，表内没有剔除不符合预期的案例。报告由用户提交，搜索用词会影响样本，不能据此估计故障发生率。

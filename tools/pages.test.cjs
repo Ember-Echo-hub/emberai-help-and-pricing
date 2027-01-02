@@ -437,7 +437,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json','assets/codex-busy.json','assets/codex-resume.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-providers.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json','assets/codex-busy.json','assets/codex-resume.json',
     ['appearance.js','home.css','home.js','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -802,6 +802,60 @@ test('重连时区分旧代理和服务端口，发布记录、两种语言及�
     }
   }
 });
+test('本机服务地址与重试选项按两版 CLI 的独立首错记录校验',()=>{
+  const raw=read('site/codex-providers.json'),lab=JSON.parse(raw);
+  const {cases}=require('./codex-provider-check.cjs');
+  assert.deepEqual(lab.versions.map(v=>v.version),JSON.parse(read('site/codex-routes.json')).versions.map(v=>v.version));
+  assert.equal(lab.roundsPerBuild,3);
+  assert.equal(lab.source,'tools/codex-provider-check.cjs');
+  assert.doesNotMatch(raw,/https?:|\\Users\\|[A-Za-z]:\\|Bearer |[?]token|thread_id|session_id|CODEX_API_KEY|127\.0\.0\.1:/i);
+  assert.deepEqual(cases,[
+    ['openai','both'],['lab','both'],['openai','lab'],['lab','openai'],['openai','openai'],['lab','lab'],
+    ['lab','openai','request'],['lab','openai','stream'],['lab','openai','both']
+  ]);
+  for(const v of lab.versions){
+    assert.equal(v.trials.length,27);
+    for(const round of [1,2,3]){
+      const runs=v.trials.filter(r=>r.round===round);
+      assert.equal(runs.length,9);
+      cases.forEach(([provider,online,zero='none'],i)=>{
+        const probe=online==='both'?(provider==='lab'?'openai':'lab'):online;
+        const completed=online==='both'||provider===online,receiver=completed?provider:null;
+        const expected={round,provider,online,zero,probe,upgrade:receiver,post:receiver,completed};
+        const waiting=zero==='stream'||zero==='both';
+        if(!completed)expected.first={reconnecting:true,waiting,connectionFailed:waiting,os10061:!waiting};
+        assert.deepEqual(runs[i],expected);
+      });
+    }
+  }
+});
+
+test('双语 127.0.0.1 排查保留有效链接、首错表及离线证据',()=>{
+  const raw=read('site/codex-providers.json'),lab=JSON.parse(raw);
+  const cases=read('CODEX-NETWORK-CASES.md');
+  for(const set of [files,local])for(const lang of ['zh','en']){
+    const route=slug(lang,'reconnect');
+    const doc=markup(set[route+'index.html']);
+    const part=doc.split('id="provider-check">')[1].split('</section>')[0];
+    for(const id of ['waiting-for-network','proxy-route']){
+      assert.ok(doc.split('id="'+id+'">')[1].split('</section>')[0].includes('href="#provider-check"'));
+    }
+    assert.equal((doc.match(/id="provider-check"/g)||[]).length,1);
+    assert.equal(set['assets/codex-providers.json'],raw);
+    assert.ok(cases.includes('/'+route+'#provider-check'));
+    for(const term of ['127.0.0.1','model_provider','openai_base_url','[model_providers.lab]','base_url','~/.codex/config.toml',
+      'request_max_retries','stream_max_retries','10061','12/12','24/24','426','54','Reconnecting... waiting for network',
+      'Connection failed: error sending request','href="#proxy-route"','1398443','config-file/config-reference','class="studyFinding"',
+      'class="citeSection"','assets/codex-providers.json',lab.checkedOn,lab.source,...lab.versions.map(v=>v.version)])
+      assert.ok(part.includes(term),term);
+    assert.match(part,/<code [^>]*translate="no"[^>]*>Reconnecting\.\.\. waiting for network\nConnection failed: error sending request<\/code>/);
+    assert.ok(part.includes('<code translate="no">model_provider</code>'));
+    assert.equal((part.match(/<tbody>/g)||[]).length,2);
+    const result=part.split('<tbody>')[2].split('</tbody>')[0];
+    assert.deepEqual([...result.matchAll(/>(\d\/6)<\/td>/g)].map(m=>m[1]),['6/6','0/6','6/6','0/6','0/6','6/6','0/6','6/6']);
+  }
+});
+
 test('追问仅在答案确实沿用旧编号或旧总和时给出对照题，不按低分猜原因',()=>{
   const {missedUpdate,grade}=require('../site/codex-check.js');
   const sample=(ids,total)=>JSON.stringify({ids:[...ids],total,logic:'ZXY',code:'>=',guard:null});
@@ -1033,7 +1087,7 @@ test('等待网络的两行原始错误可直接阅读、搜索和定位，复�
     assert.equal(article.url,url);
     // The offline entry retains its own review date when only the online experiment changes.
     const reviewDates=[inputs.guides.issues.find(i=>i.id==='reconnect').reviewed,JSON.parse(read('site/codex-receipts.json')).checkedOn,
-      JSON.parse(read('site/codex-busy.json')).checkedOn,JSON.parse(read('site/codex-resume.json')).checkedOn];
+      JSON.parse(read('site/codex-busy.json')).checkedOn,JSON.parse(read('site/codex-providers.json')).checkedOn,JSON.parse(read('site/codex-resume.json')).checkedOn];
     assert.equal(article.dateModified,reviewDates.sort().at(-1));
     for(const k of ['net','sendCase','networkCase','app'])assert.ok(article.citation.includes(inputs.guides.sources[k][1]));
     for(const line of phrase.split('\n'))assert.ok(article.description.includes(line));
@@ -1454,7 +1508,11 @@ test('重连与漏项的双语章节可直接到达，页面表格与 CLI 记录
         assert.ok(book.includes('/'+key+'#'+anchor));
         assert.ok(page.includes('href="#'+anchor+'"'));
         assert.equal(page.split('id="'+anchor+'"').length,2);
-        assert.ok(set['sitemap.xml'].includes('<loc>'+base+key+'</loc><lastmod>'+lab.checkedOn+'</lastmod>'));
+        const modified=page.match(/<time datetime="([0-9-]+)"/)[1];
+        const lastStudy=key===r?JSON.parse(read('site/codex-providers.json')).checkedOn:lab.checkedOn;
+        assert.ok(modified>=lab.checkedOn);
+        assert.equal(modified,lastStudy);
+        assert.ok(set['sitemap.xml'].includes('<loc>'+base+key+'</loc><lastmod>'+modified+'</lastmod>'));
         const text=page.split('id="'+anchor+'">')[1].split('</section>')[0];
         assert.ok(text.includes('class="studyFinding"')&&text.includes('class="citeSection"'));
         assert.doesNotMatch(text,/utm_|ProdClub|localStorage|<script/i);

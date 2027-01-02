@@ -185,7 +185,9 @@ function renderPage(ctx,locale,id){
   const title=isRoot?'Codex 重连排查、降智自测与 ChatGPT 全球比价 | EmberAI 万事屋':(entry?tr(entry.title):homeTitle)+' | '+brand;
   const mapDescription=snap&&id==='prices'?t('用全球比价地图查看 ChatGPT Plus 各国网页月价，按人民币或美元比较未税报价，区分估算价与 App Store 标价，可导出 CSV。','Explore the ChatGPT Plus world price map. Compare monthly web prices in USD or CNY, check tax estimates and App Store listings, and export a CSV.'):'';
   const desc=mapDescription||(isRoot?'排查 Codex 重连 1/5 到 5/5、降智和不按指令，在线自测回答质量，比较 ChatGPT 全球订阅价格，生成 AGENTS.md。Codex reconnect and quality checks, pricing and prompts.':entry?tr(entry.desc):t('查找 ChatGPT 订阅价格与付款渠道，排查扣款、登录和 Codex 重连问题，学习如何生成、保存和修改 AGENTS.md。','Compare ChatGPT prices and billing options, troubleshoot sign-in and Codex reconnect loops, or learn how to create and edit AGENTS.md.'));
-  const modified=[entry?.review||review,...(!id||id==='prices'?[listings.reviewed,snap?.date||'']:[])].sort().at(-1);
+  const modified=[entry?.review||review,
+    ...(id==='reconnect'?[require('../site/codex-providers.json').checkedOn]:[]),
+    ...(!id||id==='prices'?[listings.reviewed,snap?.date||'']:[])].sort().at(-1);
   const alts=Object.entries(languages).map(([lang,tag])=>[tag,base+slug(lang,id)]);
   alts.push(['x-default',id?base+slug('en',id):base]);
   const ld=entry?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
@@ -376,7 +378,7 @@ function output({base=defaultSite,local=false,inputs=readInputs()}={}){
   files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.join('\n')+'\n</urlset>\n';
   files['sitemap-codex.txt']=routes.filter(([,id])=>Object.hasOwn(codexFocus,id))
     .map(([lang,id])=>base+slug(lang,id)+'\n').join('');
-  for(const file of ['codex-checks.json','codex-retries.json','codex-send-errors.json','codex-context.json','codex-instructions.json','codex-routes.json','codex-rule-edits.json','codex-compaction.json','codex-startup.json','codex-receipts.json','codex-busy.json','codex-resume.json'])files['assets/'+file]=read('site/'+file);
+  for(const file of ['codex-checks.json','codex-retries.json','codex-send-errors.json','codex-context.json','codex-instructions.json','codex-routes.json','codex-providers.json','codex-rule-edits.json','codex-compaction.json','codex-startup.json','codex-receipts.json','codex-busy.json','codex-resume.json'])files['assets/'+file]=read('site/'+file);
   files['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n';
   files['404.html']='<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>404 | EmberAI 万事屋</title><style>body{margin:16vh auto;padding:24px;max-width:560px;font:17px/1.7 system-ui;color:#182724}a{color:#047655}</style><h1>404 · 找不到这个页面</h1><p lang="en">This guide could not be found.</p><a href="'+(local?'./index.html':base)+'">返回首页 / Home</a>　<a href="'+(local?'./zh/index.html':base+'zh/')+'">中文指南</a>　<a lang="en" href="'+(local?'./en/index.html':base+'en/')+'">English guides</a></html>\n';
   // 旧 /tool/ 书签和下载地址继续可用。这个副本不单独收录。
