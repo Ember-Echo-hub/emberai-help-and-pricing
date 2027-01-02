@@ -247,6 +247,9 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           ', a user could select Study in Work but sending failed. The same question went through in Chat. This comparison only applies when Study was enabled.')));
   }
   function creationChecks(){
+    const atFive=replay.versions.flatMap(v=>v.trials).filter(run=>run.reconnecting.includes('5/5'));
+    const complete=atFive.filter(run=>run.receivedMockOK).length;
+    const failed=atFive.filter(run=>run.terminal==='turn.failed').length;
     const discussion='https://github.com/openai/codex/issues/';
     const work=external(discussion+'50014',t('云端任务报告 #50014','Cloud task report #50014'));
     const chat=external(discussion+'68288',t('普通聊天报告 #68288','Regular chat report #68288'));
@@ -272,6 +275,12 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
         ['#68288','Ordinary text chat failed too. The reporter later saw a required MCP server fail during authorization refresh.','If you see a startup error at the same time, keep the server name and redacted error. Check that service without deleting its configuration.']
       ]))+
       p(work+' · '+chat+' · '+follow)+open('local-reconnect',1)+
+      p(a(link('reconnect')+'#retry-test',t('重连到 5/5 就是降智吗？','Does 5/5 mean a downgrade?'))+
+        t('单看计数无法判断。两版 Windows CLI 的本机模拟中，有 '+atFive.length+' 轮显示了 5/5，请求中的模型名和推理强度始终相同。随后 '+complete+' 轮收到固定回复，另 '+failed+' 轮继续断流并失败。两种结果都是预设的，实验没有调用真实模型，无法据此估计线上恢复率。',
+          ' The counter alone cannot tell you. In a local test, two Windows CLI builds reached 5/5 in '+atFive.length+' runs. Each request specified the same model and reasoning effort. The next request returned a fixed reply in '+complete+' of those runs. The stream broke again in the other '+failed+'. We scripted both outcomes. No live model was involved.'))+
+      p(a(link('quality')+'#test',t('新旧对话两轮自测','Try the two-turn test'))+
+        t('适合回答完整、追问后却仍用旧数据的情况。保持模型、推理强度和工作目录不变，先比较两边的首轮结果，再看哪一次追问漏了改动。',
+          ' if the reply finished but still used the old values. Keep the model, reasoning effort and folder fixed. Compare the first replies in a fresh chat and the original one, then check which follow-up missed the update.'))+
       p(a('#startup-test',t('本机实验怎样区分启动失败和重连？','How did the local test distinguish startup failure from a retry?'))+' · '+a(link('mcp'),t('核对 MCP 启动与授权','Check MCP startup and authorization')))+cite());
   }
 

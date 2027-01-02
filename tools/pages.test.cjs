@@ -1193,6 +1193,29 @@ test('MCP 启动对照逐次核对握手、首次请求、断流重试和最终�
   assert.equal(posts,54);assert.equal(retries,18);
 });
 
+test('电脑恢复连接后分开核实断流与漏改，正文数字和双语跳转与原始记录一致',()=>{
+  const runs=JSON.parse(read('site/codex-retries.json')).versions.flatMap(v=>v.trials);
+  const final=runs.filter(r=>r.reconnecting.at(-1)==='5/5');
+  const ok=final.filter(r=>r.terminal==='turn.completed'&&r.receivedMockOK&&r.exitCode===0);
+  const lost=final.filter(r=>r.terminal==='turn.failed'&&!r.receivedMockOK&&r.exitCode===1);
+  assert.deepEqual([final.length,ok.length,lost.length],[12,6,6]);
+  assert.ok(final.every(r=>r.requests.length===6));
+  assert.deepEqual([...new Set(final.flatMap(r=>r.requests.map(pair=>JSON.stringify(pair))))],[JSON.stringify(JSON.parse(read('site/codex-retries.json')).requested)]);
+  for(const lang of ['zh','en'])for(const set of [files,local]){
+    const page=markup(set[slug(lang,'computer')+'index.html']);
+    const body=page.split('id="work-model">')[1].split('</section>')[0];
+    const text=lang==='zh'?['12 轮显示了 5/5','6 轮收到固定回复','另 6 轮继续断流','没有调用真实模型','新旧对话两轮自测']:
+      ['reached 5/5 in 12 runs','fixed reply in 6','other 6','No live model','two-turn test'];
+    for(const phrase of text)assert.ok(body.includes(phrase),phrase);
+    for(const [key,anchor] of [['reconnect','retry-test'],['quality','test']]){
+      const pagePath=slug(lang,key);
+      const target=pagePath+(set===files?'':'index.html')+'#'+anchor;
+      assert.ok(body.includes(target+'"'),target);
+      assert.ok(markup(set[pagePath+'index.html']).includes('id="'+anchor+'"'),target);
+    }
+  }
+});
+
 test('本机任务页面区分创建待确认、Work 报错和 CLI 实验，保留中英文及离线证据链接',()=>{
   const raw=read('site/codex-startup.json'),lab=JSON.parse(raw);
   const replies=['12/12','6/12','12/12'];
