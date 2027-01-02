@@ -156,6 +156,18 @@
       }
     });
   }
+  const ipLink=$('#runIPCheck');
+  if(ipLink){
+    // Keep the referral and code in view on return, including in single-tab webviews.
+    const showOffer=()=>$('.ipStart').after($('.ipDeal'));
+    function leaveForCheck(){
+      showOffer();
+      try{history.replaceState({...history.state,ipOffer:true},'')}catch{}
+    }
+    if(history.state?.ipOffer)showOffer();
+    ipLink.addEventListener('click',leaveForCheck);
+    ipLink.addEventListener('auxclick',e=>{if(e.button===1)leaveForCheck()});
+  }
   const box=$('#search');
   if(box){
     const {topics,issues,main,names}=JSON.parse($('#catalog').textContent);
@@ -170,6 +182,9 @@
       if(!raw)return;
       const matches=GuideSearch.match(issues,raw);
       const results=[];
+      if(GuideSearch.ipCheck(raw)){
+        results.push([$('#goIP').href,t('IP 纯净度检测','IP reputation check')]);
+      }
       const add=(k,anchor='')=>{
         const topic=topics[k];
         if(topic&&!results.some(([url])=>url.split('#')[0]===topic[0]))results.push([topic[0]+anchor,topic[1]]);
@@ -209,7 +224,8 @@
           t('Codex 服务器繁忙，正在重新连接','Codex · Server is busy, reconnecting'):
           url.endsWith('#waiting-for-network')?
           t('Codex 等待网络，发送请求失败','Codex waiting for network · Error sending request'):label;
-        detail.textContent=url.includes('#help')?t('工具','Tool'):t('指南','Guide');
+        detail.textContent=url===$('#goIP').href?t('工具 · 推广','Tool · Ad'):
+          url.includes('#help')?t('工具','Tool'):t('指南','Guide');
         a.append(detail);
         hits.append(a);
       }

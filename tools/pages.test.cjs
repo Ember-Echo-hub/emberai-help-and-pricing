@@ -81,7 +81,7 @@ test('英文重连和降智的长标题保留完整问题，分享卡片及较�
 });
 test('每页都有唯一标题、描述、语言、规范链接、分享图与可直接阅读的正文',()=>{
   const titles=new Set(),descriptions=new Set();
-  assert.equal(routes.length,3+(Object.keys(topics).length+1)*2);
+  assert.equal(routes.length,3+(Object.keys(topics).length+2)*2);
   for(const [lang,id] of routes){
     const route=slug(lang,id),s=files[route+'index.html'];
     assert.ok(s.includes('<html lang="'+(lang==='en'?'en':'zh-Hans')+'"'+(lang?' data-tool="guides"':'')+'>'));
@@ -104,7 +104,7 @@ test('每页都有唯一标题、描述、语言、规范链接、分享图与�
       assert.equal(ld.itemListElement[1].item,base+route);
       const article=s.match(/<article>([\s\S]+?)<\/article>/)?.[1];
       assert.ok(article.replace(/<[^>]+>/g,'').length>290,route);
-      assert.ok(article.includes(id==='skills'?'class="skSources"':'id="sources"'));
+      assert.ok(article.includes(id==='ip'?'id="results-guide"':id==='skills'?'class="skSources"':'id="sources"'));
       if(lang==='en')assert.doesNotMatch(article,/\p{Script=Han}/u);
     }else assert.equal(ld.url,base+route);
   }
@@ -147,7 +147,7 @@ test('同题中英文双向互链，x-default 指向同一专题或网站首页'
     const s=files[slug(lang,id)+'index.html'];
     const pairs=[...s.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m=>m.slice(1));
     assert.deepEqual(pairs,[['zh-Hans',base+slug('zh',id)],['en',base+slug('en',id)],['x-default',id?base+slug('en',id):base]]);
-    if(id)assert.ok(s.includes('hreflang="'+(lang==='en'?'zh-Hans':'en')+'" href="../../'+('../'+slug(lang==='en'?'zh':'en',id))+'"'));
+    if(id)assert.ok(s.includes('hreflang="'+(lang==='en'?'zh-Hans':'en')+'" href="'+('../'.repeat(slug(lang,id).split('/').length-1)+slug(lang==='en'?'zh':'en',id))+'"'));
   }
 });
 test('站点地图只列出规范页，每个最近修改日来自内容核对记录',()=>{
@@ -228,8 +228,8 @@ test('小提示只放在新增专题和重连页，链接沿用既有推荐码�
   const referral=inputs.html.match(/href="(https:\/\/prodclub\.ai\/r\/[A-Za-z0-9]+)"/)[1];
   for(const [lang,id] of routes){
     const page=files[slug(lang,id)+'index.html'];
-    const tip=!!id&&!['prices','plans','payment','paid','transport','prompts','skills'].includes(id);
-    const ad=tip||!lang||['prices','plans','skills'].includes(id);
+    const tip=!!id&&!['prices','plans','payment','paid','transport','prompts','skills','ip'].includes(id);
+    const ad=tip||!lang||['prices','plans','skills','ip'].includes(id);
     assert.equal(page.includes('prodclub.ai/r/'),ad,id);
     assert.equal(page.includes('rel="sponsored nofollow noopener noreferrer"'),ad,id);
     assert.equal(page.includes('class="partnerTip"'),tip,id);
@@ -442,6 +442,51 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
 
+test('仓库先到万事屋，IP 检测仅由用户在新标签页打开，优惠码和推广入口一致',()=>{
+  for(const site of [base,root]){
+    const docs=Sync.generate(site);
+    for(const [lang,name] of [['zh','README.md'],['en','README.en.md']]){
+      const opening=docs[name].split('<!-- /SITE LAUNCH -->')[0];
+      assert.ok(opening.includes(']('+site+slug(lang,'ip')+')'));
+      assert.doesNotMatch(opening,/prodclub\.ai\/|KZGN86/i);
+    }
+  }
+  for(const html of [inputs.html,files['index.html'],local['index.html'],files['tool/index.html'],local['tool/index.html']]){
+    const banner=html.match(/<aside class="promote"[^>]*>[\s\S]*?<\/aside>/)[0];
+    const code=banner.match(/href="https:\/\/prodclub\.ai\/r\/([A-Za-z0-9]+)"/)[1];
+    const check=banner.match(/<a id="ipCheck"[^>]+>/)[0];
+    assert.equal(check.match(/href="([^"]+)"/)[1],'https://prodclub.ai/check/ip?pc='+code);
+    assert.match(check,/target="_blank" rel="sponsored nofollow noopener noreferrer"/);
+    assert.equal(banner.match(/id="ipCoupon"[^>]*>[^<]*<span[^>]*>[^<]*<\/span> <strong>([^<]+)<\/strong>/)[1],code);
+    assert.equal(html.split('prodclub.ai/check/ip').length,2);
+    assert.doesNotMatch(html,/<(?:script|iframe|img|link)\b[^>]*(?:src|href)="https:\/\/prodclub\.ai\//i);
+  }
+});
+
+test('六个菜单入口并列，IP 独立页先介绍用途，再由用户点开带码检测',()=>{
+  const code=inputs.html.match(/href="https:\/\/prodclub\.ai\/r\/([A-Za-z0-9]+)"/)[1];
+  for(const [bundle,file] of [[files,''],[local,'index.html']]){
+    for(const [lang,key] of routes){
+      const route=slug(lang,key),page=markup(bundle[route+'index.html']);
+      const menu=page.match(/<nav [^>]*>([\s\S]*?)<\/nav>/)[1];
+      assert.deepEqual(extract(menu,/ id="(go\w+)"/g),['goGuide','goIP','goPrices','goAgents','goSkills','goDocs']);
+      const href=menu.match(/id="goIP" href="([^"]+)"/)[1];
+      assert.equal(new URL(href,base+route).href,base+slug(lang||'zh','ip')+file);
+      assert.equal((menu.match(/aria-current=/g)||[]).length,1);
+      assert.equal(/id="goIP"[^>]*aria-current="page"/.test(menu),key==='ip');
+      if(key!=='ip')continue;
+      const body=page.split('<article>')[1].split('</article>')[0];
+      assert.ok(body.includes(lang==='en'?'IP reputation check':'IP 纯净度检测'));
+      assert.match(body,/<h1>[^<]+<\/h1>\s*<p>[^<]*VPN[^<]*<\/p>\s*<div class="ipStartAction" data-nosnippet>\s*<a [^>]*id="runIPCheck"/);
+      const outbound=extract(body,/<a [^>]*href="(https:\/\/[^"]+)" target="_blank" rel="sponsored nofollow noopener noreferrer"/g);
+      assert.deepEqual(outbound,['https://prodclub.ai/check/ip?pc='+code,'https://prodclub.ai/r/'+code]);
+      assert.ok(body.includes('<code>'+code+'</code>')&&body.includes('id="results-guide"'));
+      assert.doesNotMatch(page,/<iframe\b|http-equiv="refresh"|<(?:script|img|link)\b[^>]*prodclub\.ai/i);
+      assert.ok(body.includes('href="../../'+slug(lang,'reconnect')+file+'#proxy-route"'));
+    }
+  }
+});
+
 test('问题排查的双语客服入口在搜索之后、正文之前，与比价共用推广链接',()=>{
   for(const html of [inputs.html,local['index.html'],files['index.html'],local['tool/index.html'],files['tool/index.html']]){
     const start=html.indexOf('<aside class="promote"');
@@ -467,7 +512,7 @@ test('双语目录和每篇指南沿用工具的页眉、主题按钮、翻页�
     assert.ok(bundle['assets/site.css'].includes('--paper:#0b0d0f'));
     for(const [lang,key] of routes.filter(([lang])=>lang)){
       const path=slug(lang,key),page=markup(bundle[path+'index.html']);
-      for(const id of ['goGuide','goPrices','goAgents','goSkills','goDocs','languageSwitch','explain','officialAction','toTop','info','siteIcon','skin']){
+      for(const id of ['goGuide','goIP','goPrices','goAgents','goSkills','goDocs','languageSwitch','explain','officialAction','toTop','info','siteIcon','skin']){
         assert.equal(extract(page,new RegExp(' id="('+id+')"','g')).length,1,path+' '+id);
       }
       assert.deepEqual(extract(page,/data-skin="(\w+)"/g),['light','dark']);
@@ -485,6 +530,7 @@ test('双语目录和每篇指南沿用工具的页眉、主题按钮、翻页�
       assert.equal(page.includes('<style id="skin">'),localMode);
       assert.equal(page.includes('id="goDocs" href="'),true);
       if(key==='skills')assert.ok(page.includes('class="skillsPage')&&page.includes('id="codex-handoff-install"'));
+      else if(key==='ip')assert.ok(page.includes('class="ipPage"')&&page.includes('id="runIPCheck"'));
       else assert.ok(page.includes('id="guideReader"')&&page.includes('id="guideIndex"'));
       if(!key){
         assert.equal(extract(page,/class="(guideRow)"/g).length,Object.keys(topics).length);

@@ -11,6 +11,13 @@ const html=read('index.html'),index=S.index(data.issues);
 const search=(q,t)=>S.match(index,q,t);
 const first=(q,t)=>search(q,t)[0]?.id;
 
+test('IP 检测仅匹配明确查询，含 IP 的网络报错仍可正常排障',()=>{
+  for(const q of ['IP','我的 IP','IP 检测','ＩＰ 纯净度检测','IP查询','出口 IP','查询IP纯净度','VPN IP 风险','Check my IP','ip reputation check','IP quality'])
+    assert.equal(S.ipCheck(q),true,q);
+  for(const q of ['', 'zip','API','IP address blocked','VPN 无法连接','IP 纯净度检测失败','API error sending request','价格',...data.issues.flatMap(i=>[i.title,i.error])])
+    assert.equal(S.ipCheck(q),false,q);
+});
+
 test('排障正文与单文件网页、离线手册和搜索规则同步',()=>{
   G.validate(data);
   assert.ok(G.embed(html,data)===html,'运行 npm run guides 同步内容');
