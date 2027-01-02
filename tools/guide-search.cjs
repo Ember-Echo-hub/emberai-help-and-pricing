@@ -9,6 +9,13 @@ const GuideSearch=(()=>{
   function clean(value) {
     return value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
   }
+  // A pasted error that merely mentions IP should still open troubleshooting.
+  function ipCheck(query){
+    const q=clean(query);
+    return /^(?:vpn|出口|公网|我的|当前)?ip(?:检测|查询|风险|纯净度(?:检测|查询)?|评分|地址|质量|归属地)?$/.test(q)||
+      /^(?:(?:检测|查询|查看)ip(?:纯净度)?|纯净度(?:检测)?)$/.test(q)||
+      /^(?:check(?:my)?ip|ip(?:check|reputation|purity|quality|risk)(?:check)?)$/.test(q);
+  }
   // 两种语言复用问题编号和操作指令。匹配提示合并后，换语言仍能落在同一分支。
   function bilingual(issues,translations){
     const zh=[],en=[];
@@ -225,6 +232,6 @@ const GuideSearch=(()=>{
     });
     return choice;
   }
-  return {bilingual,index,match,suggest,clean,busyRetry};
+  return {bilingual,index,match,suggest,clean,busyRetry,ipCheck};
 })();
 if(typeof module!=='undefined')module.exports=GuideSearch;

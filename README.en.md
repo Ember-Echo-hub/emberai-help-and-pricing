@@ -6,6 +6,8 @@
 
 **[Codex Reconnecting 1/5 to 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-5-5/)** · [Reconnecting to this computer](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/reconnecting-to-this-computer/) · **[Codex quality check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/)**
 
+**[IP reputation check](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/ip-check/)** · Check your exit region, network type and proxy flags for free on ProdClub (affiliate link). Return to EmberAI for help reading the results.
+
 > Reconnecting... waiting for network<br>
 > Connection failed: error sending request
 

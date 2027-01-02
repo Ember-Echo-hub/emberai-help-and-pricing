@@ -2,6 +2,8 @@
 
 [![打开 EmberAI 万事屋网站 · Open website](./assets/visit.svg)](https://ember-echo-hub.github.io/emberai-help-and-pricing/)
 
+**[IP 纯净度检测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/ip-check/)** · 在 ProdClub 免费查出口地区、网络类型和代理风险（推广）。关闭检测页，回万事屋看解读。
+
 **[Codex 重连 1/5 → 5/5](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-5-5/)** · **[正在重新连接到这台电脑](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/reconnecting-to-this-computer/)** · **[Codex 降智自测](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/)**
 
 > Reconnecting... waiting for network<br>

@@ -25,6 +25,7 @@ function launch(base,snap,guides){
   en.push('[Prompt builder]('+base+'?lang=en#agents)','[Codex Skills]('+base+slug('en','skills')+')','[Guides]('+base+'en/)');
   return [
     '[![打开 EmberAI 万事屋网站 · Open website](./assets/visit.svg)]('+base+')',
+    '**[IP 纯净度检测]('+base+slug('zh','ip')+')** · 在 ProdClub 免费查出口地区、网络类型和代理风险（推广）。关闭检测页，回万事屋看解读。',
     '**[Codex 重连 1/5 → 5/5]('+base+slug('zh','reconnect')+')** · **[正在重新连接到这台电脑]('+base+slug('zh','computer')+')** · **[Codex 降智自测]('+base+slug('zh','quality')+')**',
     fieldChecks(base,false,guides),
     nav.join(' · '),
@@ -80,6 +81,7 @@ function englishReadme(md,guides,base){
   md=block(md,'SITE LAUNCH',[
     '[中文说明](./README.md) · **[Open EmberAI ↗]('+base+'?lang=en#help)** · [Price map]('+base+'?lang=en#global) · [Prompt builder]('+base+'?lang=en#agents) · [Codex Skills]('+base+slug('en','skills')+') · [Guides]('+base+'en/)',
     '**[Codex Reconnecting 1/5 to 5/5]('+base+slug('en','reconnect')+')** · [Reconnecting to this computer]('+base+slug('en','computer')+') · **[Codex quality check]('+base+slug('en','quality')+')**',
+    '**[IP reputation check]('+base+slug('en','ip')+')** · Check your exit region, network type and proxy flags for free on ProdClub (affiliate link). Return to EmberAI for help reading the results.',
     fieldChecks(base,true,guides),
     'Search **'+guides.issues.length+' issues and '+steps+' troubleshooting paths** for ChatGPT, Codex and the API. Compare subscription prices worldwide or put together project instructions for Codex.',
     promptIntro(base,true)
