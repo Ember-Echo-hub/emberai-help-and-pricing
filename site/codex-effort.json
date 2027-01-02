@@ -1,0 +1,1488 @@
+{
+  "checkedOn": "2027-01-03",
+  "source": "tools/codex-effort-check.cjs",
+  "method": "Windows codex exec, gpt-5.4 request name, local HTTP fixture returning OK. Each row compares an initial session, a new session and the original resumed by ID with the same follow-up. No model or output quality measured.",
+  "plan": [
+    "initial config",
+    "current config",
+    "initial override or null",
+    "current override or null"
+  ],
+  "hasStart": "Original user marker present in the outgoing request",
+  "versions": [
+    {
+      "version": "0.177.3",
+      "platform": "win32",
+      "started": "2027-01-02T17:21:42.380Z",
+      "ended": "2027-01-02T17:23:00.648Z",
+      "rounds": 4,
+      "rows": [
+        {
+          "repeat": 1,
+          "index": 0,
+          "plan": [
+            "high",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 1,
+          "plan": [
+            "high",
+            "low",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 2,
+          "plan": [
+            "low",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 3,
+          "plan": [
+            "low",
+            "low",
+            "high",
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 4,
+          "plan": [
+            "high",
+            "high",
+            "low",
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 5,
+          "plan": [
+            "high",
+            "high",
+            null,
+            "low"
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 6,
+          "plan": [
+            "low",
+            "low",
+            null,
+            "high"
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 1,
+          "plan": [
+            "high",
+            "low",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 2,
+          "plan": [
+            "low",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 3,
+          "plan": [
+            "low",
+            "low",
+            "high",
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 4,
+          "plan": [
+            "high",
+            "high",
+            "low",
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 5,
+          "plan": [
+            "high",
+            "high",
+            null,
+            "low"
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 6,
+          "plan": [
+            "low",
+            "low",
+            null,
+            "high"
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 0,
+          "plan": [
+            "high",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 2,
+          "plan": [
+            "low",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 3,
+          "plan": [
+            "low",
+            "low",
+            "high",
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 4,
+          "plan": [
+            "high",
+            "high",
+            "low",
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 5,
+          "plan": [
+            "high",
+            "high",
+            null,
+            "low"
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 6,
+          "plan": [
+            "low",
+            "low",
+            null,
+            "high"
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 0,
+          "plan": [
+            "high",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 1,
+          "plan": [
+            "high",
+            "low",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 3,
+          "plan": [
+            "low",
+            "low",
+            "high",
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 4,
+          "plan": [
+            "high",
+            "high",
+            "low",
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 5,
+          "plan": [
+            "high",
+            "high",
+            null,
+            "low"
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 6,
+          "plan": [
+            "low",
+            "low",
+            null,
+            "high"
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 0,
+          "plan": [
+            "high",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 1,
+          "plan": [
+            "high",
+            "low",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 2,
+          "plan": [
+            "low",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.180.0-alpha.5.1",
+      "platform": "win32",
+      "started": "2027-01-02T17:20:35.221Z",
+      "ended": "2027-01-02T17:21:39.989Z",
+      "rounds": 4,
+      "rows": [
+        {
+          "repeat": 1,
+          "index": 0,
+          "plan": [
+            "high",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 1,
+          "plan": [
+            "high",
+            "low",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 2,
+          "plan": [
+            "low",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 3,
+          "plan": [
+            "low",
+            "low",
+            "high",
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 4,
+          "plan": [
+            "high",
+            "high",
+            "low",
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 5,
+          "plan": [
+            "high",
+            "high",
+            null,
+            "low"
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 1,
+          "index": 6,
+          "plan": [
+            "low",
+            "low",
+            null,
+            "high"
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 1,
+          "plan": [
+            "high",
+            "low",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 2,
+          "plan": [
+            "low",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 3,
+          "plan": [
+            "low",
+            "low",
+            "high",
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 4,
+          "plan": [
+            "high",
+            "high",
+            "low",
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 5,
+          "plan": [
+            "high",
+            "high",
+            null,
+            "low"
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 6,
+          "plan": [
+            "low",
+            "low",
+            null,
+            "high"
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 2,
+          "index": 0,
+          "plan": [
+            "high",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 2,
+          "plan": [
+            "low",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 3,
+          "plan": [
+            "low",
+            "low",
+            "high",
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 4,
+          "plan": [
+            "high",
+            "high",
+            "low",
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 5,
+          "plan": [
+            "high",
+            "high",
+            null,
+            "low"
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 6,
+          "plan": [
+            "low",
+            "low",
+            null,
+            "high"
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 0,
+          "plan": [
+            "high",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 3,
+          "index": 1,
+          "plan": [
+            "high",
+            "low",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 3,
+          "plan": [
+            "low",
+            "low",
+            "high",
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 4,
+          "plan": [
+            "high",
+            "high",
+            "low",
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 5,
+          "plan": [
+            "high",
+            "high",
+            null,
+            "low"
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 6,
+          "plan": [
+            "low",
+            "low",
+            null,
+            "high"
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 0,
+          "plan": [
+            "high",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 1,
+          "plan": [
+            "high",
+            "low",
+            null,
+            null
+          ],
+          "order": [
+            "fresh",
+            "resume"
+          ],
+          "first": {
+            "effort": "high",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "low",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "high",
+            "hasStart": true
+          }
+        },
+        {
+          "repeat": 4,
+          "index": 2,
+          "plan": [
+            "low",
+            "high",
+            null,
+            null
+          ],
+          "order": [
+            "resume",
+            "fresh"
+          ],
+          "first": {
+            "effort": "low",
+            "hasStart": true
+          },
+          "fresh": {
+            "effort": "high",
+            "hasStart": false
+          },
+          "resume": {
+            "effort": "low",
+            "hasStart": true
+          }
+        }
+      ]
+    }
+  ]
+}

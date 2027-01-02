@@ -437,7 +437,7 @@ test('输出只含站点资源，对混入的未知文件拒绝覆盖',t=>{
   assert.equal(fs.readFileSync(sentinel,'utf8'),'local');
   assert.deepEqual(fs.readdirSync(dir),['sentinel']);
   const allowed=routesList.map(route=>route+'index.html').concat(
-    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-providers.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json','assets/codex-busy.json','assets/codex-resume.json',
+    '404.html','tool/index.html','sitemap.xml','sitemap-codex.txt','robots.txt','assets/codex-checks.json','assets/codex-retries.json','assets/codex-send-errors.json','assets/codex-context.json','assets/codex-instructions.json','assets/codex-routes.json','assets/codex-rule-edits.json','assets/codex-providers.json','assets/codex-effort.json','assets/codex-compaction.json','assets/codex-startup.json','assets/codex-receipts.json','assets/codex-busy.json','assets/codex-resume.json',
     ['appearance.js','home.css','home.js','site.css','site.js','ember.svg','help.png','help-en.png','quality.png','quality-en.png','prompts.png','prompts-en.png','day.webp','night.webp','valley-day.webp','valley-night.webp','atlas.json'].map(k=>'assets/'+k));
   assert.deepEqual(Object.keys(files).sort(),allowed.sort());
 });
@@ -1004,6 +1004,63 @@ test('双语 127.0.0.1 排查保留有效链接、首错表及离线证据',()=>
     assert.equal((part.match(/<tbody>/g)||[]).length,2);
     const result=part.split('<tbody>')[2].split('</tbody>')[0];
     assert.deepEqual([...result.matchAll(/>(\d\/6)<\/td>/g)].map(m=>m[1]),['6/6','0/6','6/6','0/6','0/6','6/6','0/6','6/6']);
+  }
+});
+
+test('新开和恢复旧会话的推理强度逐组复核，同一命令覆盖两版均生效',()=>{
+  const lab=JSON.parse(read('site/codex-effort.json'));
+  assert.equal(lab.source,'tools/codex-effort-check.cjs');
+  assert.equal(lab.checkedOn,'2027-01-03');
+  assert.deepEqual(lab.versions.map(v=>v.version),['0.177.3','0.180.0-alpha.5.1']);
+  assert.ok(read(lab.source).includes("server.listen(0,'127.0.0.1')"));
+  const H='high',L='low',N=null;
+  const conditions=[[H,H,N,N],[H,L,N,N],[L,H,N,N],[L,L,H,N],[H,H,L,N],[H,H,N,L],[L,L,N,H]];
+  for(const [idx,v] of lab.versions.entries()){
+    assert.equal(v.platform,'win32');
+    assert.equal(v.rounds,4);
+    assert.equal(v.rows.length,28);
+    assert.ok(Date.parse(v.ended)>Date.parse(v.started));
+    for(const [i,plan] of conditions.entries()){
+      const [old,now,firstFlag,lastFlag]=plan,rows=v.rows.filter(r=>r.index===i);
+      assert.deepEqual(rows.map(r=>r.repeat),[1,2,3,4]);
+      assert.equal(rows.filter(r=>r.order[0]==='resume').length,2);
+      for(const r of rows){
+        assert.deepEqual(r.plan,plan);
+        assert.deepEqual([...r.order].sort(),['fresh','resume']);
+        const first=firstFlag||old,expected=lastFlag||now;
+        assert.deepEqual(r.first,{effort:first,hasStart:true});
+        assert.deepEqual(r.fresh,{effort:expected,hasStart:false});
+        assert.deepEqual(r.resume,{effort:lastFlag||(idx===0?now:first),hasStart:true});
+      }
+    }
+  }
+});
+
+test('双语降智排查的版本差异、限制和复现记录与实际发送值相符',()=>{
+  const raw=read('site/codex-effort.json'),lab=JSON.parse(raw),book=read('CODEX-RECONNECTING.md');
+  for(const set of [files,local])for(const lang of ['zh','en']){
+    const route=slug(lang,'quality'),page=set[route+'index.html'],doc=markup(page);
+    const section=doc.split('id="resume-effort">')[1].split('</section>')[0];
+    assert.ok(book.includes('/'+route+'#resume-effort'));
+    assert.ok(doc.split('id="compare">')[1].split('</section>')[0].includes('href="#resume-effort"'));
+    assert.equal(doc.split('id="resume-effort"').length,2);
+    assert.equal(set['assets/codex-effort.json'],raw);
+    for(const term of ['codex exec resume','codex --version','model_reasoning_effort','reasoning.effort','gpt-5.4',
+      '0/16','16/16','168','56','-c','href="#test"','#resume-last','#instructions','class="studyFinding"','class="citeSection"',
+      'assets/codex-effort.json',lab.source,lab.checkedOn,'config-file/config-reference','developer-commands?surface=cli',
+      ...(lang==='zh'?['桌面端','模拟服务只回复 OK','没有测试模型回答质量']:['desktop app','replied OK','did not test answer quality']),
+      ...lab.versions.map(v=>v.version)])assert.ok(section.includes(term),term);
+    const cells=[...section.matchAll(/<td[^>]*>((?:low|high) \/ (?:low|high))<\/td>/g)].map(m=>m[1]);
+    assert.deepEqual(cells,[2,1,6].flatMap(i=>lab.versions.map(v=>{
+      const r=v.rows.find(r=>r.index===i);
+      return r.fresh.effort+' / '+r.resume.effort;
+    })));
+    assert.doesNotMatch(section,/utm_|ProdClub|<script|localStorage|data-nosnippet/i);
+    const article=extract(page,/<script type="application\/ld\+json">(.+?)<\/script>/g).map(s=>JSON.parse(s)).find(o=>o['@type']==='Article');
+    const date=[lab.checkedOn,topics.quality.review].sort().at(-1);
+    assert.equal(article.dateModified,date);
+    assert.match(page,new RegExp('<time datetime="'+date+'"'));
+    assert.ok(set['sitemap.xml'].includes('<loc>'+base+route+'</loc><lastmod>'+date+'</lastmod>'));
   }
 });
 
@@ -1660,7 +1717,7 @@ test('重连与漏项的双语章节可直接到达，页面表格与 CLI 记录
         assert.ok(page.includes('href="#'+anchor+'"'));
         assert.equal(page.split('id="'+anchor+'"').length,2);
         const modified=page.match(/<time datetime="([0-9-]+)"/)[1];
-        const lastStudy=key===r?JSON.parse(read('site/codex-providers.json')).checkedOn:lab.checkedOn;
+        const lastStudy=JSON.parse(read(key===r?'site/codex-providers.json':'site/codex-effort.json')).checkedOn;
         assert.ok(modified>=lab.checkedOn);
         assert.equal(modified,lastStudy);
         assert.ok(set['sitemap.xml'].includes('<loc>'+base+key+'</loc><lastmod>'+modified+'</lastmod>'));

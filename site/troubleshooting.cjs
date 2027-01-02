@@ -3,7 +3,7 @@ const {prompt:qualityPrompt,restatedPrompt,grade}=require('./codex-check.js');
 const checks=require('./codex-checks.json');
 const replay=require('./codex-retries.json');
 const sendErrors=require('./codex-send-errors.json');
-const {chapter:studyChapter,routeChapter,providerChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter}=require('./codex-evidence.cjs');
+const {chapter:studyChapter,routeChapter,providerChapter,ruleChapter,effortChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter}=require('./codex-evidence.cjs');
 
 // 目录、语种切换与无脚本阅读共用稳定的章节 ID。指南只引用预先写好的内容。
 function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,table,steps,source,asset}){
@@ -312,7 +312,8 @@ function troubleshooting({t,esc,tool,items,link,external,h,p,note,button,copy,ta
           [t('首轮正确，追问仍用旧数据','Follow-up keeps old values'),t('检查追问是否发在同一对话。用一条消息写全更新后的规则再测，区分更新遗漏与计算错误。','Verify the thread, then repeat all updated instructions in one message to separate missed updates from arithmetic errors.')],
           [t('换项目后才不按指令','Only one project fails'),t('核对工作目录、AGENTS.md 与更近的覆盖文件。用一条容易核验的规则测试。','Check the working directory, AGENTS.md and closer overrides with one verifiable rule.')],
           [t('回答中断，提示重连或模型已满','Incomplete reply, retries or capacity error'),t('先处理连接或容量提示。被截断的回答不能作为能力下降的证据。','Resolve connectivity or capacity first. An interrupted response is not evidence of a quality drop.')]
-        ])+restated()+p(a('#instructions',t('查看项目指令加载实测','Check instruction loading'))+' · '+a(link('reconnect')+'#retry-test',t('重连 5/5 会切换模型吗？','Can retries change the model?'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
+        ])+restated()+p(a('#resume-effort',t('CLI 恢复旧会话后沿用哪一档推理强度？','Which effort does the CLI use on resume?'))+' · '+a('#instructions',t('查看项目指令加载实测','Check instruction loading'))+' · '+a(link('reconnect')+'#retry-test',t('重连 5/5 会切换模型吗？','Can retries change the model?'))+' · '+a(link('capacity'),t('模型满载','At capacity'))))+
+      effortChapter({t,h,p,table,copy,asset,external,a,link,esc,cite})+
       compactionChapter({t,h,p,table,copy,asset,external,a,link,esc,cite})+
       loadingCheck()+study('quality')+
       ruleChapter({t,h,p,copy,table,source,asset,a,external,cite,esc})+

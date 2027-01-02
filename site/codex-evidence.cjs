@@ -189,6 +189,43 @@ function providerChapter({t,h,p,table,copy,asset,external,a,esc,cite}){
     copy('node '+lab.source+' "D:\\Codex\\codex.exe" 3',t('在源码根目录运行，替换为本机 CLI 路径，需 Git 和 Node.js 24','From the repository root with Git and Node.js 24, replace the CLI path'))+'</details>'+
     p(data+' · '+script)+cite());
 }
+function effortChapter({t,h,p,table,copy,asset,external,a,link,esc,cite}){
+  const lab=require('./codex-effort.json'),[older,newer]=lab.versions;
+  const rows=lab.versions.flatMap(v=>v.rows);
+  const changed=v=>v.rows.filter(r=>r.index>=1&&r.index<=4);
+  const count=(group,ok)=>group.filter(ok).length+'/'+group.length;
+  const different=v=>count(changed(v),r=>r.fresh.effort!==r.resume.effort);
+  const explicit=count(rows.filter(r=>r.plan[3]),r=>r.fresh.effort===r.plan[3]&&r.resume.effort===r.plan[3]);
+  const row=(i,label)=>[label,...lab.versions.map(v=>{
+    const r=v.rows.find(x=>x.index===i);
+    return r.fresh.effort+' / '+r.resume.effort;
+  })];
+  const data='<a href="'+esc(asset('codex-effort.json'))+'" download="codex-effort.json">'+t('下载 '+rows.length+' 组记录（JSON）','Download '+rows.length+' comparisons (JSON)')+'</a>';
+  const script=external('https://github.com/Ember-Echo-hub/emberai-help-and-pricing/blob/main/'+lab.source,t('复现脚本','Test script'));
+  const cli=external('https://learn.chatgpt.com/docs/developer-commands?surface=cli',t('官方 CLI 命令参考','CLI reference'));
+  const config=external('https://learn.chatgpt.com/docs/config-file/config-reference',t('推理强度配置','Reasoning effort settings'));
+  return h('resume-effort',t('Codex 新对话正常，恢复旧会话后像降智了？','Why does Codex seem worse after resuming an old session?'),
+    p(t('用 <code translate="no">codex exec resume</code> 继续旧任务时，先核对两次请求的推理强度。我们把默认值从 low 调到 high 后，'+newer.version+' 的新会话请求用的是 high，恢复旧会话时仍是 low。把默认值从 high 调到 low，旧会话也保留了原先的 high。仅凭回答变短，无法判断模型能力是否下降。',
+      'If a new chat works but <code translate="no">codex exec resume</code> seems less capable, check the reasoning effort on both runs. After we raised the default from low to high, '+newer.version+' sent high in a fresh session and kept low on resume. After a change from high to low, the resumed session kept high. A shorter answer alone cannot show that a model got worse.'))+
+    '<p class="studyFinding">'+t(
+      '在 Windows 的本机模拟中，我们更改了默认推理强度，或取消了首次运行时的临时覆盖。在 '+older.version+' 中，新旧会话的 <code translate="no">reasoning.effort</code> 有 '+different(older)+' 组不同，在 '+newer.version+' 中有 '+different(newer)+' 组不同。模拟服务只回复 OK，没有测试模型回答质量或桌面端。',
+      'In a local Windows test, we changed the default effort or dropped an initial one-time override. Fresh and resumed requests differed on <code translate="no">reasoning.effort</code> in '+different(older)+' comparisons on '+older.version+' and '+different(newer)+' on '+newer.version+'. The local server always replied OK. We did not test answer quality or the desktop app.')+'</p>'+
+    '<h3>'+t('同一条追问，新会话和旧会话各用了哪一档？','Which effort did each request send?')+'</h3>'+
+    p(t('每格按“新会话 / 恢复旧会话”排列。每种条件每版测 4 次，表中列出三种。','Each cell shows fresh / resumed effort. Three conditions are shown here. We ran each four times per build.'))+
+    table([t('设置变化','Change'),older.version,newer.version],[
+      row(2,t('默认 low → high','Default low → high')),
+      row(1,t('默认 high → low','Default high → low')),
+      row(6,t('默认 low，本次指定 high','Default low, explicitly request high'))
+    ])+
+    p(t('先用 <code translate="no">codex --version</code> 记下版本，确认恢复的是原会话 ID。核对 <code translate="no">config.toml</code> 中的 <code translate="no">model_reasoning_effort</code> 和启动命令里的 <code translate="no">-c</code>。新开和恢复时都用 -c 指定模型支持的同一档位，两版合计 '+explicit+' 组都按指定值发送。先用一道不涉及文件操作的小题比较。如果档位相同仍漏要求，再查对话历史和项目指令。',
+      'Record <code translate="no">codex --version</code> and confirm the original session ID. Check <code translate="no">model_reasoning_effort</code> in <code translate="no">config.toml</code> and any <code translate="no">-c</code> override. When we used -c to request the same supported level for both runs, both requests used it in '+explicit+' comparisons across the two builds. Try a harmless test. If the levels match and instructions still go missing, check the history and project instructions.'))+
+    p(a('#test',t('对比同一题的两次回答','Compare two replies'))+' · '+a(link('reconnect')+'#resume-last',t('确认原会话 ID','Check the session ID'))+' · '+a('#instructions',t('核对项目指令','Check project instructions')))+
+    '<details><summary>'+t('查看 7 种测试条件和复现方法','See all seven conditions and reproduce the test')+'</summary>'+
+    p(lab.checkedOn+t('。先测默认值不变，再分别测调整默认值、撤掉首次运行的临时参数、只给本次命令加临时参数。后三种都测了调高和调低。两版共 '+rows.length+' 组、'+rows.length*3+' 个本机请求。每组使用独立的临时目录，先发一条带标记的消息，再交替安排新会话与按 ID 恢复的测试顺序。两次追问完全相同，只有恢复的请求带回原标记。请求里的模型名固定为 gpt-5.4。',
+      '. For each build we tested an unchanged default, changing it in either direction, dropping an initial override in either direction and applying a new one in either direction. The '+rows.length+' comparisons used '+rows.length*3+' local requests. Each comparison started in a separate temporary directory with a marked message. We alternated the order of fresh and resumed runs by session ID. Both got the same follow-up and only the resumed request carried the original marker. The requested model name was always gpt-5.4.'))+
+    copy('node '+lab.source+' "D:\\Codex\\codex.exe" 4',t('在源码根目录运行，替换为可信 CLI 路径，需 Git 和 Node.js 24','From the repository root with Git and Node.js 24, substitute a trusted CLI path'))+'</details>'+
+    p(data+' · '+script+' · '+cli+' · '+config)+cite());
+}
 function ruleChapter({t,h,p,copy,table,source,asset,a,external,cite,esc}){
   const lab=require('./codex-rule-edits.json');
   const rows=lab.versions.flatMap(v=>v.trials);
@@ -441,4 +478,4 @@ function resumeChapter({t,h,p,table,copy,source,asset,external,a,link,esc,cite})
     '</details>'+cite());
 }
 
-module.exports={evidence,dataset,chapter,routeChapter,providerChapter,ruleChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter,inspectProxy};
+module.exports={evidence,dataset,chapter,routeChapter,providerChapter,ruleChapter,effortChapter,compactionChapter,startupChapter,receiptChapter,busyChapter,resumeChapter,inspectProxy};

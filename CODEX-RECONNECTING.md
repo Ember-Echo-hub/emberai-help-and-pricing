@@ -75,3 +75,15 @@ node tools/codex-compact-check.cjs "D:\Codex\codex.exe" 3
 ```
 
 [官方配置说明](https://learn.chatgpt.com/docs/config-file/config-reference) · [CLI 压缩命令](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+
+## 为什么 Codex 新对话正常，恢复旧会话却像降智了？
+
+在命令行里，先确认恢复的是原会话，再核对两次请求使用的推理强度。2027-01-03，我们在 Windows 上用同一条追问比较新会话与 `codex exec resume`。默认值从 low 改为 high 后，0.177.3 两边都发出 high，0.180.0-alpha.5.1 的新会话发出 high，旧会话仍发出 low。反方向的结果见[中文实测与复现方法](https://ember-echo-hub.github.io/emberai-help-and-pricing/zh/codex/quality-check/#resume-effort)。
+
+### Does Codex keep the old reasoning effort on resume?
+
+When we changed the default or dropped the initial override, the fresh and resumed requests sent different `reasoning.effort` values in 0/16 comparisons on 0.177.3 and 16/16 on 0.180.0-alpha.5.1. With the same explicit override on both runs, all 16 pairs across both builds matched the requested level. These are Windows CLI requests to a local server that always returned OK. We did not evaluate model quality, the desktop app or automatic retries.
+
+[English results and test design](https://ember-echo-hub.github.io/emberai-help-and-pricing/en/codex/quality-check/#resume-effort) · [56 组本地请求记录 / Trial data](./site/codex-effort.json) · [复现脚本 / Reproduce locally](./tools/codex-effort-check.cjs) · [官方命令参考 / CLI commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+
+测试仅核对两版非交互式 CLI 发出的参数。本机服务固定回复 OK，没有评估模型能力、桌面端或自动重试。
