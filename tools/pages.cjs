@@ -205,7 +205,14 @@ function renderPage(ctx,locale,id){
     return isEn?href.replace('/zh-cn/','/').replace('/zh-hans-cn/','/en/').replace('hl=zh-Hans','hl=en'):href;
   };
   const jsonLd=value=>'<script type="application/ld+json">'+JSON.stringify(value).replaceAll('<','\\u003c')+'</script>\n';
-  const structured=focus?{
+  if(id==='ip')ld['@id']=canon+'#breadcrumb';
+  const structured=id==='ip'?{
+    '@context':'https://schema.org','@type':'WebPage','@id':canon+'#page',
+    url:canon,name:tr(entry.title),description:desc,inLanguage:languages[locale],
+    datePublished:'2027-01-02',dateModified:modified,author:{'@type':'Organization',name:brand,url:base},
+    breadcrumb:{'@id':ld['@id']},citation:IP.sources.map(([url])=>url),
+    hasPart:{'@type':'WebPageElement',name:tr(entry.comparison),url:canon+'#compare-ip'}
+  }:focus?{
     '@context':'https://schema.org','@type':'Article','@id':canon+'#article',
     url:canon,mainEntityOfPage:canon,headline:tr(entry.title),description:desc,inLanguage:languages[locale],
     datePublished:focus.published,dateModified:modified,author:{'@type':'Organization',name:brand,url:base},
@@ -216,7 +223,7 @@ function renderPage(ctx,locale,id){
   const metadata=
     '<title>'+esc(pageTitle)+'</title>\n<meta name="description" content="'+esc(desc)+'">\n<link rel="canonical" href="'+canon+'">\n'+
     alts.map(([tag,u])=>'<link rel="alternate" hreflang="'+tag+'" href="'+u+'">').join('\n')+'\n'+
-    '<meta property="og:type" content="'+(entry?'article':'website')+'"><meta property="og:site_name" content="'+brand+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canon+'"><meta property="og:image" content="'+base+'assets/'+shareImage+'.png"><meta name="twitter:card" content="summary_large_image">\n'+
+    '<meta property="og:type" content="'+(entry&&id!=='ip'?'article':'website')+'"><meta property="og:site_name" content="'+brand+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canon+'"><meta property="og:image" content="'+base+'assets/'+shareImage+'.png"><meta name="twitter:card" content="summary_large_image">\n'+
     jsonLd(ld)+(structured?jsonLd(structured):'');
   if(isRoot){
     // 站长平台的公开验证标记仅属于这个项目的线上首页。
@@ -320,7 +327,7 @@ function renderPage(ctx,locale,id){
       '<p class="date">'+glyph('clock')+t('内容核对','Reviewed')+' <time datetime="'+modified+'">'+modified+'</time> · <span class="byline">'+brand+'</span></p><p class="lead">'+esc(tr(entry.lead))+'</p>'+shortcuts+finding+tip+article+
       '<section class="chapter" id="sources"><h2>'+t('参考来源','Sources')+'</h2><div class="refs">'+refs+'</div></section><div class="related"><b>'+t('继续阅读','Related guides')+'</b>'+related+'</div>'+callout+'</article></div></div>';
   }
-  const content=id==='ip'?IP.render({t,glyph,link,referral:adURL,check:html.match(/id="ipCheck"[^>]+href="([^"]+)"/)?.[1]}):
+  const content=id==='ip'?IP.render({t,glyph,link,ext,referral:adURL,check:html.match(/id="ipCheck"[^>]+href="([^"]+)"/)?.[1]}):
     id==='skills'?Skills.render(t,glyph,esc,Skills.catalog,adURL):entry?detail():home();
   const officialHelp=ext('https://help.openai.com/',t('官方帮助','OpenAI Help'));
   const footer='<footer><div class="wrap"><div class="footerRow"><div class="brand">'+glyph('logo')+wordmark+'</div>'+
@@ -346,7 +353,7 @@ function renderPage(ctx,locale,id){
   const early='<script>(()=>{let mode;try{mode=localStorage.getItem("jiaprice:theme")}catch{}document.documentElement.dataset.theme=mode==="dark"||mode!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"})()</script>';
   return '<!doctype html>\n<html lang="'+languages[locale]+'" data-tool="guides"><head>\n'+
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">\n'+
-    metadata+shared.favicon+early+skin+
+    metadata+shared.favicon+early+skin+(id==='ip'?'<style>'+IP.style+'</style>':'')+
     '<script src="'+prefix+'assets/appearance.js" defer></script><script src="'+prefix+'assets/site.js" defer></script>\n'+
     '<noscript><style>.themeSwitch,#explain,#footInfo,#toTop,.guideSearch,#localNote{display:none!important}#main .guideHero{display:block}#main .guideHero h1{position:static;clip-path:none;width:auto;height:auto;font-size:20px;white-space:normal}#guidePanel.library{display:block}#guidePanel.library .directory{display:block}</style></noscript>'+
     '</head>\n<body data-guide="'+(id||'catalog')+'">'+shared.sprite+'<a class="skip" href="#main">'+t('跳至正文','Skip to content')+'</a>'+header+

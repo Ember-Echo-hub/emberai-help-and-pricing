@@ -487,6 +487,72 @@ test('六个菜单入口并列，IP 独立页先介绍用途，再由用户点�
   }
 });
 
+test('本地 IP 对比只接受完整的地址，正确区分 IPv6 缩写、映射、双栈和无效输入',()=>{
+  const {compareIP}=require('../site/ip-check.cjs');
+  for(const [a,b,answer] of [
+    ['192.0.2.51',' 192.0.2.51 ','same4'],
+    ['192.0.2.51','192.0.2.52','different'],
+    ['192.0.2.51','2001:db8::1','mixed'],
+    ['2001:db8::1','2001:0DB8:0000:0000:0000:0000:0000:0001','same6'],
+    ['::','0:0:0:0:0:0:0:0','same6'],
+    ['2001:db8::1','2001:db8:1::','different'],
+    ['::FFFF:192.0.2.51','192.0.2.51','mapped'],
+    ['::ffff:c000:233','192.0.2.51','mapped'],
+    ['::ffff:0:1','0.0.0.1','mapped'],
+    ['::ffff:192.0.2.50','192.0.2.51','different'],
+    ['::192.0.2.51','192.0.2.51','mixed'],
+    ['2001:db8:0:0:0:0:192.0.2.51','2001:db8::c000:233','same6'],
+    ['::ffff:192.0.2.51','::ffff:c000:233','mapped']
+  ]){
+    assert.equal(compareIP(a,b),answer);
+    assert.equal(compareIP(b,a),answer);
+  }
+  for(const s of ['','   ','1','127.1','12345','192.0.2.001','192.0.2.256','192.0.2.0/24','192.0.2.51:443',
+    'example.com','https://example.com','[2001:db8::1]:80','2001:::','2001:db8::32%eth0','2001:db8::/32','1::1::2',
+    '2001:db8:0:0:0:0:0:0:1','::ffff:192.0.2.300','::ffff:192.0.02.1','</script>','1.2.3.4\n5.6.7.8']){
+    assert.equal(compareIP(s,'::1'),'left',s);
+    assert.equal(compareIP('::1',s),'right',s);
+    assert.equal(compareIP(s,s),'both',s);
+  }
+});
+
+test('IP 指南可直接抓取，评分、双栈与 Codex 结论有正文和来源，工具不发请求',()=>{
+  const ip=require('../site/ip-check.cjs');
+  for(const [bundle,file] of [[files,''],[local,'index.html']])for(const lang of ['zh','en']){
+    const url=base+slug(lang,'ip'),page=bundle[slug(lang,'ip')+'index.html'];
+    const data=extract(page,/<script type="application\/ld\+json">(.+?)<\/script>/g).map(s=>JSON.parse(s));
+    assert.deepEqual(data.map(x=>x['@type']),['BreadcrumbList','WebPage']);
+    const doc=data[1],body=markup(page).split('<article>')[1].split('</article>')[0];
+    assert.equal(doc.url,url);
+    assert.equal(doc.name,ip.topic.title[Number(lang==='en')]);
+    assert.equal(doc.inLanguage,lang==='en'?'en':'zh-Hans');
+    assert.equal(doc.description,page.match(/name="description" content="([^"]*)"/)[1]);
+    assert.equal(doc.author.name,body.match(/class="byline">([^<]+)<\/span>/)[1]);
+    assert.equal(doc.dateModified,body.match(/<time datetime="([^"]+)"/)[1]);
+    assert.equal(doc.breadcrumb['@id'],data[0]['@id']);
+    assert.equal(data[0]['@id'],url+'#breadcrumb');
+    assert.equal(doc.hasPart.url,url+'#compare-ip');
+    assert.equal(doc.hasPart.name,body.match(/id="ipCompareTitle">([^<]+)/)[1]);
+    assert.deepEqual(doc.citation,ip.sources.map(row=>row[0]));
+    assert.doesNotMatch(JSON.stringify(data),/KZGN86|prodclub\.ai|AggregateRating|FAQPage|HowTo/i);
+    for(const u of doc.citation)assert.ok(body.includes('href="'+u+'"'));
+    for(const id of ['compare-ip','results-guide','ip-questions','residential-ip','score-direction','vpn-exit','verification','codex-network','ip-quality','sources']){
+      assert.equal(body.split('id="'+id+'"').length,2);
+    }
+    for(const word of ['IPv4','IPv6','ASN','AbuseIPDB','10061','WebSocket','54','12',lang==='zh'?'降智':'answer quality'])assert.ok(body.includes(word),word);
+    for(const [key,anchor] of [['reconnect','proxy-route'],['reconnect','provider-check'],['quality','test']]){
+      assert.ok(body.includes('href="../../'+slug(lang,key)+file+'#'+anchor+'"'));
+      assert.ok(bundle[slug(lang,key)+'index.html'].includes('id="'+anchor+'"'));
+    }
+    assert.ok(body.includes('href="#compare-ip"')&&body.includes('<noscript>'));
+    assert.equal(extract(body,/<input type="text" autocomplete="off" spellcheck="false" ([^>]*)>/g).length,2);
+    assert.doesNotMatch(body,/<form|<input[^>]+ name=/);
+    const logic=page.split('id="compare-ip"')[1].split('</article>')[0].match(/<script>([\s\S]*?)<\/script>/)[1];
+    assert.doesNotMatch(logic,/fetch\(|sendBeacon|WebSocket|XMLHttpRequest|localStorage|sessionStorage|innerHTML|location\.|document\.cookie|new Image|console\./i);
+    assert.ok(logic.includes(ip.compareIP.toString())&&logic.includes("'pagehide'"));
+  }
+});
+
 test('问题排查的双语客服入口在搜索之后、正文之前，与比价共用推广链接',()=>{
   for(const html of [inputs.html,local['index.html'],files['index.html'],local['tool/index.html'],files['tool/index.html']]){
     const start=html.indexOf('<aside class="promote"');
@@ -684,7 +750,7 @@ test('六个首选专题的 Article、标题、日期、引用来源与可读正
     const url=base+slug(lang,id),page=files[slug(lang,id)+'index.html'];
     const schemas=extract(page,/<script type="application\/ld\+json">(.+?)<\/script>/g).map(s=>JSON.parse(s));
     const focused=focusIds.includes(id);
-    assert.equal(schemas.length,focused?2:1,url);
+    assert.equal(schemas.length,focused||id==='ip'?2:1,url);
     if(!focused)continue;
     const data=schemas[1],body=page.split('<article>')[1].split('</article>')[0];
     const title=body.match(/<h1 id="article">(.+?)<\/h1>/)[1].replace(/<\/?span>/g,'');
